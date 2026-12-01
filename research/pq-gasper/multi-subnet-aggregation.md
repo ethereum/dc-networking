@@ -5,9 +5,9 @@ date: 2026-11-27
 provenance: agent
 ---
 
-> **Provenance: agent.** Written 2026-11-27 by an agent as the front page of two notes on Yann's ideas, [interleaved-aggregation.md](interleaved-aggregation.md) and [voluntary-aggregation.md](voluntary-aggregation.md). Yann chose the names and has not reviewed the text line by line.
+> **Provenance: agent.** Written 2026-11-27 by an agent as the front page of two notes on Yann's ideas, [woven-aggregation.md](woven-aggregation.md) and [voluntary-aggregation.md](voluntary-aggregation.md). Yann chose the names and has not reviewed the text line by line. Woven aggregation was called interleaved aggregation until 2026-12-01, when he wrote: "Call it woven instead of interleaved".
 > - Every number is from those two notes and their scripts, at V = 800,000. The verdict is the agent's wording. Yann, 2026-11-27: "happy to have both on the same level".
-> - Interleaved aggregation is the [dispersed aggregator assignment](https://github.com/yannvon/dc-networking/blob/546d9a55e668a863d1d514992b373ca22e31d447/research/pq-aggregation/README.md#1-dispersed-aggregator-assignment) of the PQ aggregation workstream, taken here for PQ Gasper alone. On 2026-11-27 that workstream is in `yannvon/dc-networking`, read at `546d9a5`, and not in `ethereum/dc-networking`, so the link goes there. The grid figure under the table is from its note.
+> - Woven aggregation is the [dispersed aggregator assignment](../pq-aggregation/README.md#1-dispersed-aggregator-assignment) of the PQ aggregation workstream, taken here for PQ Gasper alone. The grid figure under the table is from its note.
 > - Spec references are to the consensus-specs `pq` branch @ `b73c695` (2026-11-26, still its head on 2026-11-27).
 
 # Multi-Subnet Aggregation
@@ -16,17 +16,17 @@ provenance: agent
 
 **Main idea.** Let an aggregate cover more than one subnet. Two ideas follow from that, and neither needs the other.
 
-- **Interleaved aggregation** keeps today's 64 subnets and the spec's 64 aggregators. Each aggregator proves 4 assigned subnets, and the 4 aggregators of a subnet prove it together with different subnets.
+- **Woven aggregation** keeps today's 64 subnets and the spec's 64 aggregators. Each aggregator proves 4 assigned subnets, and the 4 aggregators of a subnet prove it together with different subnets.
 - **Voluntary aggregation** keeps the spec as it is and makes the assigned subnet a floor. An aggregator may add any other subnets of the slot whose votes its node holds. Nothing relies on it.
 
 **Verdict.** The two do different things, and neither replaces the other.
 
-- **Interleaved aggregation** changes the layout and adds no proving. Targeted faults lose less: 4 of them lose 1/64 of a slot's votes instead of 1/16. A vote still has no honest aggregator 1 time in 81 at a third faulty. It changes the subnets, the backbone and how aggregators are drawn.
+- **Woven aggregation** changes the layout and adds no proving. Targeted faults lose less: 4 of them lose 1/64 of a slot's votes instead of 1/16. A vote still has no honest aggregator 1 time in 81 at a third faulty. It changes the subnets, the backbone and how aggregators are drawn.
 - **Voluntary aggregation** keeps the layout and adds proving. If every aggregator adds one subnet, that 1 in 81 becomes 1 in 1,240, and the proving time doubles. It changes only what gossip and blocks accept.
 
 Neither helps against an attacker that takes down all 64 aggregators of a slot.
 
-| Per slot, at 800,000 validators | `pq` spec | Interleaved | Voluntary, all add one |
+| Per slot, at 800,000 validators | `pq` spec | Woven | Voluntary, all add one |
 |---|---:|---:|---:|
 | Subnets | 16 | 64 | 16 |
 | What an aggregate covers | its subnet | 4 assigned subnets | its subnet and one more |
@@ -38,14 +38,14 @@ Neither helps against an attacker that takes down all 64 aggregators of a slot.
 | Floods per epoch to halt finality, with 64 at once | about 700 | about 700 | about 700 |
 | Aggregates sent, if a third are faulty | 16 | 24 | 15 |
 
-A flood takes one aggregator's machine offline for the aggregation window. In the interleaved column, about 10 and about 35 are the best attacks found on spans cut at random. Spans cut along a grid take exactly 37 to halt finality. In the last column, 5 and 30 are for an attacker that knows what every aggregator adds, and 52 for one that cannot predict it.
+A flood takes one aggregator's machine offline for the aggregation window. In the woven column, about 10 and about 35 are the best attacks found on spans cut at random. Spans cut along a grid take exactly 37 to halt finality. In the last column, 5 and 30 are for an attacker that knows what every aggregator adds, and 52 for one that cannot predict it.
 
 ## Where each one helps
 
-- **Random faults.** Only voluntary aggregation. Interleaving moves the 4 proofs of a vote around, and 4 per vote is already the best that 64 proofs of this size can do.
-- **Targeted faults.** Both. Interleaving does it by layout: 4 targeted faults lose 1/64 of a slot's votes instead of 1/16, whatever the aggregators do. Voluntary aggregation does it only as far as aggregators add.
-- **Speed when aggregators fail.** Voluntary aggregation: at a third faulty, the first turn of aggregates proves 83 % of the votes instead of 67 %. Interleaving sends more proofs then, 24 where the spec sends 16.
-- **Load.** Interleaving: topics a quarter the size for the same 64 proofs. Voluntary aggregation costs proving time, twice the duty for one added subnet.
+- **Random faults.** Only voluntary aggregation. Weaving moves the 4 proofs of a vote around, and 4 per vote is already the best that 64 proofs of this size can do.
+- **Targeted faults.** Both. Weaving does it by layout: 4 targeted faults lose 1/64 of a slot's votes instead of 1/16, whatever the aggregators do. Voluntary aggregation does it only as far as aggregators add.
+- **Speed when aggregators fail.** Voluntary aggregation: at a third faulty, the first turn of aggregates proves 83 % of the votes instead of 67 %. Weaving sends more proofs then, 24 where the spec sends 16.
+- **Load.** Weaving: topics a quarter the size for the same 64 proofs. Voluntary aggregation costs proving time, twice the duty for one added subnet.
 
 ## What both need
 
@@ -56,4 +56,4 @@ A flood takes one aggregator's machine offline for the aggregation window. In th
 ## Together
 
 - On 64 subnets a voluntary addition is a quarter of one of the spec's committees. If every aggregator adds 1 subnet, it proves 25 % more signatures and a vote is lost 1 in 160 times at a third faulty.
-- With interleaved aggregation a node holds the spans of all its validators, so nodes with several validators have more to add.
+- With woven aggregation a node holds the spans of all its validators, so nodes with several validators have more to add.

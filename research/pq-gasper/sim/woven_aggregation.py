@@ -1,12 +1,12 @@
-"""PQ Gasper: interleaved aggregation. 64 subnets with 64 aggregators that each prove 4
+"""PQ Gasper: woven aggregation. 64 subnets with 64 aggregators that each prove 4
 of them, against the pq spec's 16 subnets with 4 dedicated aggregators each.
 Which tolerates more faults?
 
 Stdlib only, deterministic (fixed seed), about 40 s. Prints the numbers quoted in
-../interleaved-aggregation.md. Additions beyond the assigned span are in
+../woven-aggregation.md. Additions beyond the assigned span are in
 voluntary_aggregation.py. The same layouts are studied for PQ-DC in
-research/pq-aggregation/dispersed-assignment of yannvon/dc-networking @ 546d9a5,
-whose layers are the cuts here; it has exact counts for a grid layout.
+../../pq-aggregation/dispersed-assignment, whose layers are the cuts here; it has
+exact counts for a grid layout.
 
 Equal footing: both have 64 aggregators per slot, proofs of 1/16 of a slot's votes,
 4 proofs per vote, and nodes that relay 1/16 of all votes (1 of 16 subnets, 4 of 64).
@@ -18,11 +18,11 @@ it is honest and reachable. Layouts:
   spec       16 subnets, 4 aggregators per subnet, each proves its own subnet
   aligned    64 subnets in 16 fixed groups of 4, with 4 aggregators per group:
              the spec's layout on topics a quarter the size
-  interleaved  64 subnets, cut into 16 groups of 4 in four independent ways, with
+  woven  64 subnets, cut into 16 groups of 4 in four independent ways, with
              1 aggregator per group of each cut. A subnet has one aggregator from
              each cut, and they prove it together with different subnets.
   windows    aggregator i proves subnets i to i + 3, around the ring of 64
-  3 cuts     interleaved with three cuts: 48 aggregators, 3 proofs per vote
+  3 cuts     woven with three cuts: 48 aggregators, 3 proofs per vote
   span 8     four cuts into 8 groups of 8: 32 aggregators, 4 proofs per vote
 
 Faults are either random (each aggregator is faulty with probability beta) or
@@ -48,7 +48,7 @@ PROVE_1400_S = {"M4 Max, 16 cores": 0.695, "EX63, 20 cores": 0.730, "AX42, 8 cor
 PROVING_WINDOW_S = 2.4         # pq validator.md, "Proves for"
 THIRD_OF_SUBNETS = SUBNETS * SLOTS_PER_EPOCH // 3 + 1     # subnet-slots per epoch that halt finality
 THIRD_OF_GROUPS = GROUPS * SLOTS_PER_EPOCH // 3 + 1       # the same in groups, or in the spec's committees
-CURVE = range(1, 41)           # numbers of emptied subnets that the search covers for the interleaved layout
+CURVE = range(1, 41)           # numbers of emptied subnets that the search covers for the woven layout
 SEED, SLOTS_SEARCHED, SLOTS_SAMPLED, SWAPS_PER_SUBNET = 1, 24, 5_000, 1_000
 
 popcount = getattr(int, "bit_count", None) or (lambda x: bin(x).count("1"))
@@ -70,7 +70,7 @@ def aligned(rng):
     return cut_spans(rng, SPAN, same=True)
 
 
-def interleaved(rng):
+def woven(rng):
     return cut_spans(rng, SPAN)
 
 
@@ -125,11 +125,11 @@ def slots_with_losses(layout, beta, slots=4 * SLOTS_SAMPLED):
 
 
 def validators_for_all_subnets(trials=2_000):
-    """Mean number of validators, each with a random interleaved span, until their spans cover every subnet."""
+    """Mean number of validators, each with a random woven span, until their spans cover every subnet."""
     rng = random.Random(SEED)
     total = 0
     for _ in range(trials):
-        spans = interleaved(rng)
+        spans = woven(rng)
         left = set(range(SUBNETS))
         while left:
             left.difference_update(rng.choice(spans))
@@ -212,7 +212,7 @@ def brute_force(masks, m):
 
 
 def check_search(slots=40, subnets=16):
-    """Cases in which the search equals brute force, on interleaved slots small enough to enumerate."""
+    """Cases in which the search equals brute force, on woven slots small enough to enumerate."""
     rng = random.Random(SEED)
     same = cases = 0
     for _ in range(slots):
@@ -270,7 +270,7 @@ def main():
 
     print(f"V = {V:,}: {per_slot:,} votes per slot")
     print(f"  {'':36s}{'subnets x votes':>18s}{'aggregators x signatures':>27s}{'proofs per vote':>17s}")
-    for label, subnets, aggregators, span in (("spec", GROUPS, AGGREGATORS, 1), ("interleaved aggregation", SUBNETS, AGGREGATORS, SPAN),
+    for label, subnets, aggregators, span in (("spec", GROUPS, AGGREGATORS, 1), ("woven aggregation", SUBNETS, AGGREGATORS, SPAN),
                                               ("64 subnets, dedicated aggregators", SUBNETS, SPAN * SUBNETS, 1),
                                               ("3 cuts", SUBNETS, 48, SPAN), ("span 8", SUBNETS, 32, 8)):
         print(f"  {label:36s}{subnets:>8d} x {per_slot / subnets:7,.1f}{aggregators:>15,d} x {span * per_slot / subnets:9,.1f}"
@@ -281,17 +281,17 @@ def main():
 
     print("\nShare of all votes that a node relays")
     for label, held, subnets in (("spec, SUBNETS_PER_NODE = 2", 2, GROUPS), ("spec with 1 subnet per node", 1, GROUPS),
-                                 ("interleaved, 4 subnets per node", SPAN, SUBNETS)):
+                                 ("woven, 4 subnets per node", SPAN, SUBNETS)):
         print(f"  {label:33s}{held} of {subnets}: {held / subnets:6.2%}")
     print(f"  aggregator duties for which the node has to join a subnet: spec {1 - 2 / GROUPS:.1%} with 2 subnets per node"
-          f" ({AGGREGATORS * (1 - 2 / GROUPS):.0f} joins per slot), {1 - 1 / GROUPS:.1%} with 1; interleaved aggregation none")
+          f" ({AGGREGATORS * (1 - 2 / GROUPS):.0f} joins per slot), {1 - 1 / GROUPS:.1%} with 1; woven aggregation none")
     print("  validators at which a node that holds all their spans holds every subnet, on average:"
-          f" aligned {GROUPS * sum(1 / i for i in range(1, GROUPS + 1)):.0f}, interleaved {validators_for_all_subnets():.0f}")
+          f" aligned {GROUPS * sum(1 / i for i in range(1, GROUPS + 1)):.0f}, woven {validators_for_all_subnets():.0f}")
 
     print("\nRandom faults: each aggregator is faulty with probability beta")
     betas = (0.1, 0.2, third, 0.5)
     print(f"  {'a vote has no honest aggregator':39s}" + "".join(f"{f'beta = {beta:.0%}':>16s}" for beta in betas))
-    for label, per_vote in (("4 proofs per vote: spec, aligned, interleaved", 4), ("3 proofs per vote: 48 aggregators", 3)):
+    for label, per_vote in (("4 proofs per vote: spec, aligned, woven", 4), ("3 proofs per vote: 48 aggregators", 3)):
         print(f"  {label:39s}" + "".join(f"{one_in(lost(beta, per_vote)):>16s}" for beta in betas))
     for miss in (1e-2, 1e-4):
         beta = solve(lost, miss)
@@ -301,7 +301,7 @@ def main():
           f" a third of the votes lost at beta = {solve(lost, third):.1%}")
     print(f"  beta = 1/3, spec: a slot loses votes with probability {1 - (1 - lost(third)) ** GROUPS:.1%},"
           f" 1/{GROUPS} of them at a time; {lost(third):.2%} of the votes")
-    for label, layout in (("aligned", aligned), ("interleaved", interleaved)):
+    for label, layout in (("aligned", aligned), ("woven", woven)):
         hit, big, empty = slots_with_losses(layout, third)
         print(f"  beta = 1/3, {label} (sampled): a slot loses votes with probability {hit:.1%}, and 1/{GROUPS} of them or more"
               f" with probability {big:.1%}; {empty:.2f} subnets per slot = {empty / SUBNETS:.2%} of the votes")
@@ -319,7 +319,7 @@ def main():
     for m in targets:                                 # the search finds the two known optimums
         assert cheapest_attack(known[0], m, rng) == SPAN * ceil(m / SPAN)
         assert cheapest_attack(known[1], m, rng) == m + SPAN - 1
-    curve = attacks(interleaved, CURVE)
+    curve = attacks(woven, CURVE)
     three_cuts = attacks(lambda rng: cut_spans(rng, 3), targets)
     span_8 = attacks(lambda rng: cut_spans(rng, SPAN, span=8), targets)
     whole_slots = ceil(THIRD_OF_SUBNETS / SUBNETS)     # silent slots per epoch that halt finality
@@ -328,8 +328,8 @@ def main():
             ("windows", AGGREGATORS, SPAN, 2 * SPAN - 1, low + SPAN, THIRD_OF_SUBNETS + (SPAN - 1) * SLOTS_PER_EPOCH)]
     rows += [(label, aggregators, mean(c[1] for c in found), mean(c[SPAN] for c in found),
               mean(spread_plan(c)[0] for c in found), mean(spread_plan(c)[1] for c in found))
-             for label, aggregators, found in (("interleaved", AGGREGATORS, curve), ("3 cuts", 48, three_cuts),
-                                               ("span 8, interleaved", 32, span_8))]
+             for label, aggregators, found in (("woven", AGGREGATORS, curve), ("3 cuts", 48, three_cuts),
+                                               ("span 8, woven", 32, span_8))]
     rows += [("span 8, aligned", 32, SPAN, SPAN, SPAN * ceil(eighths / SLOTS_PER_EPOCH), SPAN * eighths)]
     print(f"  {'':20s}{'aggregators':>12s}{'first votes':>13s}{'1/16 of a slot':>16s}"
           f"{'halt finality, spread over all slots: at once':>47s}{'per epoch':>11s}"
@@ -341,19 +341,19 @@ def main():
           f" {THIRD_OF_SUBNETS} (4 per vote, spans of 4), {ceil(THIRD_OF_SUBNETS * 3 / 4)} (3 per vote, spans of 4)"
           f" or {ceil(THIRD_OF_SUBNETS * 4 / 8)} (4 per vote, spans of 8)")
     print("  share of a slot's votes lost when f of its aggregators are flooded, by the attacks found:")
-    print(f"  {'f':>6s}{'spec, aligned':>16s}{'windows':>10s}{'interleaved':>12s}")
+    print(f"  {'f':>6s}{'spec, aligned':>16s}{'windows':>10s}{'woven':>12s}")
     for floods in (4, 8, 16, 24, 32, 48):
         assert all(c[CURVE[-1]] > floods for c in curve)
         print(f"  {floods:>6d}{floods // SPAN / GROUPS:>16.1%}{max(0, floods - SPAN + 1) / SUBNETS:>10.1%}"
               f"{mean(most_emptied(c, floods) for c in curve) / SUBNETS:>12.1%}")
     print(f"  {AGGREGATORS:>6d}{1:>16.1%}{1:>10.1%}{1:>12.1%}")
-    print("  interleaved, floods to empty m subnets: "
+    print("  woven, floods to empty m subnets: "
           + ", ".join(f"{m}: {mean(c[m] for c in curve):.1f}" for m in (1, 2, 3, 4, 8, 16, 21, 22, 32, 40)))
 
     print("\nProofs sent per slot, when a cut's aggregators take one turn together and skip what earlier turns cover")
     mib = PROOF_KIB / 1024
     print(f"  {'':20s}{'nothing fails':>14s}{'one of the first turn fails':>29s}{'a third faulty':>16s}")
-    for label, layout in (("spec, and aligned", aligned), ("interleaved", interleaved)):
+    for label, layout in (("spec, and aligned", aligned), ("woven", woven)):
         print(f"  {label:20s}{mean_proofs_sent(layout):>14.1f}{mean_proofs_sent(layout, down=1):>29.1f}"
               f"{mean_proofs_sent(layout, beta=third):>16.1f}")
     print(f"  check, aligned at a third faulty: 16 (1 - beta^4) = {GROUPS * (1 - lost(third)):.1f};"

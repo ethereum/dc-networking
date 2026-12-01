@@ -23,7 +23,7 @@ take turns, and one stays silent if earlier turns prove every committee in its a
 import random
 from itertools import combinations
 
-from interleaved_aggregation import (MERGED_KIB, PROOF_KIB, PROVE_1400_S, PROVING_WINDOW_S, SEED, SLOTS_PER_EPOCH, V,
+from woven_aggregation import (MERGED_KIB, PROOF_KIB, PROVE_1400_S, PROVING_WINDOW_S, SEED, SLOTS_PER_EPOCH, V,
                                mean, one_in, popcount)
 
 COMMITTEES = 16                # MAX_COMMITTEES_PER_SLOT_PQ, and ATTESTATION_SUBNET_COUNT_PQ
@@ -222,7 +222,7 @@ def main():
         at_once, per_epoch = floods_predictable(share, add)
         print(f"  {label}: {at_once:.1f} at once, {per_epoch:,.0f} per epoch")
 
-    print("\nOn interleaved aggregation's 64 subnets an addition is one subnet, a quarter of a committee")
+    print("\nOn woven aggregation's 64 subnets an addition is one subnet, a quarter of a committee")
     for extra in (1, 2, 4):
         loss = third ** PER_COMMITTEE * (1 - extra / 60 * (1 - third)) ** OTHERS
         print(f"  all add {extra} of the other 60 subnets: {extra / 4:.0%} more signatures to prove,"

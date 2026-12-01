@@ -6,7 +6,7 @@ provenance: agent
 ---
 
 > **Provenance: agent.** Written 2026-11-27 by an agent, on Yann's idea that an aggregator may add as many subnets to its duty as it wants. Yann has not reviewed it line by line.
-> - This is one of two ideas under [multi-subnet aggregation](multi-subnet-aggregation.md), and the note takes it on its own, on the `pq` spec's layout. The other is [interleaved aggregation](interleaved-aggregation.md). Yann chose the names.
+> - This is one of two ideas under [multi-subnet aggregation](multi-subnet-aggregation.md), and the note takes it on its own, on the `pq` spec's layout. The other is [woven aggregation](woven-aggregation.md), which was called interleaved aggregation until 2026-12-01. Yann chose the names.
 > - Numbers are from [`sim/voluntary_aggregation.py`](sim/voluntary_aggregation.py) (stdlib; run it with `python3`), at V = 800,000 as in [the avenues post](../../posts/pq-gasper-avenues.md). The model is one slot: a committee's votes get in if one aggregator that proved them is honest and reachable.
 > - What an aggregator adds is its own choice. The note looks at three cases: one other committee, the committees on the node's 2 backbone subnets, and the whole slot.
 > - The attacker, and the spec's flood counts, are those of [aggregator-selection.md](aggregator-selection.md).
@@ -92,7 +92,7 @@ The attacker knows which machine runs each aggregator and floods the ones it pic
 - **Additions it knows.** It also floods every aggregator that would prove a committee it wants. Silencing a committee then takes 5 floods if all add one committee and 7 if all add their backbone. Halting finality takes 30 at once, and 36.
 - **Whole slots.** Flooding all 64 aggregators of a slot silences it whatever they add, and 11 silent slots of 32 halt finality: 704 floods per epoch. Only provers outside the slot's 64 would cost the attacker more.
 
-## With interleaved aggregation
+## With woven aggregation
 
 The two ideas do not need each other. Together, an addition is one of 64 subnets, a quarter of one of the spec's committees:
 

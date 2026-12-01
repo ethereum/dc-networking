@@ -93,4 +93,4 @@ The [draft](draft-v0.md#for-yann) has these with their numbers, and four more.
 - [The properties](../../../properties/aggregation-broadcast.md) that the draft is held against.
 - [Dispersed aggregator assignment](../dispersed-assignment/README.md), where the 48 and the 25 come from. Woven is called dispersed there, and unwoven redundant.
 - [Formal framework](../../../properties/formal/README.md), with the Lean proof of the example.
-- [Interleaved aggregation](https://github.com/yannvon/dc-networking/blob/c63e3e50a3f12254c7abf8a25eab6511d61da8bc/research/pq-gasper/interleaved-aggregation.md), the same idea for PQ Gasper alone. It is on the branch `pq-gasper-multi-subnet-aggregation`, read at `c63e3e5` on 2026-11-30, and calls woven interleaved and unwoven aligned.
+- [Woven aggregation](../../pq-gasper/woven-aggregation.md), the same idea for PQ Gasper alone. It calls unwoven aligned. Until 2026-12-01 it called woven interleaved.
