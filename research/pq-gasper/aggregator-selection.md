@@ -115,7 +115,7 @@ Machines: the attacker floods the most-loaded machines first, so its budget is t
 | 8,000 machines, 96 % of stake on the large ones | 672 | 632 | 662 |
 | even spread, 100 per machine | 1,421 | 1,381 | 1,411 |
 
-- **Heimbach shape**: Heimbach et al. found that 27 % of machines host one validator, over half host at most 4, and 11 % host more than 100. Here those 11 % hold 85–92 % of stake. The 96 % row is Kamil's super-node share.
+- **Heimbach shape**: Heimbach et al. found that 27 % of machines host one validator, over half host at most 4, and 11 % host more than 100. Here those 11 % hold 85–92 % of stake. The 96 % row is the super-node share reported on the [27 Oct call](../../meetings/2026-10-27.md).
 - **So secret-4 needs ~470–1,380 machines and lottery-16 ~500–1,410**, against 4 for the public draw.
 - **For finality this route is pointless.** Killing a third of the aggregates means flooding 76 % (secret-4) or 93 % (16) of each committee. That silences those members' own votes anyway, and flooding a third of the voters directly is cheaper. Secret aggregators stop being the weak point. Public ones cost 4 floods per committee.
 - **"Secret" assumes nothing leaks.** Under a watched lottery the budget drops to the aggregators that show up joining the subnet ([Attacker](#attacker)).
@@ -134,7 +134,7 @@ The table gives the share of honest stake that halts finality: for a draw, the s
 - **Privacy matters through what an attacker can detect.**
   - Under a lottery: only aggregators that must join the subnet.
   - Under a draw: every aggregator on a mapped machine.
-- **Super nodes.** They reportedly hold ~96 % of stake and would join all subnets (Kamil Salakhiev, [27 Oct call](../../meetings/2026-10-27.md)).
+- **Super nodes.** They reportedly hold ~96 % of stake and would join all subnets ([27 Oct call](../../meetings/2026-10-27.md)).
   - Under a lottery their duties never show, so a watcher spots at most ~4 % of aggregators.
   - Under the draw that 96 % is named in advance, so the only question is whether a super node can be flooded for a few seconds.
 - **Withholding alone, with no DoS, halts finality** at β ≥ 29.2 % for lottery-4, 32.6 % for draw-4 and 33.3 % for lottery-16.
@@ -164,7 +164,7 @@ The table gives the share of honest stake that halts finality: for a draw, the s
 
 1. **Permissionless fallback (recommended).**
    - Rule: if no aggregate covering at least θ of the subnet appears by a deadline τ, any node already on the subnet may produce one.
-   - Use announce-then-fetch, as in Kamil's announcement pool (27 Oct call). The bitfield goes out first, and peers fetch the 209 KiB proof only if it beats the best one seen by at least X signatures. Extra traffic is then at most n/X proofs per committee, and zero in the happy case.
+   - Use announce-then-fetch, as in the announcement pool described on the 27 Oct call. The bitfield goes out first, and peers fetch the 209 KiB proof only if it beats the best one seen by at least X signatures. Extra traffic is then at most n/X proofs per committee, and zero in the happy case.
    - Suppressing a committee then means flooding everyone on the subnet, including every super node that holds all its votes.
    - Being late is cheap. Deneb accepts votes from the current and previous epoch (deneb/beacon-chain.md:386), and since EIP-7045 the target flag has no inclusion deadline (:261–263). Only the slot's head credit is lost.
    - This also covers captured primaries that withhold.
