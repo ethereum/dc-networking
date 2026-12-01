@@ -86,6 +86,8 @@ def do_rx(e):
     if offline_between(i, a, a + P["dlmax"] / 1e3):
         ns[(s, i)] = dict(off=True)
         return
+    if not my_pq[i]:
+        return  # gen_config --pq-fast-only: not subscribed to the PQ topic, needs nothing, not judged
     r = np.asarray(e["r"], dtype=np.int64)
     need = np.isin(P["topic"], my_pq[i])
     ok = (r >= 0) & (r <= P["dl"])
@@ -193,7 +195,9 @@ if has_pq:
     print("  all   ", allc)
     passed = all(all((pct(sum(d["complete"] for (ss, i), d in ns.items() if ss == s and link[i] == c and not d["off"]),
                           sum(1 for (ss, i), d in ns.items() if ss == s and link[i] == c and not d["off"])) or 0) >= 99
-                     for s in done_slots if s >= 2) for c in classes)
+                     for s in done_slots if s >= 2) for c in classes
+                 # gen_config --pq-fast-only: classes that do not subscribe are not judged
+                 if any(link[i] == c and not d["off"] for (ss, i), d in ns.items()))
     print(f"  pass rule (every class >= 99 % in every slot from slot 2): {'PASS' if passed else 'FAIL'}")
     worst = {c: min((pct(sum(d['complete'] for (ss, i), d in ns.items() if ss == s and link[i] == c and not d['off']),
                          sum(1 for (ss, i), d in ns.items() if ss == s and link[i] == c and not d['off'])) or 100, s)

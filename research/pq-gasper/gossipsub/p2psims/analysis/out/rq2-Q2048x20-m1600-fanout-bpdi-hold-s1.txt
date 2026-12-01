@@ -1,0 +1,17 @@
+== Q2048x20-m1600-fanout-bpdi-hold-s1: 2048 hosts, 742 on 1 Gbit; 742 subscribe to the PQ topic; 1,600 signatures per subnet per slot; analysed slots 2-16; receivers judged: online 1 Gbit subscribers (739-740 per slot)
+
+# Messages by publisher line, slots 2-16 (reach = share of the judged 1 Gbit receivers holding the message at its deadline, 8.0 s)
+  EIP-7870 publishers: 558 messages, 571 signatures (2.38 % of the slots'); signatures in messages reaching >= 99 % by 8.0 s 100.00 %, all 98.42 %; mean reach 99.998 %
+    first copy at a 1 Gbit host after publish p50/p90/p99 0.015 / 0.054 / 0.102 s; 50 % hold it p50/p90 0.066 / 0.122 s; 99 % hold it p50/p90/p99 0.413 / 0.954 / 1.338 s (messages never reaching 99 %: 0); never received by any 1 Gbit host: 0
+  data-centre publishers: 3957 messages, 23,406 signatures (97.62 % of the slots'); signatures in messages reaching >= 99 % by 8.0 s 100.00 %, all 70.92 %; mean reach 99.954 %
+    first copy at a 1 Gbit host after publish p50/p90/p99 0.003 / 0.010 / 0.046 s; 50 % hold it p50/p90 0.091 / 0.214 s; 99 % hold it p50/p90/p99 0.821 / 1.363 / 1.678 s (messages never reaching 99 %: 0); never received by any 1 Gbit host: 0
+
+# Copies sent per own message by unsubscribed publishers (fanout or flood-publish peers), per publisher-slot: mean 18.2, p10/p50/p90 5, 7, 58, zero in 0 of 365; not measured in 193 of 558 publisher-slots (libp2p-gossipsub keeps metrics for at most 50 topics a node never joined, so on some unsubscribed nodes the PQ topic has no counters)
+  lighthouse   194 publisher-slots: mean 5.5, p10/p50/p90 5, 5, 6
+  prysm         64 publisher-slots: mean 8.1, p10/p50/p90 8, 8, 8
+  nimbus        36 publisher-slots: mean 65.5, p10/p50/p90 50, 70, 80
+  teku          34 publisher-slots: mean 45.0, p10/p50/p90 27, 48, 59
+  other         26 publisher-slots: mean 8.9, p10/p50/p90 8, 8, 9
+  lodestar      11 publisher-slots: mean 85.5, p10/p50/p90 67, 90, 100
+
+# PQ publish errors: none

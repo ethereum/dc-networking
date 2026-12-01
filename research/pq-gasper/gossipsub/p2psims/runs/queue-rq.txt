@@ -1,0 +1,29 @@
+# PQ Gasper research questions (Nov 26, coordinator thread T-01a20ea8-4c56-72bb-8415-278e1f8fdb38): 1,600 signatures per
+# subnet per slot unless --msgs says otherwise, 2,404 B, bundles of up to 16, published 4.0-4.5 s, deadline 8.0 s.
+# Lines: NAME HOSTS SLOTS THREADS flags. runs/rq-queue.sh runs each with runs/run_pq1600.sh (the Q2048x20-m1600-s1 stack:
+# rtt6, seed 1, no BLS attestations; bin/cf2 unless the line gives --binary), later flags win. -bpdi-hold = disciplined
+# IWANT, batch publish and the hold on bin/cf3 (Yann's chosen configuration).
+# Q1, links scale with validators (gen_config --validator-links): 0 validators 50/15, n validators n x 50/25 capped at
+# 1 Gbit, no random 1 Gbit fifth; > 8 validators keep data-centre lines. Every node needs all 1,600 by 8.0 s.
+# Nov 26 14:27 stopped (mem), partial output in runs/stopped-Q2048x20-m1600-vlinks-s1-mem: Q2048x20-m1600-vlinks-s1 2048 20 46 --validator-links
+# Nov 26 16:07 stopped (mem), partial output in runs/stopped-Q2048x20-m1600-vlinks-bpdi-hold-s1-mem: Q2048x20-m1600-vlinks-bpdi-hold-s1 2048 20 46 --validator-links --binary /home/yann/p2p-ministry-gossip2000/bin/cf3/wbsim --iwant disciplined --batch-publish --batch-hold
+# Q2, EIP-7870 nodes only fan out (--pq-fast-only): only the 742 1 Gbit nodes subscribe, and each needs all 1,600 by 8.0 s.
+Q2048x20-m1600-fanout-s1 2048 20 46 --pq-fast-only
+# Nov 26 19:1x: stopped by the guard at sim 241 s (slot 17; another user active, our PSS 134 GiB > 117); its
+# partial output (receive reports to slot 16, slots 2-16 analysed, as long as the other 1,600 runs' windows) is
+# kept, so the line does not rerun from scratch: Q2048x20-m1600-fanout-bpdi-hold-s1 2048 20 46 --pq-fast-only --binary /home/yann/p2p-ministry-gossip2000/bin/cf3/wbsim --iwant disciplined --batch-publish --batch-hold
+# Added Nov 26 17:0x (coordinator): Q1 on loss-free access lines with the changes and the hold, to find from how many
+# validators a node passes when only bandwidth is in play (references on loss-free lines with the changes: 1000/50 and
+# 100/100 pass, 50/100 and 1000/25 fail). Before the 600 run; the three 512-host runs stay last.
+Q2048x20-m1600-vlinks-al0-bpdi-hold-s1 2048 20 46 --validator-links --access-loss-scale 0 --binary /home/yann/p2p-ministry-gossip2000/bin/cf3/wbsim --iwant disciplined --batch-publish --batch-hold
+# Q1 at 600 with the changes: run if the low classes fail at 1,600 (checked before it starts).
+Q2048x20-m600-vlinks-bpdi-hold-s1 2048 20 46 --msgs 600 --validator-links --binary /home/yann/p2p-ministry-gossip2000/bin/cf3/wbsim --iwant disciplined --batch-publish --batch-hold
+# Q3, node count: 512 hosts with today's gossipsub (bin/cf2), the same configurations as at 1,024 and 2,048 hosts.
+# Nov 26 19:1x-21:0x: runs/rq-queue2.sh replaced rq-queue.sh and, while the guard held the queue for another user
+# (runs/HALF-pq1600), started the 512-host lines on CPUs 72-95 (Q512x20-m1600-s1 19:11, S512x20-h100x100-al0-s1 20:11).
+# Nov 26 21:0x (coordinator): the p2psims rule holds; no run of any size starts while another user is active. rq-queue2.sh
+# stopped after S512x20-h100x100-al0-s1 (no run in progress), runs/rq-queue.sh restarted (waits while runs/STOP-night
+# exists). Order when the guard clears: the loss-free Q1 run, the 600 run, then S512x20-h1000x50-al0-s1.
+Q512x20-m1600-s1 512 20 46
+S512x20-h100x100-al0-s1 512 20 46 --links 100/100 --links-novalidator 100/100 --access-loss-scale 0
+S512x20-h1000x50-al0-s1 512 20 46 --links 1000/50 --links-novalidator 1000/50 --access-loss-scale 0

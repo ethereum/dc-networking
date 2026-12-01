@@ -30,7 +30,7 @@ for s, msgs in enumerate(sched):
         pqs[s] = dict(pub=a[:, 0], topic=a[:, 2], dl=a[:, 3], dlmax=int(a[:, 3].max()))
 K = ["topic_msg_recv_counts_unfiltered", "topic_msg_recv_bytes", "topic_iwant_msgs", "memcache_misses", "stale_pq"]
 RE = {k: re.compile(r'"%s":([0-9.]+)' % k) for k in ["t", "node"] + K}
-CL = ("50x15", "50x25", "cloud")
+CL = [c for c in ("50x15", "50x25", "cloud") if c in link] + sorted(set(link) - {"50x15", "50x25", "cloud"})  # + gen_config --validator-links classes
 acc = defaultdict(lambda: np.zeros(14))  # (slot, class) -> [n, held, first, later, w1 x5, w2 x5]
 for f in glob.glob(f"{run}/shadow.data/hosts/*/wbsim.*.stdout"):
     ticks, rx, node = [], {}, None

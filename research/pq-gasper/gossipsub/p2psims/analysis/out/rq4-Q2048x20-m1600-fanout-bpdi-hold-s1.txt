@@ -1,0 +1,16 @@
+# This copy leaves out the validator counts of single hosts. AGENTS.md, at the root of the repository, keeps anything per node from the measured node list out of it, and the hosts take their validator counts from that list.
+== Q2048x20-m1600-fanout-bpdi-hold-s1: 2048 hosts, 126,255 validators (122,266 on 415 hosts with > 8); 1,600 signatures per subnet per slot (1596-1600 published after churn); 742 hosts subscribe and need all by 8.0 s; analysed slots 2-16 (receive reports end at slot 16)
+  validator-weighted complete                   worst  99.96 %  mean  99.98 %  per slot 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0
+  validators on hosts holding >= 2/3            worst  99.99 %  mean 100.00 %  per slot 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0
+  validator-weighted signatures held            worst  99.99 %  mean 100.00 %  per slot 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0
+  complete, % of all validators                 worst  97.42 %  mean  97.44 %  per slot  97.4  97.4  97.4  97.4  97.4  97.4  97.4  97.4  97.4  97.5  97.5  97.4  97.4  97.4  97.4
+  node-weighted complete                        worst  99.05 %  mean  99.51 %  per slot  99.7  99.7  99.6  99.5  99.5  99.6  99.2  99.5  99.6  99.6  99.7  99.6  99.5  99.1  99.5
+  > 8 validators: validator-weighted complete   worst  99.97 %  mean  99.99 %  per slot 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0
+  > 8 validators: holding >= 2/3                worst  99.99 %  mean 100.00 %  per slot 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0
+  > 8 validators: node-weighted complete        worst  99.28 %  mean  99.66 %  per slot  99.8  99.5  99.5  99.5  99.5  99.8  99.3  99.5  99.8 100.0  99.8  99.8  99.8  99.8  99.8
+  1 Gbit share of a 1 Gbit host's PQ mesh       worst 100.00 %  mean 100.00 %  per slot 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0
+  1 Gbit share of other hosts' PQ mesh          worst    nan %  mean    nan %  per slot   -     -     -     -     -     -     -     -     -     -     -     -     -     -     -  
+  validator-weighted complete:
+  worst slot 8 (99.96 %): shortfall 0.04 points, carried by 6 incomplete hosts with validators (44 validators); largest [count withheld] (34 % of the shortfall); top: [rows of single hosts withheld]
+  > 8 validators, validator-weighted complete:
+  worst slot 8 (99.97 %): shortfall 0.03 points, carried by 3 incomplete hosts with validators (39 validators); largest [count withheld] (38 % of the shortfall); top: [rows of single hosts withheld]

@@ -1,0 +1,9 @@
+== Q2048x20-m1600-vlinks-al0-bpdi-hold-s1: 2048 hosts, 197 on 1 Gbit; 2048 subscribe to the PQ topic; 1,600 signatures per subnet per slot; analysed slots 2-19; receivers judged: online 1 Gbit subscribers (196-197 per slot)
+
+# Messages by publisher line, slots 2-19 (reach = share of the judged 1 Gbit receivers holding the message at its deadline, 8.0 s)
+  EIP-7870 publishers: 868 messages, 890 signatures (3.09 % of the slots'); signatures in messages reaching >= 99 % by 8.0 s 100.00 %, all 99.89 %; mean reach 99.999 %
+    first copy at a 1 Gbit host after publish p50/p90/p99 0.019 / 0.056 / 0.202 s; 50 % hold it p50/p90 0.107 / 0.211 s; 99 % hold it p50/p90/p99 0.323 / 0.811 / 1.127 s (messages never reaching 99 %: 0); never received by any 1 Gbit host: 0
+  data-centre publishers: 4545 messages, 27,884 signatures (96.91 % of the slots'); signatures in messages reaching >= 99 % by 8.0 s 100.00 %, all 97.94 %; mean reach 99.989 %
+    first copy at a 1 Gbit host after publish p50/p90/p99 0.010 / 0.042 / 0.120 s; 50 % hold it p50/p90 0.159 / 0.430 s; 99 % hold it p50/p90/p99 0.670 / 1.163 / 1.647 s (messages never reaching 99 %: 0); never received by any 1 Gbit host: 0
+
+# PQ publish errors: none

@@ -25,17 +25,31 @@ if "--slots" in sys.argv:
     j = sys.argv.index("--slots")
     lo, hi = int(sys.argv[j + 1]), int(sys.argv[j + 2])
 PER = "--per-slot" in sys.argv
+# data-centre lines: 1 Gbit ("cloud"), and gen_config --validator-links hosts above --fast-above under 1 Gbit ("dc9-39")
+DC = [nd["link"] == "cloud" or nd["link"].startswith("dc") for nd in nodes]
+# VCLASS=1: classes by validators per host (0, 1, 2, 3, 4-8, 9-39, 40+), each split by link, e.g. "v2/50x25", "v2/cloud"
+VC = ["v0", "v1", "v2", "v3", "v4-8", "v9-39", "v40+"]
+vclass = lambda v: VC[min(v, 4)] if v < 4 else "v4-8" if v <= 8 else "v9-39" if v < 40 else "v40+"
 # non-forwarding leaves (--freeride-share) are their own classes, e.g. "50x25-leaf"
 # SPLITCPU=1: home hosts with a slow CPU (verification x3) are their own classes, e.g. "50x25-slowcpu"
-link = [nd["link"] + ("-leaf" if nd.get("freeride") else "")
+link = [(f'{vclass(nd["vcount"])}/' if os.environ.get("VCLASS") else "") + nd["link"]
+        + ("-leaf" if nd.get("freeride") else "")
         + ("-slowcpu" if os.environ.get("SPLITCPU") and nd.get("cpu") else "")
         # SPLIT=<node field> (access, nat, city): home classes split by that field, e.g. "50x15-access=dsl"
-        + (f'-{os.environ["SPLIT"]}={nd.get(os.environ["SPLIT"])}' if os.environ.get("SPLIT") and nd["link"] != "cloud" else "")
-        for nd in nodes]
+        + (f'-{os.environ["SPLIT"]}={nd.get(os.environ["SPLIT"])}' if os.environ.get("SPLIT") and not DC[i] else "")
+        for i, nd in enumerate(nodes)]
 CL = [c for c in ("50x15", "50x25", "cloud") if c in link] + sorted(set(link) - {"50x15", "50x25", "cloud"})
+# gen_config --validator-links classes in validator order; VCLASS classes by validator class
+ORD = ["50x15", "50x25", "100x50", "150x75", "v4-8", "dc9-39", "cloud"]
+CL.sort(key=lambda c: (VC.index(c.split("/")[0]), c) if "/" in c else
+        (next((k for k, o in enumerate(ORD) if c == o or c.startswith(o + "-")), 99), c))
+VAL = defaultdict(int)  # validators per class
+for i, nd in enumerate(nodes):
+    VAL[link[i]] += nd["vcount"]
 NAME = {"50x15": "50/15", "50x25": "50/25", "cloud": "1 Gbit"}
 off_iv = [nd.get("offline", []) for nd in nodes]
 my_pq = [[t for t in nd["topics"] if t < 100] for nd in nodes]
+UNSUB = sum(not t for t in my_pq)  # gen_config --pq-fast-only: hosts not subscribed to the PQ topic, not judged
 
 
 def cap(s):
@@ -44,7 +58,7 @@ def cap(s):
 
 
 UP = np.array([cap(nd["up"]) for nd in nodes])
-HOMEPUB = np.array([nd["link"] != "cloud" for nd in nodes])  # publisher on a home link (50/25; 50/15 hosts have no validators)
+HOMEPUB = ~np.array(DC)  # publisher on an EIP-7870 line (access line; 50/15 hosts have no validators)
 DOWN = np.array([cap(nd["down"]) for nd in nodes])
 P = {}
 for s, msgs in enumerate(sched):
@@ -98,7 +112,7 @@ def per_node(args):
             continue
         r = rx.get(s)
         d = dict(s=s)
-        if r is not None and len(r) == len(p["pub"]):
+        if r is not None and len(r) == len(p["pub"]) and my_pq[i]:
             need = np.isin(p["topic"], my_pq[i]) & (p["pub"] != i)
             ok = (r >= 0) & (r <= p["dl"])
             ok1 = (r >= 0) & (r <= p["dl"] + 1000)
@@ -159,12 +173,14 @@ for i, out in res:
 done_slots = sorted({s for s, c in rows if any("need_s" in d for _, d in rows[(s, c)])})
 slots = [s for s in done_slots if lo <= s <= hi]
 name = os.path.basename(run.rstrip("/"))
-print(f"== {name}: {N} hosts ({', '.join(f'{NAME.get(c, c)} {link.count(c)}' for c in CL)}), {S} slots, "
+print(f"== {name}: {N} hosts ({', '.join(f'{NAME.get(c, c)} {link.count(c)} [{VAL[c]:,} validators]' for c in CL)}), {S} slots, "
       f"analysed slots {slots[0]}-{slots[-1]}" + (f" (receive reports end at slot {done_slots[-1]})" if done_slots[-1] < S - 1 else ""))
 sig = [int(sum(m[5] for m in sched[s])) for s in range(len(sched))]
 print(f"   {cfg.get('msgs', max(sig)):,} signatures per subnet per slot ({cfg['msg_bytes']} B each, bundles of up to 16: "
       f"{np.mean([len(sched[s]) for s in range(len(sched))]):.1f} messages per slot); published per slot "
-      f"min {min(sig)} max {max(sig)} (the rest lost to churn); every node needs every signature of the slot by 8.0 s")
+      f"min {min(sig)} max {max(sig)} (the rest lost to churn); every node needs every signature of the slot by 8.0 s"
+      + (f"\n   {UNSUB} hosts do not subscribe to the PQ topic (--pq-fast-only): they need nothing and are not judged"
+         if UNSUB else ""))
 
 
 def comp(s, c):
@@ -196,6 +212,14 @@ print(f"\n# Per class, slots {slots[0]}-{slots[-1]} (means over online node-slot
 for c in CL:
     v = [d for s in slots for _, d in rows.get((s, c), []) if "need_s" in d]
     if not v:
+        u = [(i, d) for s in slots for i, d in rows.get((s, c), []) if "up48" in d]
+        if u:  # not subscribed: what the hosts still carry
+            mb = lambda k, cap: np.mean([d[k] * cap[i] for i, d in u if k in d]) / 1e6
+            print(f"  {NAME.get(c, c)} ({link.count(c)} hosts, {VAL[c]:,} validators): not subscribed to the PQ topic, not "
+                  f"judged; upload 4-8 s mean {mb('up48', UP):.2f} Mbit/s ({100 * np.mean([d['up48'] for _, d in u]):.1f} % of "
+                  f"the uplink), 4-5 s {mb('up45', UP):.2f} Mbit/s; download 4-8 s {mb('down48', DOWN):.2f} Mbit/s "
+                  f"({100 * np.mean([d['down48'] for _, d in u]):.1f} % of the cap), 4-5 s {mb('down45', DOWN):.2f} Mbit/s; "
+                  f"PQ sends queued (4-16 s, own bundles only) {np.mean([d.get('sentq', 0) for _, d in u]):.1f} per node-slot")
         continue
     ns_, nm = sum(d["need_s"] for d in v), sum(d["need_m"] for d in v)
     ms, mm = sum(d["miss_s"] for d in v), sum(d["miss_m"] for d in v)
@@ -205,12 +229,12 @@ for c in CL:
     held = np.array([[h / d["need_s"] for h in d["held"]] for d in v if d["need_s"]])
     done = np.array([d["done"] for d in v]) / 1e3
     lat = np.concatenate([d["lat"] for d in v if len(d.get("lat", []))]) / 1e3
-    print(f"  {NAME.get(c, c)} ({link.count(c)} hosts): complete {100 * (1 - len(inc) / len(v)):.2f} % of {len(v)} "
+    print(f"  {NAME.get(c, c)} ({link.count(c)} hosts, {VAL[c]:,} validators): complete {100 * (1 - len(inc) / len(v)):.2f} % of {len(v)} "
           f"node-slots; signatures missing at 8 s {100 * ms / ns_:.3f} % ({ms / len(v):.1f} per node-slot of "
           f"{ns_ / len(v):.0f}), at 9 s {100 * ms1 / ns_:.3f} %; messages missing {100 * mm / nm:.3f} % / {100 * mm1 / nm:.3f} %")
     nsh, msh = sum(d.get("need_sh", 0) for d in v), sum(d.get("miss_sh", 0) for d in v)
-    print(f"    signatures missing at 8 s by publisher link: from 1 Gbit publishers {100 * (ms - msh) / max(1, ns_ - nsh):.3f} % "
-          f"({(ms - msh) / len(v):.1f} per node-slot of {(ns_ - nsh) / len(v):.0f}), from home publishers "
+    print(f"    signatures missing at 8 s by publisher line: from data-centre publishers {100 * (ms - msh) / max(1, ns_ - nsh):.3f} % "
+          f"({(ms - msh) / len(v):.1f} per node-slot of {(ns_ - nsh) / len(v):.0f}), from EIP-7870 publishers "
           f"{100 * msh / max(1, nsh):.3f} % ({msh / len(v):.1f} of {nsh / len(v):.0f})")
     print(f"    signatures held (% of needed, mean over node-slots) at {', '.join(f'{h / 1e3:g}' for h in HOLD_AT)} s: "
           + ", ".join(f"{100 * x:.1f}" for x in held.mean(axis=0)))
