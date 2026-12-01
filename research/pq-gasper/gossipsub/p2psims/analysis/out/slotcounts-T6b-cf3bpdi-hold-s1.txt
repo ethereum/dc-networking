@@ -1,0 +1,30 @@
+== T6b-cf3bpdi-hold-s1: 64 hosts (1 Gbit 22, 50x15-access=cable 2, 50x15-access=dsl 1, 50x15-access=fiber 2, 50x15-slowcpu-access=cable 2, 50x15-slowcpu-access=fiber 2, 50x25-access=cable 7, 50x25-access=dsl 8, 50x25-access=fiber 14, 50x25-slowcpu-access=dsl 1, 50x25-slowcpu-access=fiber 3), 6 slots, analysed slots 2-5
+   1,600 signatures per subnet per slot (2404 B each, bundles of up to 16: 134.7 messages per slot); published per slot min 1591 max 1600 (the rest lost to churn); every node needs every signature of the slot by 8.0 s
+
+# Node-slots complete at 8.0 s (% of online node-slots), per slot:
+  1 Gbit  100.0 100.0 100.0 100.0 100.0 100.0
+  50x15-access=cable   0.0   0.0   0.0   0.0   0.0   0.0
+  50x15-access=dsl 100.0   0.0   0.0   0.0   0.0   0.0
+  50x15-access=fiber   0.0  50.0   0.0  50.0   0.0   0.0
+  50x15-slowcpu-access=cable   0.0   0.0   0.0   0.0   0.0   0.0
+  50x15-slowcpu-access=fiber   0.0   0.0  50.0  50.0  50.0  50.0
+  50x25-access=cable  71.4  28.6  28.6  71.4  71.4  42.9
+  50x25-access=dsl  62.5  25.0  25.0  37.5  12.5   0.0
+  50x25-access=fiber  53.8  61.5  53.8  71.4  50.0  71.4
+  50x25-slowcpu-access=dsl   0.0   0.0   0.0 100.0   0.0   0.0
+  50x25-slowcpu-access=fiber   0.0  66.7  66.7  33.3  66.7   0.0
+  pass rule (>= 99 % in every slot from 2, slots 2-5): 1 Gbit PASS (worst 100.00 %, 0 of 22); 50x15-access=cable FAIL (worst 0.00 %, 2 of 2); 50x15-access=dsl FAIL (worst 0.00 %, 1 of 1); 50x15-access=fiber FAIL (worst 0.00 %, 2 of 2); 50x15-slowcpu-access=cable FAIL (worst 0.00 %, 2 of 2); 50x15-slowcpu-access=fiber FAIL (worst 50.00 %, 1 of 2); 50x25-access=cable FAIL (worst 28.57 %, 5 of 7); 50x25-access=dsl FAIL (worst 0.00 %, 8 of 8); 50x25-access=fiber FAIL (worst 50.00 %, 7 of 14); 50x25-slowcpu-access=dsl FAIL (worst 0.00 %, 1 of 1); 50x25-slowcpu-access=fiber FAIL (worst 0.00 %, 3 of 3)
+
+# COUNTS incomplete/online per slot, slots 2-5 (* = under 99 %)
+  50x15 (9 hosts): under 99 % in 4 of 4 slots | s2:8/9=11.11* s3:7/9=22.22* s4:8/9=11.11* s5:8/9=11.11*
+  50x15|access=cable (4 hosts): under 99 % in 4 of 4 slots | s2:4/4=0.00* s3:4/4=0.00* s4:4/4=0.00* s5:4/4=0.00*
+  50x15|access=dsl (1 hosts): under 99 % in 4 of 4 slots | s2:1/1=0.00* s3:1/1=0.00* s4:1/1=0.00* s5:1/1=0.00*
+  50x15|access=fiber (4 hosts): under 99 % in 4 of 4 slots | s2:3/4=25.00* s3:2/4=50.00* s4:3/4=25.00* s5:3/4=25.00*
+  50x15|cpu=normal (5 hosts): under 99 % in 4 of 4 slots | s2:5/5=0.00* s3:4/5=20.00* s4:5/5=0.00* s5:5/5=0.00*
+  50x15|cpu=slow (4 hosts): under 99 % in 4 of 4 slots | s2:3/4=25.00* s3:3/4=25.00* s4:3/4=25.00* s5:3/4=25.00*
+  50x25 (33 hosts): under 99 % in 4 of 4 slots | s2:19/32=40.62* s3:13/33=60.61* s4:18/33=45.45* s5:20/33=39.39*
+  50x25|access=cable (7 hosts): under 99 % in 4 of 4 slots | s2:5/7=28.57* s3:2/7=71.43* s4:2/7=71.43* s5:4/7=42.86*
+  50x25|access=dsl (9 hosts): under 99 % in 4 of 4 slots | s2:7/9=22.22* s3:5/9=44.44* s4:8/9=11.11* s5:9/9=0.00*
+  50x25|access=fiber (17 hosts): under 99 % in 4 of 4 slots | s2:7/16=56.25* s3:6/17=64.71* s4:8/17=52.94* s5:7/17=58.82*
+  50x25|cpu=normal (29 hosts): under 99 % in 4 of 4 slots | s2:17/28=39.29* s3:11/29=62.07* s4:16/29=44.83* s5:16/29=44.83*
+  50x25|cpu=slow (4 hosts): under 99 % in 4 of 4 slots | s2:2/4=50.00* s3:2/4=50.00* s4:2/4=50.00* s5:4/4=0.00*

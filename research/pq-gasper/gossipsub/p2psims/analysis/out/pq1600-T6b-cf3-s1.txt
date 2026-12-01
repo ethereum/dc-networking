@@ -1,0 +1,55 @@
+== T6b-cf3-s1: 64 hosts (50/15 9, 50/25 33, 1 Gbit 22), 6 slots, analysed slots 2-5
+   1,600 signatures per subnet per slot (2404 B each, bundles of up to 16: 134.7 messages per slot); published per slot min 1591 max 1600 (the rest lost to churn); every node needs every signature of the slot by 8.0 s
+
+# Node-slots complete at 8.0 s (% of online node-slots), per slot:
+  50/15     0.0  44.4  22.2  44.4  33.3  22.2
+  50/25    71.9  59.4  56.2  51.5  48.5  45.5
+  1 Gbit  100.0 100.0 100.0 100.0 100.0 100.0
+  pass rule (>= 99 % in every slot from 2, slots 2-5): 50/15 FAIL (worst 22.22 %, 7 of 9); 50/25 FAIL (worst 45.45 %, 18 of 33); 1 Gbit PASS (worst 100.00 %, 0 of 22)
+
+# Per class, slots 2-5 (means over online node-slots unless noted)
+  50/15 (9 hosts): complete 30.56 % of 36 node-slots; signatures missing at 8 s 11.799 % (188.8 per node-slot of 1600), at 9 s 6.554 %; messages missing 10.516 % / 5.833 %
+    signatures missing at 8 s by publisher link: from 1 Gbit publishers 12.195 % (181.0 per node-slot of 1484), from home publishers 6.710 % (7.8 of 116)
+    signatures held (% of needed, mean over node-slots) at 5, 6, 7, 8, 9, 10, 12 s: 20.5, 57.2, 79.3, 88.2, 93.4, 96.4, 97.9
+    incomplete node-slots hold p10/p50/p90 68.1, 84.7, 96.7 % of the signatures at 8 s; never delivered (by slot end + drain) in 6
+    slot time when the last needed signature arrived p50/p90/p99 8.67, 10.83, 16.05 s (node-slots that got all by 20 s: 30 of 36); first-delivery latency from publish p50/p99 1.29 / 6.09 s
+    late first deliveries (needed messages first received 8-16 s) per node-slot: mean 12.22, max slot 19.22; first half 13.39 vs second half 11.06
+    upload handed to TCP, % of the uplink (> 100 = socket buffers filling): 4-8 s mean 115.2, busiest node 173.8 (n7), node-slots >= 90 % 75.0 %; 4-5 s mean 154.6, node-slots >= 90 % 77.8 %
+    download % of cap: 4-8 s mean 43.5, 4-5 s mean 30.4, node-slots >= 90 % in 4-5 s 0.0 %
+    received in 4-8 s besides PQ messages (control, background, framing): 533 kB per node-slot; PQ bytes per received copy 27066
+    PQ sends queued per node-slot (4-16 s) 827, of which dropped after 1 s in the queue 440 (53 %); PQ copies received 642 per node-slot (4.74 per needed message), IWANT-requested 721.7
+    PQ mesh at 3.95 s: degree 6.33, 1 Gbit share 23.1 %
+    1 Gbit share of the PQ mesh, complete vs incomplete node-slots: 23.0 vs 23.1 %
+  50/25 (33 hosts): complete 50.38 % of 131 node-slots; signatures missing at 8 s 5.185 % (82.8 per node-slot of 1597), at 9 s 3.103 %; messages missing 4.644 % / 2.768 %
+    signatures missing at 8 s by publisher link: from 1 Gbit publishers 5.340 % (79.3 per node-slot of 1485), from home publishers 3.136 % (3.5 of 112)
+    signatures held (% of needed, mean over node-slots) at 5, 6, 7, 8, 9, 10, 12 s: 29.1, 69.0, 89.1, 94.8, 96.9, 98.2, 99.0
+    incomplete node-slots hold p10/p50/p90 77.1, 93.7, 99.0 % of the signatures at 8 s; never delivered (by slot end + drain) in 22
+    slot time when the last needed signature arrived p50/p90/p99 7.65, 9.74, 12.43 s (node-slots that got all by 20 s: 109 of 131); first-delivery latency from publish p50/p99 1.09 / 5.58 s
+    late first deliveries (needed messages first received 8-16 s) per node-slot: mean 5.31, max slot 7.27; first half 3.86 vs second half 6.76
+    upload handed to TCP, % of the uplink (> 100 = socket buffers filling): 4-8 s mean 83.4, busiest node 137.6 (n23), node-slots >= 90 % 42.0 %; 4-5 s mean 108.5, node-slots >= 90 % 61.1 %
+    download % of cap: 4-8 s mean 45.5, 4-5 s mean 37.9, node-slots >= 90 % in 4-5 s 0.0 %
+    received in 4-8 s besides PQ messages (control, background, framing): 396 kB per node-slot; PQ bytes per received copy 27714
+    PQ sends queued per node-slot (4-16 s) 868, of which dropped after 1 s in the queue 442 (51 %); PQ copies received 518 per node-slot (3.86 per needed message), IWANT-requested 351.2
+    PQ mesh at 3.95 s: degree 6.07, 1 Gbit share 38.8 %
+    1 Gbit share of the PQ mesh, complete vs incomplete node-slots: 32.0 vs 46.0 %
+  1 Gbit (22 hosts): complete 100.00 % of 88 node-slots; signatures missing at 8 s 0.000 % (0.0 per node-slot of 1533), at 9 s 0.000 %; messages missing 0.000 % / 0.000 %
+    signatures missing at 8 s by publisher link: from 1 Gbit publishers 0.000 % (0.0 per node-slot of 1417), from home publishers 0.000 % (0.0 of 116)
+    signatures held (% of needed, mean over node-slots) at 5, 6, 7, 8, 9, 10, 12 s: 86.7, 99.7, 100.0, 100.0, 100.0, 100.0, 100.0
+    slot time when the last needed signature arrived p50/p90/p99 5.14, 5.59, 5.98 s (node-slots that got all by 20 s: 88 of 88); first-delivery latency from publish p50/p99 0.14 / 1.33 s
+    late first deliveries (needed messages first received 8-16 s) per node-slot: mean 0.00, max slot 0.00; first half 0.00 vs second half 0.00
+    upload handed to TCP, % of the uplink (> 100 = socket buffers filling): 4-8 s mean 4.9, busiest node 7.3 (n33), node-slots >= 90 % 0.0 %; 4-5 s mean 10.9, node-slots >= 90 % 0.0 %
+    download % of cap: 4-8 s mean 3.0, 4-5 s mean 6.2, node-slots >= 90 % in 4-5 s 0.0 %
+    received in 4-8 s besides PQ messages (control, background, framing): 467 kB per node-slot; PQ bytes per received copy 26542
+    PQ sends queued per node-slot (4-16 s) 1500, of which dropped after 1 s in the queue 648 (43 %); PQ copies received 590 per node-slot (4.52 per needed message), IWANT-requested 62.6
+    PQ mesh at 3.95 s: degree 7.88, 1 Gbit share 56.5 %
+
+# Per slot: signatures missing at 8 s (%), late first deliveries per node, upload 4-8 s (% of cap), by class
+  50/15 sig miss [17.189, 12.361, 17.312, 6.847, 9.458, 13.576]
+  50/15 late first [19.44, 14.33, 19.22, 7.56, 7.89, 14.22]
+  50/15 up 4-8 s [109.0, 101.8, 107.9, 110.5, 118.3, 124.1]
+  50/25 sig miss [1.68, 2.782, 3.535, 3.524, 6.981, 6.652]
+  50/25 late first [1.69, 3.28, 3.84, 3.88, 7.27, 6.24]
+  50/25 up 4-8 s [90.8, 77.0, 79.8, 84.1, 87.5, 82.2]
+  1 Gbit sig miss [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  1 Gbit late first [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  1 Gbit up 4-8 s [4.2, 4.4, 4.9, 4.9, 5.0, 4.8]

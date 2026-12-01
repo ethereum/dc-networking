@@ -1,0 +1,48 @@
+# PQ Gasper on one attestation subnet with batch publishing and disciplined IWANT (Nov 24, coordinator thread
+# T-01a20ea8-4c56-72bb-8415-278e1f8fdb38): 1,600 signatures per subnet per slot unless --msgs says otherwise; every node
+# needs all of them by 8.0 s. Lines: NAME HOSTS SLOTS THREADS flags. runs/batchiwant-queue.sh runs each with
+# runs/run_pq1600.sh (the Q2048x20-m1600-s1 stack: rtt6, seed 1, no BLS attestations) and --binary bin/cf3/wbsim, later
+# flags win. Each run's baseline (bin/cf2, same flags otherwise) has the same name without -bpdi / -di / -bp.
+# Order: the runs that decide the most first (coordinator, Nov 24 19:2x CET).
+# Nov 24 20:1x CET (coordinator): runs 2-9 held until run 1 was compared with Q2048x20-m400-s1. Released 21:5x:
+# the EIP-7870 classes missed fewer signatures than the baseline (50/15 0.021 vs 0.046 %, 50/25 0.009 vs 0.025 %).
+Q2048x20-m400-bpdi-s1 2048 20 46 --msgs 400 --iwant disciplined --batch-publish
+S2048x20-h1000x100-bpdi-s1 2048 20 46 --links 1000/100 --links-novalidator 1000/100 --iwant disciplined --batch-publish
+# Nov 25 01:35 stopped (mem), partial output in runs/stopped-Q2048x20-m1600-bpdi-s1-mem: Q2048x20-m1600-bpdi-s1 2048 20 46 --iwant disciplined --batch-publish
+S2048x20-h1000x50-al0-bpdi-s1 2048 20 46 --links 1000/50 --links-novalidator 1000/50 --access-loss-scale 0 --iwant disciplined --batch-publish
+#DROPPED-0155 Q2048x20-m600-bpdi-s1 2048 20 46 --msgs 600 --iwant disciplined --batch-publish
+#DROPPED-0155 S2048x20-h100x100-al0-bpdi-s1 2048 20 46 --links 100/100 --links-novalidator 100/100 --access-loss-scale 0 --iwant disciplined --batch-publish
+#DROPPED-0155 Q2048x20-m800-bpdi-s1 2048 20 46 --msgs 800 --iwant disciplined --batch-publish
+#DROPPED-0155 S2048x20-h1000x200-al02-bpdi-s1 2048 20 46 --links 1000/200 --links-novalidator 1000/200 --access-loss-scale 0.2 --iwant disciplined --batch-publish
+#DROPPED-0155 S2048x20-h50x100-al0-bpdi-s1 2048 20 46 --links 50/100 --links-novalidator 50/100 --access-loss-scale 0 --iwant disciplined --batch-publish
+# 10. Attribution dropped (21:5x): -bp because batch publish touched no PQ message (coordinator, 20:1x); -di because
+#     in run 1 batch publish moved column, block and aggregate arrivals no more than run-to-run noise.
+# Added 21:5x (my choice, as the coordinator allowed): a seed-2 pair at 400, because the 50/15 verdict flip in run 1
+# sits two nodes from the bar in the baseline. The baseline line overrides --binary with bin/cf2 (later flags win).
+#DROPPED-0155 Q2048x20-m400-bpdi-s2 2048 20 46 --msgs 400 --seed 2 --iwant disciplined --batch-publish
+#DROPPED-0155 Q2048x20-m400-s2 2048 20 46 --msgs 400 --seed 2 --binary /home/yann/p2p-ministry-gossip2000/bin/cf2/wbsim
+# Nov 25 01:5x CET (coordinator): Yann wants batch publish for the attestations. --batch-hold publishes all of a
+# publisher's bundles of a slot when its last signature of the slot is ready, so --batch-publish hands them to
+# gossipsub as one batch (bin/cf3 unchanged). The old runs 5-9 and the seed-2 pair without the hold are dropped
+# (#DROPPED-0155) and replaced by the lines below, named -bpdi-hold; run 3 (1,600 on 50/15 and 50/25) is not repeated.
+# Comparisons: m400 -> Q2048x20-m400-bpdi-s1 (isolates the hold), h1000x100 -> S2048x20-h1000x100-bpdi-s1, the rest
+# -> their cf2 baselines. Smoke test first; the gated lines were released at 03:4x after its check.
+T6b-cf3bpdi-hold-s1 64 6 8 --iwant disciplined --batch-publish --batch-hold
+Q2048x20-m400-bpdi-hold-s1 2048 20 46 --msgs 400 --iwant disciplined --batch-publish --batch-hold
+S2048x20-h1000x100-bpdi-hold-s1 2048 20 46 --links 1000/100 --links-novalidator 1000/100 --iwant disciplined --batch-publish --batch-hold
+# Added 03:5x (my choice): run 4 passed at 1000/50 without access loss (baseline failed), so the next harder upload
+# brackets the boundary at 1,000 down; no cf2 baseline exists at 1000/25 (1000/50 failed there at 96.2 %).
+S2048x20-h1000x25-al0-bpdi-hold-s1 2048 20 46 --links 1000/25 --links-novalidator 1000/25 --access-loss-scale 0 --iwant disciplined --batch-publish --batch-hold
+# Added 07:5x (coordinator's rule): pair 2 differs clearly (signatures missed 1.19 vs 0.94 %; messages of publishers
+# with two or more bundles missed 1.43 vs 0.97 %, single bundles 0.50 vs 0.70 %), so the control: hold without batch publish.
+S2048x20-h1000x100-di-hold-s1 2048 20 46 --links 1000/100 --links-novalidator 1000/100 --iwant disciplined --batch-hold
+Q2048x20-m600-bpdi-hold-s1 2048 20 46 --msgs 600 --iwant disciplined --batch-publish --batch-hold
+# Added 11:5x (my choice): the control showed the hold itself costs at 1000/100, so the 1000/50 pass (run 4, no
+# hold) needs checking in Yann's configuration before the upload boundary 25-50 Mbit/s can be stated for it.
+S2048x20-h1000x50-al0-bpdi-hold-s1 2048 20 46 --links 1000/50 --links-novalidator 1000/50 --access-loss-scale 0 --iwant disciplined --batch-publish --batch-hold
+S2048x20-h100x100-al0-bpdi-hold-s1 2048 20 46 --links 100/100 --links-novalidator 100/100 --access-loss-scale 0 --iwant disciplined --batch-publish --batch-hold
+Q2048x20-m800-bpdi-hold-s1 2048 20 46 --msgs 800 --iwant disciplined --batch-publish --batch-hold
+S2048x20-h1000x200-al02-bpdi-hold-s1 2048 20 46 --links 1000/200 --links-novalidator 1000/200 --access-loss-scale 0.2 --iwant disciplined --batch-publish --batch-hold
+S2048x20-h50x100-al0-bpdi-hold-s1 2048 20 46 --links 50/100 --links-novalidator 50/100 --access-loss-scale 0 --iwant disciplined --batch-publish --batch-hold
+Q2048x20-m400-bpdi-hold-s2 2048 20 46 --msgs 400 --seed 2 --iwant disciplined --batch-publish --batch-hold
+Q2048x20-m400-s2 2048 20 46 --msgs 400 --seed 2 --binary /home/yann/p2p-ministry-gossip2000/bin/cf2/wbsim

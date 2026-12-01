@@ -1,0 +1,26 @@
+== T6-cf2-s1: 64 hosts (EIP-7870 50/15 9, EIP-7870 50/25 33, 1 Gbit 22), slots 2-5; 1,600 signatures per subnet per slot, every node needs all by 8.0 s
+   disciplined IWANT: off; batch publish: off; binary cf2
+
+# PQ topic, per node-slot over 4-16 s (means over online node-slots)
+  class                    IWANT ids   IWANT RPCs*   re-requests    P7 broken*  copies/first         pulls       retries    unfinished      answered  asks broken*       parked* parked offers*
+  EIP-7870 50/15 (9)          780.53         50.47       3960.08          7.53          5.08          0.00          0.00          0.00          0.00          0.00          0.00          0.00
+  EIP-7870 50/25 (33)         345.45         31.19        812.73          5.67          3.93          0.00          0.00          0.00          0.00          0.00          0.00          0.00
+  1 Gbit (22)                  73.16         11.35         84.23          0.00          4.56          0.00          0.00          0.00          0.00          0.00          0.00          0.00
+  (* per node, all topics, in the PQ window; pulls, retries, unfinished and answered exist only with disciplined IWANT)
+
+# Data-column topics, per node-slot over 0-12 s
+  class                    IWANT ids  copies/first         pulls       retries    unfinished      answered
+  EIP-7870 50/15 (9)            0.72          2.66          0.00          0.00          0.00          0.00
+  EIP-7870 50/25 (33)           1.44          3.22          0.00          0.00          0.00          0.00
+  1 Gbit (22)                   2.15          3.58          0.00          0.00          0.00          0.00
+
+# Publish batches in slots 2-5 (a node's publishes due at the same millisecond, handed over as one batch)
+  none (batch publishing off, or no two publishes of a node ever fell on the same millisecond)
+
+# Data columns (4 of 4 analysed slots have blobs), times in ms after the columns' publish (block + 50 ms)
+  last column's first arrival at any node: p50 167, p90 188, max 192; median column's first arrival p50 47
+  by publisher class: 1 Gbit 4 slots, p50 167
+  per slot (slot: last first-arrival ms, columns that reached anyone / published, publisher class): 2: 156 (128/128, 1 Gbit), 3: 102 (128/128, 1 Gbit), 4: 178 (128/128, 1 Gbit), 5: 192 (128/128, 1 Gbit)
+  EIP-7870 50/15       all custody columns held p50/p90/p99 254 / 603 / 735 (0 of 36 node-slots miss one by 20 s); per-column arrival p50/p90 194 / 455
+  EIP-7870 50/25       all custody columns held p50/p90/p99 383 / 662 / 984 (0 of 131 node-slots miss one by 20 s); per-column arrival p50/p90 228 / 488
+  1 Gbit               all custody columns held p50/p90/p99 247 / 609 / 801 (0 of 84 node-slots miss one by 20 s); per-column arrival p50/p90 134 / 361
