@@ -212,6 +212,17 @@ struct GsCfg {
     /// Lighthouse, Grandine), 1 one random id (Prysm, Teku, Lodestar), 2 none (Nimbus). Modes 1 and 2 also
     /// re-request an unseen id that is still awaited from another peer; mode 0 waits for that promise to end (3 s).
     iwant_promise_mode: Option<u8>,
+    /// Disciplined IWANT pulls on every node whatever its client (jvm-libp2p's IWantPolicy.DISCIPLINED): one announcer
+    /// asked at a time, the next after 200 ms, a peer that has not delivered after 400 ms parked for 30 s. The promise
+    /// mode still decides which requested ids get a scored promise. Off (default): each client's own rule as above.
+    iwant_disciplined: Option<bool>,
+    /// Disciplined pulls only (binary cf4); unset keeps jvm-libp2p's defaults: announcers asked at a time (1), ms
+    /// until the next announcer is asked (200), ms until an ask without a delivery parks its peer (400), and ms the
+    /// peer stays parked (30,000; 0 = a broken ask only moves the pull on).
+    pull_asks: Option<usize>,
+    pull_retry_ms: Option<u64>,
+    pull_broken_ms: Option<u64>,
+    pull_park_ms: Option<u64>,
 }
 
 impl GsCfg {
@@ -221,7 +232,7 @@ impl GsCfg {
            flood_publish, idontwant_on_publish, idontwant_threshold, forward_queue_ms, publish_queue_ms, queue_len,
            max_ihave_messages, max_ihave_length, no_forward, verify_us_per_sig, home_mesh_n, home_mesh_n_low,
            home_mesh_n_high, home_mesh_outbound_min, history_length, history_gossip, slow_peer_weight,
-           p3_mode, iwant_promise_mode)
+           p3_mode, iwant_promise_mode, iwant_disciplined, pull_asks, pull_retry_ms, pull_broken_ms, pull_park_ms)
     }
 }
 
@@ -321,6 +332,10 @@ struct RunCfg {
     /// new by every node and re-floods the network. Counted as stale_pq / stale_bg in the tick events.
     #[serde(default)]
     max_msg_age_s: Option<f64>,
+    /// Flood mode: a node hands all its own publishes due at the same scheduled millisecond to gossipsub as one batch
+    /// (publish_batch: same recipients, copies queued round-robin over the messages). Logged as a `pubbatch` event.
+    #[serde(default)]
+    batch_publish: bool,
 }
 
 // ------------------------------------------------------------------ codec
@@ -454,13 +469,15 @@ fn bandwidth(reg: &prometheus_client::registry::Registry) -> (u64, u64) {
 /// name; background topics are summed per class as `bg_<class>:<name>` (e.g. `bg_att:topic_msg_recv_counts`).
 /// Mesh inclusion/churn events and scoring penalties are also split by reason (`<name>:<reason>`).
 fn gossip_counters(reg: &prometheus_client::registry::Registry) -> serde_json::Map<String, serde_json::Value> {
-    const KEEP: [&str; 20] = [
+    // the pull_* counters exist only with disciplined IWANT pulls on
+    const KEEP: &[&str] = &[
         "topic_msg_recv_counts_unfiltered", "topic_msg_recv_counts", "topic_msg_recv_bytes",
         "topic_msg_sent_counts", "topic_msg_sent_bytes", "topic_msg_published", "topic_iwant_msgs",
         "idontwant_msgs", "idontwant_msgs_ids", "forward_messages_dropped_per_topic",
         "timedout_messages_dropped_per_topic", "memcache_misses", "mesh_peer_inclusion_events",
         "mesh_peer_churn_events", "scoring_penalties", "iwant_rpcs", "iwant_promises", "broken_promises",
-        "message_deficit_per_topic", "iwant_rerequests",
+        "message_deficit_per_topic", "iwant_rerequests", "pull_started", "pull_retries", "pull_unfinished",
+        "pull_answered", "pull_broken", "pull_parked", "pull_offers_parked",
     ];
     let mut s = String::new();
     prometheus_client::encoding::text::encode(&mut s, reg).unwrap();
@@ -601,6 +618,8 @@ enum Action {
     Counters(u32),
     /// Publish my_pubs[i] (per-node publish file).
     Pub(u32),
+    /// Publish the my_pubs indices in batches[i] as one gossipsub batch (batch_publish).
+    PubBatch(u32),
     /// Flood mode: log this slot's receipt times (anything later counts as never).
     Report(u32),
     /// Peer manager heartbeat: prune above target, discover and dial below it.
@@ -658,6 +677,8 @@ struct Node {
     verify_free: Vec<u64>,
     /// This node's publishes (per-node file, or its entries of `sched`).
     my_pubs: Vec<Pub>,
+    /// batch_publish: my_pubs indices of each batch of two or more publishes due at the same millisecond.
+    batches: Vec<Vec<u32>>,
     /// Background receipt times per slot: (index, ms after slot start), tracked messages only.
     rxbg: HashMap<u32, Vec<(u32, i64)>>,
     online: bool,
@@ -925,9 +946,26 @@ impl Node {
             self.schedule(t0 + cfg.slot_s + cfg.drain_s, Action::Report(slot));
             self.schedule(t0 + cfg.vote_offset_s - 0.05, Action::MeshLog(slot));
         }
-        for i in 0..self.my_pubs.len() {
-            let p = self.my_pubs[i];
-            self.schedule(self.slot_start(p.0) + p.2 as f64 / 1e3, Action::Pub(i as u32));
+        if cfg.batch_publish {
+            // publishes due at the same (slot, ms) go out as one batch; a lone publish stays a plain one
+            let mut due: std::collections::BTreeMap<(u32, u32), Vec<u32>> = Default::default();
+            for (i, p) in self.my_pubs.iter().enumerate() {
+                due.entry((p.0, p.2)).or_default().push(i as u32);
+            }
+            for ((slot, off), idx) in due {
+                let at = self.slot_start(slot) + off as f64 / 1e3;
+                if idx.len() == 1 {
+                    self.schedule(at, Action::Pub(idx[0]));
+                } else {
+                    self.batches.push(idx);
+                    self.schedule(at, Action::PubBatch(self.batches.len() as u32 - 1));
+                }
+            }
+        } else {
+            for i in 0..self.my_pubs.len() {
+                let p = self.my_pubs[i];
+                self.schedule(self.slot_start(p.0) + p.2 as f64 / 1e3, Action::Pub(i as u32));
+            }
         }
         for &(a, b) in &self.me.offline.clone() {
             self.schedule(a.max(0.0), Action::GoOffline);
@@ -993,6 +1031,20 @@ impl Node {
             if *x < 0 {
                 *x = ms;
             }
+        }
+    }
+
+    /// The bytes of my_pubs[i], stamped with the time it is built.
+    fn pub_msg(&self, i: u32) -> Vec<u8> {
+        let Pub(slot, k, _, _, size, nsigs, kind, track) = self.my_pubs[i as usize];
+        if self.cfg.pub_dir.is_some() {
+            let mut m = encode(T_MSG2, slot, k, self.me.id, now_ns(), (size as usize).max(25));
+            m[21] = kind;
+            m[22..24].copy_from_slice(&(nsigs.min(65535) as u16).to_be_bytes());
+            m[24] = track;
+            m
+        } else {
+            encode(T_MSG, slot, k, self.me.id, now_ns(), size as usize)
         }
     }
 
@@ -1145,16 +1197,8 @@ impl Node {
                 if !self.online {
                     return true; // offline: nothing goes out (the message is lost, as for a down validator)
                 }
-                let Pub(slot, k, _, topic, size, nsigs, kind, track) = self.my_pubs[i as usize];
-                let msg = if cfg.pub_dir.is_some() {
-                    let mut m = encode(T_MSG2, slot, k, self.me.id, now_ns(), (size as usize).max(25));
-                    m[21] = kind;
-                    m[22..24].copy_from_slice(&(nsigs.min(65535) as u16).to_be_bytes());
-                    m[24] = track;
-                    m
-                } else {
-                    encode(T_MSG, slot, k, self.me.id, now_ns(), size as usize)
-                };
+                let Pub(slot, k, _, topic, _, _, kind, track) = self.my_pubs[i as usize];
+                let msg = self.pub_msg(i);
                 if let Err(e) = swarm.behaviour_mut().gossipsub.publish(IdentTopic::new(topic_name(topic)), msg) {
                     if kind == K_PQ {
                         emit(json!({"ev":"publish_err","node":self.me.id,"slot":slot,"k":k,"err":format!("{e:?}"),"t":now_s()}));
@@ -1162,6 +1206,27 @@ impl Node {
                 }
                 // the publisher holds its own message from the moment it publishes
                 self.record(slot, k, kind, track == 1);
+            }
+            Action::PubBatch(b) => {
+                if !self.online {
+                    return true;
+                }
+                let idx = self.batches[b as usize].clone();
+                let msgs = idx.iter().map(|&i| {
+                    (IdentTopic::new(topic_name(self.my_pubs[i as usize].3)).hash(), self.pub_msg(i))
+                }).collect();
+                let res = swarm.behaviour_mut().gossipsub.publish_batch(msgs);
+                let mut kinds = [0u32; 8];
+                for (&i, r) in idx.iter().zip(res) {
+                    let Pub(slot, k, _, _, _, _, kind, track) = self.my_pubs[i as usize];
+                    kinds[kind as usize % 8] += 1;
+                    if let (Err(e), K_PQ) = (r, kind) {
+                        emit(json!({"ev":"publish_err","node":self.me.id,"slot":slot,"k":k,"err":format!("{e:?}"),"t":now_s()}));
+                    }
+                    self.record(slot, k, kind, track == 1);
+                }
+                let p = self.my_pubs[idx[0] as usize];
+                emit(json!({"ev":"pubbatch","node":self.me.id,"slot":p.0,"ms":p.2,"n":idx.len(),"kinds":kinds,"t":now_s()}));
             }
             Action::Report(slot) => {
                 let r = self.rx.remove(&slot).unwrap_or_else(|| vec![-1; self.pq_count(slot).unwrap_or(0)]);
@@ -1494,7 +1559,33 @@ fn build_swarm(cfg: &RunCfg, me: &NodeCfg, st: &GsSetup, registry: &mut promethe
     if let Some(m) = gs.iwant_promise_mode {
         gb.iwant_promise_mode(m);
     }
+    let disciplined = gs.iwant_disciplined.unwrap_or(false);
+    if disciplined {
+        gb.iwant_disciplined(true);
+        if let Some(n) = gs.pull_asks {
+            gb.pull_requests_per_message(n);
+        }
+        if let Some(ms) = gs.pull_retry_ms {
+            gb.pull_retry_timeout(Duration::from_millis(ms));
+        }
+        if let Some(ms) = gs.pull_broken_ms {
+            gb.pull_broken_promise_timeout(Duration::from_millis(ms));
+        }
+        if let Some(ms) = gs.pull_park_ms {
+            gb.pull_park_duration(Duration::from_millis(ms));
+        }
+    }
     let gcfg = gb.build().expect("gossipsub config");
+    // the effective pull parameters, logged in score_cfg when a run sets any of them (cf3 runs log as before)
+    let any_pull = gs.pull_asks.is_some()
+        || gs.pull_retry_ms.is_some()
+        || gs.pull_broken_ms.is_some()
+        || gs.pull_park_ms.is_some();
+    let gcfg_pull = any_pull.then(|| {
+        let ms = |d: Duration| d.as_millis() as u64;
+        [gcfg.pull_requests_per_message() as u64, ms(gcfg.pull_retry_timeout()),
+         ms(gcfg.pull_broken_promise_timeout()), ms(gcfg.pull_park_duration())]
+    });
     let mut gsb = gossipsub::Behaviour::new(MessageAuthenticity::Anonymous, gcfg).expect("gossipsub");
     if let Some(sc) = &cfg.scoring {
         let (mut params, thr) = eth_peer_score(sc, gs.mesh_n.unwrap_or(8), gs.p3_mode.unwrap_or(0));
@@ -1507,8 +1598,15 @@ fn build_swarm(cfg: &RunCfg, me: &NodeCfg, st: &GsSetup, registry: &mut promethe
             let full = p.topic_weight * p.mesh_message_deliveries_weight * p.mesh_message_deliveries_threshold.powi(2);
             json!([p.mesh_message_deliveries_weight, p.mesh_message_deliveries_threshold, full])
         });
-        emit(json!({"ev":"score_cfg","node":me.id,"slow_peer_weight":params.slow_peer_weight,"p3_pq":p3(1),
-                    "p3_att":p3(200),"p3_block":p3(100),"iwant_promise_mode":gs.iwant_promise_mode.unwrap_or(0)}));
+        let mut ev = json!({"ev":"score_cfg","node":me.id,"slow_peer_weight":params.slow_peer_weight,"p3_pq":p3(1),
+                    "p3_att":p3(200),"p3_block":p3(100),"iwant_promise_mode":gs.iwant_promise_mode.unwrap_or(0)});
+        if disciplined {
+            ev["iwant_disciplined"] = json!(true);
+            if let Some(p) = gcfg_pull {
+                ev["pull"] = json!(p);
+            }
+        }
+        emit(ev);
         gsb.with_peer_score(params, thr).expect("peer score params");
     }
     let gsb = gsb.with_metrics(gs_registry, Default::default());
@@ -1613,6 +1711,7 @@ async fn main() {
         vstat: [0; 3],
         verify_free: vec![0; workers],
         my_pubs: vec![],
+        batches: vec![],
         rxbg: HashMap::new(),
         online: online0,
         pm_last: 0.0,

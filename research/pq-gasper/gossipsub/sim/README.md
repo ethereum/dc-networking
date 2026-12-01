@@ -60,6 +60,11 @@ headers on K slow hosts and 1 fast host for
 `--validators-csv FILE` samples hosts from a mainnet peer crawl (a `validator_count` column) and draws each
 message's publisher in proportion to validators per host. `--fast-above K` puts hosts with more than K validators on
 1 Gbit; of the rest, `--fast-share` get 1 Gbit, validator hosts get `--links` and the others `--links-novalidator`.
+`--validator-links` replaces that rule: a host with n validators gets n × `--links`, capped at 1 Gbit each way, a
+host without validators `--links-novalidator`, and no `--fast-share` hosts go to 1 Gbit. Hosts above `--fast-above`
+keep data-centre lines whatever their bandwidth, and hosts, cities, validator counts, clients and schedules stay as
+without the flag. `--pq-fast-only` (with `--single-subnet`) lets only the 1 Gbit hosts subscribe to the PQ topic; the
+others publish their signatures to it through gossipsub's fanout.
 `--no-cpu-pinning` is needed to run Shadow next to other Shadow instances.
 
 Each node logs the first receipt time of every message, plus byte and
@@ -114,6 +119,25 @@ a scored promise, and whether an id still awaited from another peer is requested
 promises, re-requests and MessageDeficit penalties per topic. With the default mode (0, rust-libp2p) gossipsub
 behaves as before.
 
+[`gossipsub-0.49.5-batch-iwant.patch`](gossipsub-0.49.5-batch-iwant.patch), applied third, adds two changes from
+Anton Nashatyrev's jvm-libp2p branch [`pq-gasper`](https://github.com/Nashatyrev/jvm-libp2p/tree/pq-gasper), both off
+by default, and five unit tests for them:
+
+- **Disciplined IWANT** (`--iwant disciplined`, after his `9949de48`): for a message it has not seen, a node asks one
+  announcer at a time, the next one after 200 ms without a delivery, and ignores a peer for 30 s once it has not
+  delivered 400 ms after being asked. Every node runs it, and each client's IWANT-promise scoring still applies to the
+  IWANTs it sends. `--pull-asks`, `--pull-retry-ms`, `--pull-broken-ms` and `--pull-park-ms` set the four parameters;
+  no run used them.
+- **Batch publishing** (`--batch-publish`, after his `4c06c59e` and `cee7d8cf`): `publish_batch` chooses each
+  message's recipients as `publish` does and queues the copies round-robin, one copy of every message before any
+  second copy. wbsim hands it every set of a node's publishes due in the same millisecond: a proposer's data columns,
+  a few aggregates, and with `--batch-hold` a node's signature bundles of the slot, which then all leave when its last
+  signature is ready.
+
+With both off and `model_unblocked_syscall_latency: false`, a 64-host run gives byte-identical event logs with the
+old and the new build. The runs of [results/pq-gasper-batch-iwant.md](../results/pq-gasper-batch-iwant.md) used a
+build (`cf3`) of this source without the four `--pull-*` parameters, which change nothing when unset.
+
 ## Run
 
 ```sh
@@ -127,6 +151,7 @@ curl -sL https://static.crates.io/crates/libp2p-gossipsub/libp2p-gossipsub-0.49.
 mv sim/wbsim/libp2p-gossipsub-0.49.5 sim/wbsim/gossipsub
 patch -d sim/wbsim/gossipsub -p1 < sim/gossipsub-0.49.5-lazy-queue.patch
 patch -d sim/wbsim/gossipsub -p1 < sim/gossipsub-0.49.5-sim-scoring.patch
+patch -d sim/wbsim/gossipsub -p1 < sim/gossipsub-0.49.5-batch-iwant.patch
 cargo build --release --manifest-path sim/wbsim/Cargo.toml
 
 python3 sim/gen_config.py --mode gossip --proofs pull --seed 1 --out runs/gp-s1
@@ -178,15 +203,15 @@ Values and their sources are in [results/realism-calibration.md](../results/real
 | flag | what it does |
 |---|---|
 | `--net cities` | 12 cities (Probelab node shares) with a WonderNetwork RTT matrix instead of 5 regions |
-| `--access` | home (non-1 Gbit) hosts sit behind a fiber / cable / DSL access edge (FCC MBA idle latency) |
+| `--access` | EIP-7870 (non-1 Gbit) nodes sit behind a fiber / cable / DSL access edge (FCC MBA idle latency) |
 | `--jitter` | exponential per-packet delay on access and backbone edges, FIFO per destination (needs `shadow-3.3-jitter.patch`) |
 | `--loss` (`--loss-scale`) | packet loss on access and backbone edges |
 | `--churn-conn-life S`, `--churn-restart-per-day R`, `--churn-leave F`, `--churn-join F` | connection churn by the peer manager; restarts (the swarm is dropped, all gossipsub state lost, back after 30–90 s); permanent leaves and late joins. Signatures of validators whose host is down are never published |
 | `--bg` | background traffic: blocks (90 % from relays, lognormal publish time around 1 s), 128 data-column topics (Poisson blobs), 64 attestation subnets (2 per node, all 64 above `--all-subnets-above` validators), aggregates, sync contributions; data-column custody 4 / 8–128 by validators |
-| `--verify` (`--verify-us`, `--workers-*`, `--slow-cpu-share`, `--slow-cpu-factor`) | verification delay before forwarding, per message kind, on N parallel workers; some home hosts slower |
+| `--verify` (`--verify-us`, `--workers-*`, `--slow-cpu-share`, `--slow-cpu-factor`) | verification delay before forwarding, per message kind, on N parallel workers; some EIP-7870 nodes slower |
 | `--scoring` (`--score-disconnect`, `--score-slow-peer-weight`) | gossipsub v1.1 peer scoring with Lighthouse's parameters; PQ subnets scored like attestation subnets |
 | `--client-mix` (`--client-gs`, `--peer-scale`) | per-client peer targets (and gossipsub parameters) drawn with Probelab client shares |
-| `--nat-share F` | share of home hosts behind NAT: never discovered, inbound refused |
+| `--nat-share F` | share of EIP-7870 nodes behind NAT: never discovered, inbound refused |
 | `--bad-share`, `--bad-rate`, `--freeride-share` | hosts that publish invalid messages (rejected, P4), hosts that never forward |
 | `--no-pq` | today's BLS load only (calibration) |
 | `--ping S` | libp2p ping, RTTs logged (validation) |
