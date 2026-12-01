@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 414" width="760" height="414" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Validators on nodes holding every signature against nodes holding every signature, per run</title>
+<desc id="d">Scatter of 45 runs, both axes from 60 to 100 %: the share of nodes that hold every signature at 8.0 s against the share of validators on such nodes, as means over each run's slots. Nodes range from 67.2 to 100.0 %, validators from 98.45 to 100.00 %. Every dot lies above the diagonal on which validators would be spread evenly over nodes. Q2048x20-m1600-s1: 67.2 % of nodes, 98.45 % of validators; Q2048x20-m1600-vlinks-s1: 67.4 % of nodes, 99.07 % of validators; Q512x20-m1600-s1: 68.7 % of nodes, 98.99 % of validators; Q1024x20-m1600-s1: 68.8 % of nodes, 99.21 % of validators; Q2048x20-m1600-vlinks-bpdi-hold-s1: 73.6 % of nodes, 99.59 % of validators; Q2048x20-m1600-bpdi-s1: 73.8 % of nodes, 99.21 % of validators; S2048x20-h1000x100-s1: 87.6 % of nodes, 99.50 % of validators; S2048x20-h1000x200-s1: 88.0 % of nodes, 99.53 % of validators.</desc>
+<style>text{font-variant-numeric:tabular-nums}.f-surface{fill:#fcfcfb}.k-surface{stroke:#fcfcfb}.f-ink{fill:#0b0b0b}.k-ink{stroke:#0b0b0b}.f-ink2{fill:#52514e}.k-ink2{stroke:#52514e}.f-muted{fill:#898781}.k-muted{stroke:#898781}.f-grid{fill:#e1e0d9}.k-grid{stroke:#e1e0d9}.f-axis{fill:#c3c2b7}.k-axis{stroke:#c3c2b7}.f-border{fill:rgba(11,11,11,0.10)}.k-border{stroke:rgba(11,11,11,0.10)}.f-s1{fill:#2a78d6}.k-s1{stroke:#2a78d6}.f-s2{fill:#eb6834}.k-s2{stroke:#eb6834}.f-s3{fill:#9e9d95}.k-s3{stroke:#9e9d95}@media (prefers-color-scheme: dark){.f-surface{fill:#1a1a19}.k-surface{stroke:#1a1a19}.f-ink{fill:#f0efec}.k-ink{stroke:#f0efec}.f-ink2{fill:#c3c2b7}.k-ink2{stroke:#c3c2b7}.f-muted{fill:#898781}.k-muted{stroke:#898781}.f-grid{fill:#2c2c2a}.k-grid{stroke:#2c2c2a}.f-axis{fill:#383835}.k-axis{stroke:#383835}.f-border{fill:rgba(255,255,255,0.10)}.k-border{stroke:rgba(255,255,255,0.10)}.f-s1{fill:#3987e5}.k-s1{stroke:#3987e5}.f-s2{fill:#d95926}.k-s2{stroke:#d95926}.f-s3{fill:#77766f}.k-s3{stroke:#77766f}}</style>
+<rect x="0.5" y="0.5" width="759" height="413" rx="12" fill="#fcfcfb" stroke="rgba(11,11,11,0.10)" class="f-surface k-border"/>
+<text x="24" y="30" font-size="13" fill="#52514e" class="f-ink2">Validators on nodes holding every signature at 8.0 s</text>
+<line x1="171" y1="356" x2="171" y2="52" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="266" y1="356" x2="266" y2="52" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="361" y1="356" x2="361" y2="52" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="456" y1="356" x2="456" y2="52" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="76" y1="280" x2="456" y2="280" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="76" y1="204" x2="456" y2="204" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="76" y1="128" x2="456" y2="128" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="76" y1="52" x2="456" y2="52" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="76" y1="356" x2="456" y2="356" stroke-width="1" stroke="#c3c2b7" class="k-axis"/>
+<line x1="76" y1="356" x2="76" y2="52" stroke-width="1" stroke="#c3c2b7" class="k-axis"/>
+<line x1="76" y1="356" x2="456" y2="52" stroke-width="1.5" stroke-dasharray="4 3" stroke="#898781" class="k-muted"/>
+<text x="76" y="374" font-size="12" text-anchor="middle" fill="#898781" class="f-muted">60 %</text>
+<text x="171" y="374" font-size="12" text-anchor="middle" fill="#898781" class="f-muted">70 %</text>
+<text x="266" y="374" font-size="12" text-anchor="middle" fill="#898781" class="f-muted">80 %</text>
+<text x="361" y="374" font-size="12" text-anchor="middle" fill="#898781" class="f-muted">90 %</text>
+<text x="456" y="374" font-size="12" text-anchor="middle" fill="#898781" class="f-muted">100 %</text>
+<text x="68" y="360" font-size="12" text-anchor="end" fill="#898781" class="f-muted">60 %</text>
+<text x="68" y="284" font-size="12" text-anchor="end" fill="#898781" class="f-muted">70 %</text>
+<text x="68" y="208" font-size="12" text-anchor="end" fill="#898781" class="f-muted">80 %</text>
+<text x="68" y="132" font-size="12" text-anchor="end" fill="#898781" class="f-muted">90 %</text>
+<text x="68" y="56" font-size="12" text-anchor="end" fill="#898781" class="f-muted">100 %</text>
+<text x="266" y="396" font-size="12.5" text-anchor="middle" fill="#52514e" class="f-ink2">Nodes holding every signature at 8.0 s</text>
+<text x="275.5" y="218.4" font-size="12" fill="#898781" class="f-muted" transform="rotate(-38.7 275.5 218.4)">if every node held as many validators</text>
+<circle cx="158.7" cy="59.7" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="454.9" cy="52.0" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="450.4" cy="52.1" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="373.8" cy="53.6" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="159.3" cy="58.0" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="364.9" cy="54.4" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="144.6" cy="63.8" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="145.9" cy="59.1" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="456.0" cy="52.0" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="455.1" cy="52.0" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="455.3" cy="52.0" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="455.9" cy="52.0" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="453.0" cy="52.1" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="451.6" cy="52.2" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="454.4" cy="52.1" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="433.6" cy="53.2" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="395.3" cy="53.4" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="454.8" cy="52.1" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="337.9" cy="55.8" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="433.4" cy="52.7" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="342.4" cy="55.6" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="449.6" cy="52.2" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="454.8" cy="52.1" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="453.9" cy="52.1" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="453.6" cy="52.6" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="455.1" cy="52.0" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="372.6" cy="54.8" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<circle cx="351.8" cy="52.8" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="449.4" cy="52.2" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="207.1" cy="58.0" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="204.8" cy="55.1" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="455.3" cy="52.0" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="455.4" cy="52.0" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="455.5" cy="52.0" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="452.5" cy="52.1" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="441.8" cy="52.2" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="411.5" cy="53.5" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="417.9" cy="53.1" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="413.2" cy="53.7" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="453.1" cy="52.4" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="392.3" cy="54.2" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="455.1" cy="52.1" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="455.1" cy="52.1" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="455.2" cy="52.2" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="447.6" cy="52.2" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<circle cx="492" cy="74" r="5" fill-opacity="0.55" fill="#52514e" class="f-ink2"/>
+<text x="504" y="78" font-size="12.5" fill="#52514e" class="f-ink2">gossipsub today, 27 runs</text>
+<circle cx="492" cy="98" r="5" fill-opacity="0.55" fill="#2a78d6" class="f-s1"/>
+<text x="504" y="102" font-size="12.5" fill="#52514e" class="f-ink2">with disciplined IWANT, 18 runs</text>
+<text x="486" y="142" font-size="12.5" fill="#52514e" class="f-ink2">Nodes holding every signature:</text>
+<text x="486" y="160" font-size="15" font-weight="600" fill="#0b0b0b" class="f-ink">67 to 100 %</text>
+<text x="486" y="192" font-size="12.5" fill="#52514e" class="f-ink2">Validators on such nodes:</text>
+<text x="486" y="210" font-size="15" font-weight="600" fill="#0b0b0b" class="f-ink">98.5 to 100 %</text>
+<text x="486" y="246" font-size="12" fill="#898781" class="f-muted">One dot per run, means over</text>
+<text x="486" y="262" font-size="12" fill="#898781" class="f-muted">the run's slots.</text>
+</svg>
