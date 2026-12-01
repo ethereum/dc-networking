@@ -1,7 +1,7 @@
 # Mainnet realism: perturbations, validation and calibration
 
 Follow-up to [gossip-one-subnet.md](../superseded/gossip-one-subnet.md), which passed on a clean network: 16 PQ subnets, EIP-7870
-hosts join their own subnet only, 1 Gbit hosts join all 16, unmodified mainnet gossipsub, emergent peering, 4 s
+nodes join their own subnet only, 1 Gbit hosts join all 16, unmodified mainnet gossipsub, emergent peering, 4 s
 deadline. This report adds perturbations that make the network look like today's mainnet. Each one has its own flag,
 and each is validated on its own. All of them are calibrated together against today's BLS load.
 
@@ -24,12 +24,12 @@ measurable in a few slots; these are marked.
 | `V-loss10` | `--loss --loss-scale 10` (exaggerated), pcap on 7 hosts | pcap: 0.95 % of data packets between captured hosts lost, against 0.89 % configured; TCP retransmissions 1.24 % of 368k data packets | 88 / 89 / 78 %; 1 Gbit p99 5.4 s |
 | `V-loss` | `--loss` (sourced values) | retransmissions 0.11 % of 667k data packets (configured path loss 0.1–0.25 %); too few packets between captured hosts (563) for a direct count | 100 / 100 / **98.2 %**: one 1 Gbit host in Seoul missed in 3 of 4 slots (see below) |
 | `V-churn` | 1,500 restarts / node / day, 5 % leave, 5 % join, 10-min connections (all exaggerated) | 97 offline and 35 online transitions; 357 connections churned; 8,202 mesh removals on disconnect; restarted hosts back to 6–9 mesh peers (94–130 for 1 Gbit hosts over 16 subnets) 1–11 s after returning; 1,640 signatures never published (validator offline) | 100 / 100 / 100 % of online node·slots (372 offline node·slots excluded) |
-| `V-bg` | `--bg` | per home node and slot: aggregates 3.2–3.8 MB, attestations 1.2 MB, blocks 0.54 MB, columns 0.24–0.49 MB, sync 0.17 MB received; total home rx 5.8–6.9 Mbit/s with PQ; copies per unique message 5.9–6.8 | 100 / 100 / 100 %; p99 0.92 / 0.51 / 0.45 s |
-| `V-verify2` | `--verify`, 30 % of home hosts 3× slower | mean delay before forwarding 0.40–0.42 ms (configured 0.40), 1.21 ms on slow CPUs (configured 1.20); max 2.6–7 ms | 100 / 100 / 100 % |
+| `V-bg` | `--bg` | per EIP-7870 node and slot: aggregates 3.2–3.8 MB, attestations 1.2 MB, blocks 0.54 MB, columns 0.24–0.49 MB, sync 0.17 MB received; total EIP-7870-node rx 5.8–6.9 Mbit/s with PQ; copies per unique message 5.9–6.8 | 100 / 100 / 100 %; p99 0.92 / 0.51 / 0.45 s |
+| `V-verify2` | `--verify`, 30 % of EIP-7870 nodes 3× slower | mean delay before forwarding 0.40–0.42 ms (configured 0.40), 1.21 ms on slow CPUs (configured 1.20); max 2.6–7 ms | 100 / 100 / 100 % |
 | `V-verify2x` | stress control: 4 ms per PQ signature, 1 worker | 1 Gbit hosts (7,800 messages each) wait 3.0 s on average before forwarding, max 6.6 s | 99 / 91 / **0 %** – the delay is on the forwarding path |
 | `V-score` | `--bg --scoring`, 3 % of hosts publish 5 invalid aggregates per slot | scores active (min −18,859). Mesh links to the 4 bad hosts: 498 → 15 by slot 4 (97 % evicted). Also: honest peers with negative score 0 → 2,346 entries by slot 4 and mesh links −45 % (Lighthouse's slow-peer penalty, see below) | 100 / 100 / 100 % |
 | `V-nat` | `--client-mix --peer-scale 0.25 --nat-share 0.4` | connections by client track the scaled targets (Lighthouse 50, Nimbus 40, Teku 25, Prysm 18); 34 NAT hosts were never dialled (0 inbound refused, vs 1,225 at the inbound cap elsewhere) and dial 2.7× as often | 99.2–100 % per slot; 1 Gbit 99.5 % |
-| `V-free` | 10 % never forward | after the fix: 13 free-riders sent 20 messages each over the run (only their own publishes) vs 5,072 for other home hosts; their 4.4 MB upload is control traffic | 100 / 100 / 100 % |
+| `V-free` | 10 % never forward | after the fix: 13 free-riders sent 20 messages each over the run (only their own publishes) vs 5,072 for other EIP-7870 nodes; their 4.4 MB upload is control traffic | 100 / 100 / 100 % |
 
 Two problems found and fixed during validation:
 
@@ -72,8 +72,8 @@ many blocks: with 4 analysed blocks per run, block p90/p99 are indicative only.
 | data column from slot start, p50 / p95 | 1.78 / 3.2 s (unofficial Xatu analysis) | 1.18 / 1.56 | 1.40 / 1.88 | **2.32 / 2.76** | p50 +30 %, p95 −14 %: columns follow our block, on mainnet they lead it |
 | duplicates per block (copies − 1) | median 3, p90 6 (Probelab Hermes) | 4.4 | 3.9 | **3.7 (mean)** | matches (mean vs median) |
 | duplicates per attestation | median 2, p90 4 | 1.3 | 1.2 | **1.2 (mean)** | −40 %: attestation meshes too thin (see below) |
-| home-node gossip bytes received, block + attestation + column topics | ~163 kB/s in (Hermes, these topics only) | – | – | **122 kB/s** (50/25 hosts) | −25 %, within tolerance |
-| home-node total rx / tx (all topics incl. aggregates) | validating node 15–20 Mb/s peaks at 10 blobs (Fusaka devnet, ethPandaOps) | 3.3 / 2.9 Mbit/s | 3.6 / 3.2 | **3.6 / 3.2 Mbit/s mean** | consistent with 5.7 blobs (not peak) |
+| EIP-7870 node gossip bytes received, block + attestation + column topics | ~163 kB/s in (Hermes, these topics only) | – | – | **122 kB/s** (50/25 hosts) | −25 %, within tolerance |
+| EIP-7870 node total rx / tx (all topics incl. aggregates) | validating node 15–20 Mb/s peaks at 10 blobs (Fusaka devnet, ethPandaOps) | 3.3 / 2.9 Mbit/s | 3.6 / 3.2 | **3.6 / 3.2 Mbit/s mean** | consistent with 5.7 blobs (not peak) |
 | connections per node | 50–100 measured (2023); defaults 70–200 | scaled targets ×0.3 | same | **Lighthouse 60, Prysm 24, Teku 32, Nimbus 49** | deliberately scaled (memory) |
 | mesh per topic | D = 8 (Lighthouse 5) | block 6–9, att 3–4 | same | **block 6.7–9.0, column 3.9–6.4, attestation 2.4–4.7** | attestation and column meshes below D_low |
 
@@ -115,7 +115,7 @@ Runs `R-nopq-ps100-s1` (`--peer-scale 1.0`, the client defaults) and `R-nopq-s1`
 | tracked attestations never received, 2-subnet / all-64 hosts | – | 0.04 % / 1.36 % | 0.52 % / 4.86 % | – |
 | duplicates per block / attestation / column (mean) | median 3 / 2 / – | 3.74 / 2.17 / 3.36 | 3.34 / 1.11 / 1.98 | **matches** (+25 %, +9 %); ×0.25 attestations −45 % |
 | data column from slot start, p50 / p95 | 1.78 / 3.2 s | 1.85 / 4.41 | 1.86 / 4.37 | p50 matches; **p95 +38 %, outside** |
-| home block + attestation + column rx (50/25) | ~163 kB/s | 142 kB/s | 102 kB/s | **matches** (−13 %); ×0.25 −37 % |
+| EIP-7870 node: block + attestation + column rx (50/25) | ~163 kB/s | 142 kB/s | 102 kB/s | **matches** (−13 %); ×0.25 −37 % |
 | mesh links, slot 0 → 19 | – | 377k → 380k | 358k → 260k | stable at ×1.0; −27 % at ×0.25 |
 
 - **Host count sets the block tail.** At 2,048 hosts block p90 and p99 match at either peer scale (C3 at 256
@@ -128,14 +128,14 @@ Runs `R-nopq-ps100-s1` (`--peer-scale 1.0`, the client defaults) and `R-nopq-s1`
   blobs in its execution client's mempool (`engine_getBlobsV2`) builds and publishes columns as soon as it has
   the block, so columns arrive before the block. The model has no such path, and no flag tunes it. It is pessimistic
   for PQ: the column tail overlaps the 4 s PQ window.
-- **Forward-queue timeouts are aggregate bursts, not a TCP artifact.** Without PQ, home hosts fail 700–1,100
-  forwards per slot (p2psims), all as queue timeouts. In the local runs, failed forwards per home host per slot
+- **Forward-queue timeouts are aggregate bursts, not a TCP artifact.** Without PQ, EIP-7870 nodes fail 700–1,100
+  forwards per slot (p2psims), all as queue timeouts. In the local runs, failed forwards per EIP-7870 node per slot
   are 17–42 with PQ alone (`V-base`), 635–1,343 with background traffic (`V-bg`) and 790–860 in C3 (no PQ).
-  In C3, 95 % are logged 10–12 s into the slot, one 1 s timeout plus a heartbeat after the aggregate burst. A home
-  host forwards each of the 1,024 aggregates (495 B, below the 1,000 B IDONTWANT threshold) to D − 1 mesh peers
+  In C3, 95 % are logged 10–12 s into the slot, one 1 s timeout plus a heartbeat after the aggregate burst. An EIP-7870
+  node forwards each of the 1,024 aggregates (495 B, below the 1,000 B IDONTWANT threshold) to D − 1 mesh peers
   within about a second. That is 2–4 MB, more than a 25 or 15 Mbit/s uplink sends within the 1 s forward-queue
   timeout. Lighthouse leaves the rust-libp2p defaults in place (forward 1 s, publish 5 s, 5,000 per queue), so a
-  Lighthouse node on that uplink would drop them too. Loss adds little on home hosts (`V-loss`: 82–102 per slot).
+  Lighthouse node on that uplink would drop them too. Loss adds little on EIP-7870 nodes (`V-loss`: 82–102 per slot).
   It is the main cause on 1 Gbit hosts (4,772 vs 132), where Shadow's Reno recovers slowly on 200 ms paths, likely
   more than Linux's CUBIC would. Mainnet's EIP-7870 uplink of 25 Mbit/s is a floor, and no mainnet measurement of
   these drops exists.
@@ -191,7 +191,7 @@ behaviour:
   `model_unblocked_syscall_latency` off (`runs/AB2-*`, 64 hosts × 1 slot), every node's event log is
   byte-identical between the two builds, through 160,855 queue-full drops and 66,082 queue timeouts. With it on,
   as in all study runs, the traces diverge after warm-up like a change of seed: PQ 100 / 100 % vs 98.4 / 100 %
-  per slot, and failed forwards per home host 650–900 vs 480–930. The likely reason is that the stock build makes
+  per slot, and failed forwards per EIP-7870 node 650–900 vs 480–930. The likely reason is that the stock build makes
   an extra allocation syscall per connection, and Shadow charges each syscall a little simulated time.
 - **sched.json.** In every perturbation run, nodes read their publishes from `pubs/`, and wbsim never reads `sched`
   then. gen_config.py now writes the PQ schedule to `<run>/sched.json` and leaves `sched: []` in run.json.
@@ -237,7 +237,7 @@ Fetched 2026-11-05/06 unless noted. "Estimate" marks values with no direct measu
 |---|---|---|
 | Node geography | 12 cities: us-east 27.7 %, us-west 7.5, fra 19.5, par 7.0, lon 6.5, hel 6.3, ams 5.5, tyo 5.5, sin 5.0, sel 2.0, syd 1.9, gru 2.0 | Probelab country shares of ~8.2k dialable CL nodes (US 31.4, DE 15.5, FI 6.3, FR 5.3, JP 4.5, GB 4.2, CA 3.8, SG 3.6, NL 3.3, AU 1.9); US east:west 1,964:607 by city; the 20 % "other" spread to the nearest hub per continent shares in arXiv 2511.15388 |
 | Backbone RTT | WonderNetwork average pings between city pairs (e.g. NYC–LON 70, FRA–SIN 157, LON–TYO 242, SIN–SYD 92 ms); 22 of 66 pairs estimated from neighbouring measured pairs (marked in `perturb.py`); 2 ms within a metro | wondernetwork.com/pings |
-| Access latency (home hosts) | fiber 45 % / cable 33 % / DSL 22 %, one-way 4 / 8 / 13 ms | FCC MBA 13th report (2022 data): median idle RTT fiber 7–14, cable 12–24, DSL 23–34 ms; shares from OECD fixed broadband by technology (rounded) |
+| Access latency (EIP-7870 nodes) | fiber 45 % / cable 33 % / DSL 22 %, one-way 4 / 8 / 13 ms | FCC MBA 13th report (2022 data): median idle RTT fiber 7–14, cable 12–24, DSL 23–34 ms; shares from OECD fixed broadband by technology (rounded) |
 | Jitter | exponential extra delay per packet, mean 0.5 / 1.5 / 2.5 ms one-way on fiber / cable / DSL access, 0.3 ms per backbone hop; FIFO per destination so TCP sees no reordering | WonderNetwork mdev 0.6–2.3 ms on long backbone paths; residential 1–5 ms is an estimate (FCC publishes none) |
 | Packet loss | access 0.05 / 0.1 / 0.25 % per direction (fiber / cable / DSL); backbone 0.01 % within a continent, 0.05 % between | FCC MBA 12th: "packet loss of a few tenths of a percent is common", ≥ 1 % only for 0–4 % of subscribers; ThousandEyes: inter-region cloud loss < 0.1 %. Per-direction split is an estimate |
 | Connection churn | mean connection lifetime 30 min after warm-up; the peer manager refills every 5 s while below target | Probelab Hermes (Holesky 2024): 10 % of connections last ~4 min, 10 % 5 min–1.6 h. Estimate for a non-monitoring node |
@@ -247,9 +247,9 @@ Fetched 2026-11-05/06 unless noted. "Estimate" marks values with no direct measu
 | Data columns | 128 column topics; blobs Poisson(5.7), max 21; sidecar 356 + 2,144 × blobs B, published 50 ms after the block; custody 4 (no validators), 8–128 by validators (32 ETH each) | 7-day average 5.70 blobs (Sep 2026); BPO2 max 21; consensus-specs das-core / validator.md |
 | Attestations | 823,366 / 32 = 25,730 per slot, 240 B, 64 subnets, 4.0–4.3 s; each host joins 2 random subnets, all 64 at ≥ 64 validators | consensus-specs SingleAttestation; validators stake.fish 2026-10-22; Probelab: 7,385 of 8.2k nodes advertise 2 subnets, 759 all 64 |
 | Aggregates, sync contributions | 1,024 × 495 B and 64 × 360 B per slot, 8.0–8.2 s | 64 committees × 16 target aggregators; SSZ sizes |
-| Verification before forwarding | µs per signature: PQ 400, block 10,000, column 1,500 per blob, attestation 600, aggregate 2,500, sync contribution 2,000; 4 workers on home hosts, 8 on 1 Gbit; slow CPUs 3× on 20 % of home hosts | leanSig verify 193–393 µs on one M1 core (leanroadmap); DKKW Poseidon2 351 µs; BLS verify ~1.0–1.2 ms; client data-column gossip verify p95 9–14 ms. Batch verification (BLS) is modelled by the worker count. Slow-CPU share and factor are estimates |
+| Verification before forwarding | µs per signature: PQ 400, block 10,000, column 1,500 per blob, attestation 600, aggregate 2,500, sync contribution 2,000; 4 workers on EIP-7870 nodes, 8 on 1 Gbit; slow CPUs 3× on 20 % of EIP-7870 nodes | leanSig verify 193–393 µs on one M1 core (leanroadmap); DKKW Poseidon2 351 µs; BLS verify ~1.0–1.2 ms; client data-column gossip verify p95 9–14 ms. Batch verification (BLS) is modelled by the worker count. Slow-CPU share and factor are estimates |
 | Peer scoring | Lighthouse `gossipsub_scoring_parameters.rs` (a376def): thresholds −4,000 / −8,000 / −16,000 / 100 / 5, topic weights block 0.5, aggregate 0.5, attestations 1/64 each, P3 mesh deliveries on, slow-peer penalty −10 (decay 0.1); PQ subnets scored like attestation subnets | client source; thresholds identical in Lighthouse, Prysm, Teku and Lodestar |
 | Peer targets | Lighthouse 200 (52.6 %), Prysm 70 (20.8), Nimbus 160 (8.9), Teku 100 (7.8), Lodestar 200 (2.8), other 200 (7.0); inbound cap +10 %; scaled by `--peer-scale` to fit memory | client source; Probelab agent shares |
 | Per-client gossipsub | Lighthouse/Grandine `network_load 3`: D 5/3/10, D_lazy 3, heartbeat 1 s, history 12/3; Nimbus flood publish, gossip_factor 0.05, D_out 3; Teku and Lodestar flood publish | client source |
-| NAT | 30 % of home hosts: never returned by discovery, inbound refused | Heimbach et al. USENIX Sec '25: 16.5k IPs/day discovered vs 8.1k reachable (≤ 50 % undialable, upper bound); 30 % is an estimate. Cloud hosts are always dialable |
+| NAT | 30 % of EIP-7870 nodes: never returned by discovery, inbound refused | Heimbach et al. USENIX Sec '25: 16.5k IPs/day discovered vs 8.1k reachable (≤ 50 % undialable, upper bound); 30 % is an estimate. Cloud hosts are always dialable |
 | Misbehaving peers | off by default; `--bad-share` publishes invalid aggregates, `--freeride-share` never forwards | no measured mainnet share |
