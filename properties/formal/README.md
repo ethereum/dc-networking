@@ -12,6 +12,7 @@ provenance: agent
 > - **Moved on 2026-11-30** from `research/pq-aggregation/formal/` to `properties/formal/`, at Yann's request: "Can you put the formal model of pq aggregation into properties?" The Lean sources are the same files, renamed and not edited, and in this note only links and this entry changed. The oversight thread built the project again from the moved files that day (`lake build`: 2,076 jobs).
 > - **`Baselines.lean` was added on 2026-12-01** by the properties thread, an agent. Yann had kept the rows of baseline 0 and baseline 1 on a one-page list of the properties that day, and the model could state both. The file gives the shape that the two baselines share and proves its two tolerances, for one vote and for more than a third of a slot's votes; the section [The baselines](#the-baselines) is new with it. The other Lean files are not edited. `lake build`: 2,086 jobs, and the file's fifteen theorems rest on no axiom beyond the same three. A second agent, on GPT-6 Astra, read the statements against the prose on 2026-12-02 and found no error in them under the model's assumptions; it asked for the step from one slot to finality to be named, which the section does. It did not build the project. Yann has not reviewed it.
 > - **A row on the fast path was added to the table of the model on 2026-12-02** by the properties thread. That day Yann took up that a vote on a fast path also goes the regular way, which makes the fast path's provers a second set of roles next to the assigned aggregators, as a fallback is. No Lean file changed for it, and Yann has not reviewed the row.
+> - **Two rows were added to the table of properties on 2026-12-02** by the properties thread, for the two properties that Yann named for decoupled consensus that day, Fairness and Finality progress. They say which objects of the model state them. The objects are older, no Lean file changed, and Yann has not reviewed the rows.
 
 # Formal framework for PQ aggregation
 
@@ -52,6 +53,8 @@ The build is free of `sorry` and `native_decide`. `#print axioms` on the main th
 
 | Property | Lean | Status |
 |---|---|---|
+| Fairness (Yann, 2026-12-02), as far as the model goes: with aggregators that publish nothing, a subnet's votes are without a proof exactly when all of its aggregators have failed. By his answer of that day Fairness ends where a proposer holds the vote, and how a proof gets there is not in the model | `mem_lost` | proved |
+| Finality progress (Yann, 2026-12-02), the count that goes with it: the fewest failures that leave more than a third of the votes without a proof. His "> 2/3", taken literally, also fails at exactly a third | `thresholdTolerance w (1/3)` | stated; proved for the baselines' shape and for the example |
 | Per-vote tolerance = k, under any assignment | `tolerance_mem` | proved |
 | Tolerance of any loss criterion | `tolerance Bad` (`⊤` when unreachable) | stated, with `tolerance_le_iff` |
 | **Duality**: t is the least number of aggregators meeting a losing set of subnets | `tolerance_eq_min_nbhd` | proved |
