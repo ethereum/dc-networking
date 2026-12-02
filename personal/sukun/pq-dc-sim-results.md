@@ -19,7 +19,11 @@ GossipSub, with full slots and with attestations only.
 
 ### Configuration
 
-- 16,000 validators, 160 per node, 1 FC subnet, 8 rounds per finality slot.
+- 16,000 validators, 1 FC subnet, 8 rounds per finality slot.
+- Validators are spread uniformly: 160 per node, home nodes included. Thus
+  home nodes hold 48–79% of validators, and send that share of the votes and
+  aggregates (only 21% of aggregates come from supernodes at 50/100). This is
+  not realistic: a home node has 1–3 validators and supernodes hold the rest.
 - FC attestations: 1,941 per slot, 2,509 B. Each validator sends at one of 7
   times, 0–6 s into the slot.
 - FC aggregates: 32 or 64 aggregators per slot. Each stops at 8.04 s and proves
@@ -33,18 +37,9 @@ GossipSub, with full slots and with attestations only.
 - 6 slots. Numbers are for slot 3 (zero-based, the 4th slot) unless the table
   says otherwise.
 
-| Run | Home up/down | Supernodes | Aggregators | D |
-|---|---|---|---|---|
-| A | 25/50 | 52 | 64 | 8 |
-| B | 50/100 | 21 | 64 | 8 |
-| C | 25/50 | 52 | 64 | 2 |
-| D | 50/100 | 21 | 64 | 2 |
-| E | 50/100 | 21 | 32 | 8 |
-| F | 50/100 | 21 | 32 | 2 |
-
 ### Slot 3
 
-| | A | B | C | D | E | F |
+| | 25/50<br>48 home / 52 super<br>64 agg, D=8 | 50/100<br>79 home / 21 super<br>64 agg, D=8 | 25/50<br>48 home / 52 super<br>64 agg, D=2 | 50/100<br>79 home / 21 super<br>64 agg, D=2 | 50/100<br>79 home / 21 super<br>32 agg, D=8 | 50/100<br>79 home / 21 super<br>32 agg, D=2 |
 |---|---|---|---|---|---|---|
 | Aggregates published | 51 | 51 | 51 | 51 | 28 | 28 |
 | AC votes in by 6 s | 42.3% | 70.7% | 46.9% | 40.5% | 81.0% | 53.3% |
@@ -67,18 +62,18 @@ for the 12 s of slot 3, per node.
 
 ### Per slot (slots 0–5)
 
-| Run | AC votes in by 6 s | Home backlog at slot end (MB) |
+| Home up/down, nodes, aggregators, D | AC votes in by 6 s | Home backlog at slot end (MB) |
 |---|---|---|
-| A | 93, 64, 50, 42, 52, 55% | 34, 114, 187, 266, 363, 452 |
-| B | 100, 90, 67, 71, 75, 69% | 57, 169, 275, 405, 533, 673 |
-| C | 97, 62, 52, 47, 55, 56% | 12, 28, 38, 54, 79, 101 |
-| D | 100, 69, 47, 41, 46, 46% | 34, 69, 87, 108, 138, 164 |
-| E | 100, 94, 88, 81, 79, 82% | 45, 115, 191, 275, 355, 434 |
-| F | 100, 87, 71, 53, 60, 59% | 25, 40, 50, 66, 80, 90 |
+| 25/50, 48 home / 52 super, 64 agg, D=8 | 93, 64, 50, 42, 52, 55% | 34, 114, 187, 266, 363, 452 |
+| 50/100, 79 home / 21 super, 64 agg, D=8 | 100, 90, 67, 71, 75, 69% | 57, 169, 275, 405, 533, 673 |
+| 25/50, 48 home / 52 super, 64 agg, D=2 | 97, 62, 52, 47, 55, 56% | 12, 28, 38, 54, 79, 101 |
+| 50/100, 79 home / 21 super, 64 agg, D=2 | 100, 69, 47, 41, 46, 46% | 34, 69, 87, 108, 138, 164 |
+| 50/100, 79 home / 21 super, 32 agg, D=8 | 100, 94, 88, 81, 79, 82% | 45, 115, 191, 275, 355, 434 |
+| 50/100, 79 home / 21 super, 32 agg, D=2 | 100, 87, 71, 53, 60, 59% | 25, 40, 50, 66, 80, 90 |
 
 ### Missing arrivals, all 6 slots
 
-| | A | B | C | D | E | F |
+| | 25/50<br>48 home / 52 super<br>64 agg, D=8 | 50/100<br>79 home / 21 super<br>64 agg, D=8 | 25/50<br>48 home / 52 super<br>64 agg, D=2 | 50/100<br>79 home / 21 super<br>64 agg, D=2 | 50/100<br>79 home / 21 super<br>32 agg, D=8 | 50/100<br>79 home / 21 super<br>32 agg, D=2 |
 |---|---|---|---|---|---|---|
 | PTC votes | 14,077 | 0 | 33,734 | 1,980 | 0 | 0 |
 | FC attestations | 32,781 | 1,876 | 7,227 | 0 | 104 | 0 |
@@ -88,7 +83,7 @@ for the 12 s of slot 3, per node.
 | Blocks / payloads | 0 | 0 | 2 / 2 | 0 | 0 | 0 |
 | Result | FAIL | FAIL | FAIL | FAIL | FAIL | OK |
 
-F is OK only because every message arrives. It does not arrive on time: 53% of
+The 50/100, 32-aggregator, D=2 run is OK only because every message arrives. It does not arrive on time: 53% of
 AC votes are in by 6 s in slot 3.
 
 ### Findings
@@ -107,7 +102,7 @@ AC votes are in by 6 s in slot 3.
    (D=8) and 66 MB (D=2) at the end of slot 3.
 6. **D=2 cuts the backlog by 3.8–4.9× but slows small messages.** AC votes in by
    6 s fall from 70.7% to 40.5% (64 aggregators).
-7. **FC inclusion of run C is 47 / 1,941.** Not investigated.
+7. **FC inclusion at 25/50, 64 aggregators, D=2 is 47 / 1,941.** Not investigated.
 
 ### Limits of these runs
 
@@ -121,14 +116,15 @@ AC votes are in by 6 s in slot 3.
 
 ## Attestations only
 
-- 100 nodes in one attestation subnet. 2,000 validators, 20 per node. Each sends
+- 100 nodes in one attestation subnet. 2,000 validators, 20 per node (uniform,
+  as in the full-slot runs). Each sends
   one XMSS attestation (2,404 B signature) per slot. 8 slots.
 - 20 supernodes, 80 home nodes at 50/100.
 - No other traffic. There is no block, so all 2,000 attestations go out in one
   burst at 4 s into the slot.
 - Both runs: all 1,584,000 expected arrivals, 0 missing.
 
-| Delay (ms) | D=2 (2/3) | D=8 (6/12) |
+| Delay (ms) | 50/100<br>80 home / 20 super<br>D=2 (2/3) | 50/100<br>80 home / 20 super<br>D=8 (6/12) |
 |---|---|---|
 | p50 | 1,221 | 515 |
 | p90 | 2,741 | 2,036 |
