@@ -76,7 +76,12 @@ Every property in this folder carries one of these tags, right after its name:
   [`research/pq-aggregation/background/`](../research/pq-aggregation/background/README.md).
   Items that say "reference spec" quote the spec that [`specs/`](../specs/README.md)
   names as the reference, at the commit given there. Where the upstream branch
-  reads differently, the item says "Not upstream".
+  reads differently, the item says "Not upstream". Since 2026-12-01 the
+  reference is upstream's `pq` branch (Yann: "yes, pick upstream pq branch as
+  reference"). Items written before that day still quote Francesco's `pq-dc`,
+  and items that quote the new reference say "reference since 1 Dec".
+  [`specs/`](../specs/README.md) itself is not updated yet: at `e2625dc` it
+  still names Francesco's branches.
 
 How to read them:
 
