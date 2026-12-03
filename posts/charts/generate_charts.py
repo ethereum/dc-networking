@@ -2,13 +2,14 @@
 """Charts for the posts in the parent folder.
 
 Run from anywhere: python3 generate_charts.py  ->  the SVGs next to this script: single-subnet.svg and uplink.svg for
-../pq-gasper-on-gossipsub.md, and subnet-link-limits.svg for ../pq-gasper-subnet-specs.md.
+../pq-gasper-on-gossipsub.md, subnet-link-limits.svg for ../pq-gasper-subnet-specs.md, and multi-subnet-floods.svg for
+../pq-gasper-multi-subnet-aggregation.md.
 
 Each SVG holds a light and a dark palette and switches with prefers-color-scheme, so a plain Markdown image works on
 GitHub and on HackMD; without CSS it falls back to the light palette. Palette from
 research/clients/silver/generate_figures.py. Data of the first two charts: the "Load" table of
 research/pq-gasper/gossipsub/results/pq-gasper-one-subnet.md (2,048 nodes, one seed per load; the 1,600 run covers
-slots 2-14). The third chart's data is described at LINK_LIMITS.
+slots 2-14). The third chart's data is described at LINK_LIMITS, and the fourth's at FLOOD_LOSSES.
 """
 
 import math
@@ -64,6 +65,22 @@ LINK_LIMITS = [
         ("1,000/75", "", [(8, 1302)]),
         ("1,000/100", "", [(4, 1302)]),
     ]),
+]
+
+# PQ Gasper's 64 aggregators per slot in three layouts: the share of a slot's votes, in %, that is in no proof when
+# 4, 8, ... 60 of the 64 are flooded. Source: the table "Share of a slot's votes lost when f of its 64 aggregators are
+# flooded" that research/pq-gasper/sim/multi_subnet_aggregation.py prints (800,000 validators, mean of 8 random
+# slots; exact for the aligned layout, the best attack found for the woven ones). A layout is its name, a note for
+# the legend with the floods at once that halt finality (the "Chosen faults" table of the same script), the shares,
+# the colour, and whether its line is drawn as steps: the aligned layout loses a whole subnet at every fourth flood.
+FLOODS = list(range(4, 64, 4))
+FLOOD_LOSSES = [
+    ("Aligned, 16 subnets", "the pq spec: 24 floods halt finality",
+     [6.2, 12.5, 18.8, 25.0, 31.2, 37.5, 43.8, 50.0, 56.2, 62.5, 68.8, 75.0, 81.2, 87.5, 93.8], "s3", True),
+    ("Woven, 64 subnets", "about 35 floods",
+     [1.6, 4.7, 8.0, 11.7, 15.8, 20.3, 24.8, 30.3, 35.4, 41.2, 48.0, 55.7, 65.0, 74.4, 85.2], "s1", False),
+    ("Woven, 256 subnets", "about 43 floods",
+     [0.4, 1.6, 2.8, 4.7, 7.2, 9.9, 13.2, 17.4, 22.5, 28.6, 35.7, 44.0, 54.2, 65.8, 80.6], "s2", False),
 ]
 
 
@@ -242,9 +259,48 @@ def subnet_link_limits():
                body)
 
 
+def flood_losses():
+    x0, x1, y_top, y0, total = 64, 720, 60, 330, 64  # plot box; x axis 0 to 64 aggregators, y axis 0 to 100 %
+
+    def x(v):
+        return x0 + (x1 - x0) * v / total
+
+    def y(v):
+        return y0 - (y0 - y_top) * v / 100
+
+    third = 100 / 3
+    body = [text(24, 34, "Votes of a slot left without a proof", 13, "ink2")]
+    body += [line(x0, y(v), x1, y(v), "grid") for v in (25, 50, 75, 100)]
+    body += [line(x0, y(third), x1, y(third), "muted", 1, "4 3"),
+             text(x1 - 6, y(third) + 16, "a third: finality halts", 12, "muted", anchor="end"),
+             line(x0, y0, x1, y0, "axis")]
+    body += [text(x0 - 8, y(v) + 4, f"{v} %", 12, "muted", anchor="end") for v in (0, 25, 50, 75, 100)]
+    body += [text(x(v), y0 + 18, f"{v}", 12, "muted", anchor="middle") for v in (0, 16, 32, 48, 64)]
+    body.append(text((x0 + x1) / 2, y0 + 40, "Aggregators of the slot flooded at once, of 64", 12.5, "ink2",
+                     anchor="middle"))
+    for i, (name, note, lost, c, steps) in enumerate(FLOOD_LOSSES):
+        points = [(0, 0.0)] + list(zip(FLOODS, lost)) + [(total, 100.0)]
+        if steps:
+            points = [points[0]] + [p for (_, before), (f, after) in zip(points, points[1:])
+                                    for p in ((f, before), (f, after))]
+        pts = " ".join(f"{x(f):g},{y(v):.1f}" for f, v in points)
+        body.append(f'<polyline points="{pts}" fill="none" stroke-width="2.5" stroke-linejoin="round" '
+                    f'{paint(stroke=c)}/>')
+        ly = y_top + 22 + 40 * i
+        body += [line(x0 + 20, ly - 5, x0 + 48, ly - 5, c, 2.5), text(x0 + 58, ly, name, 13, "ink", 600),
+                 text(x0 + 58, ly + 16, note, 12, "ink2")]
+    desc = ("Lines of the share of a slot's votes left without a proof, against the number of the slot's 64 "
+            "aggregators that are flooded at once, with a dashed line at a third of the votes, where finality halts. "
+            + " ".join(f"{name} ({note}): " + ", ".join(f"{v:g} % at {f}" for f, v in zip(FLOODS, lost)
+                                                        if f % 8 == 0) + "."
+                       for name, note, lost, _, _ in FLOOD_LOSSES))
+    return svg(y0 + 58, "Votes lost by the number of aggregators flooded, in three layouts of 64 aggregators", desc,
+               body)
+
+
 def main():
     for name, build in (("single-subnet", single_subnet), ("uplink", uplink),
-                        ("subnet-link-limits", subnet_link_limits)):
+                        ("subnet-link-limits", subnet_link_limits), ("multi-subnet-floods", flood_losses)):
         (OUT / f"{name}.svg").write_text(build())
         print("wrote", OUT / f"{name}.svg")
 
