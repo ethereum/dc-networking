@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQ DC networking plan</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --ring: rgba(11, 11, 11, 0.10);
+  --s1: #2a78d6;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #121211;
+    --surface: #1a1a19;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #8f8e86;
+    --ring: rgba(240, 239, 236, 0.12);
+    --s1: #3987e5;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); font-size: 19px; line-height: 1.45; }
+main { max-width: 960px; margin: 0 auto; padding: 48px 48px 96px; }
+h1 { font-size: 40px; font-weight: 650; margin: 0 0 6px; }
+.aim { font-size: 22px; color: var(--ink-2); margin: 0 0 10px; }
+.prov { color: var(--muted); font-style: italic; margin: 0 0 28px; }
+section { background: var(--surface); box-shadow: 0 0 0 1px var(--ring); border-radius: 8px; padding: 20px 32px 20px 24px; }
+ol { margin: 0; padding-left: 30px; }
+li { margin: 14px 0; }
+li b { display: block; }
+.d { color: var(--ink-2); font-size: 17px; }
+code { font-size: 0.9em; background: rgba(127, 127, 127, 0.12); padding: 1px 5px; border-radius: 4px; }
+a { color: var(--s1); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>PQ DC networking plan</h1>
+<p class="aim">Aim: list the steps to a post-quantum (PQ) decoupled consensus (DC) spec.</p>
+<p class="prov">Provisional. This list will change.</p>
+
+<section>
+  <ol>
+    <li><b>Move eth-slot-sim to work with PQ sized messages.</b>
+      <span class="d"><a href="https://github.com/sukunrt/eth-slot-sim">eth-slot-sim</a>, <a href="../../benchmarking/eth-slot-sim.md">setup</a>. PQ sizes: 2,404 B XMSS signatures, ~303 KB aggregates (<a href="pq-dc-simple.html">PQ DC Simple</a>).</span></li>
+    <li><b>Integrate Waggle into the simulator.</b>
+      <span class="d">Waggle is the libp2p protocol <code>/waggle/1.0</code>, used by <a href="https://github.com/ethereum/EIPs/pull/12671">EIP-8411 #12671</a>.</span></li>
+    <li><b>Integrate EIP-8334 and EIP-8411 for attestation and block broadcast.</b>
+      <span class="d"><a href="https://github.com/ethereum/EIPs/pull/11905">EIP-8334</a> (bundled attestation propagation, <a href="eip-8334.html">slides</a>). <a href="https://eips.ethereum.org/EIPS/eip-8411">EIP-8411</a> (fast execution payload broadcast).</span></li>
+    <li><b>PQ DC Simple simulations with round length = 32.</b>
+      <span class="d">See <a href="pq-dc-simple.html">PQ DC Simple</a>.</span></li>
+    <li><b>Cut the one slot inclusion delay to 0 slots.</b>
+      <span class="d">Context: problem 5 in <a href="pq-dc-simple.html#p5">PQ DC Simple</a>.</span></li>
+    <li><b>Reduce time to finality to 8 slots.</b>
+      <span class="d">See <a href="../../design/requirements.md">requirements</a> (round and timing).</span></li>
+    <li><b>PQ DC networking specs.</b>
+      <span class="d">Starting point: the <code>pq-dc</code> branch of <a href="https://github.com/ethereum/consensus-specs/tree/pq-dc">consensus-specs</a>.</span></li>
+  </ol>
+</section>
+
+</main>
+</body>
+</html>
