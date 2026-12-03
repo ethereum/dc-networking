@@ -1,0 +1,14 @@
+== Q2048x20-m400-s2 (batch hold off): PQ misses at 8.0 s by publisher bundles per slot, slots 2-19
+  1 Gbit               1 bundle    messages missed 0.000 % of 1,689,259; signatures missed 0.000 % of 4,495,261
+  1 Gbit               2+ bundles  messages missed 0.000 % of 66,044; signatures missed 0.000 % of 671,921
+  EIP-7870 50/15       1 bundle    messages missed 0.047 % of 768,378; signatures missed 0.077 % of 2,044,807
+  EIP-7870 50/15       2+ bundles  messages missed 0.140 % of 30,052; signatures missed 0.136 % of 305,738
+  EIP-7870 50/25       1 bundle    messages missed 0.026 % of 2,333,422; signatures missed 0.047 % of 6,210,427
+  EIP-7870 50/25       2+ bundles  messages missed 0.077 % of 91,224; signatures missed 0.068 % of 928,169
+== Q2048x20-m400-bpdi-hold-s2 (batch hold on): PQ misses at 8.0 s by publisher bundles per slot, slots 2-19
+  1 Gbit               1 bundle    messages missed 0.000 % of 1,689,259; signatures missed 0.000 % of 4,495,261
+  1 Gbit               2+ bundles  messages missed 0.000 % of 66,044; signatures missed 0.000 % of 671,921
+  EIP-7870 50/15       1 bundle    messages missed 0.015 % of 768,378; signatures missed 0.028 % of 2,044,807
+  EIP-7870 50/15       2+ bundles  messages missed 0.047 % of 30,052; signatures missed 0.056 % of 305,738
+  EIP-7870 50/25       1 bundle    messages missed 0.002 % of 2,333,422; signatures missed 0.005 % of 6,210,427
+  EIP-7870 50/25       2+ bundles  messages missed 0.002 % of 91,224; signatures missed 0.001 % of 928,169

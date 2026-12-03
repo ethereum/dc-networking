@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 436" width="760" height="436" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Nodes holding every signature and validators on such nodes, by the share of nodes on 1 Gbit</title>
+<desc id="d">Paired horizontal bars for networks that differ in the share of nodes with 1 Gbit of upload, one subnet of 1,600 signatures per slot: the nodes that hold every signature at 8.0 s and the validators on such nodes, as means over the slots, with the same for nodes with more than 8 validators. Gossipsub today: 80 % of nodes on 1 Gbit (1,640 of 2,048): 90.4 % of nodes, 99.7 % of validators, 100.0 % of large nodes; 80 %, on 1,024 nodes (818 of 1,024): 91.3 % of nodes, 99.8 % of validators, 100.0 % of large nodes; 36 %, the posts' network (742 of 2,048): 67.2 % of nodes, 98.5 % of validators, 99.5 % of large nodes; 36 %, on 1,024 nodes (366 of 1,024): 68.8 % of nodes, 99.2 % of validators, 99.9 % of large nodes; 36 %, on 512 nodes (182 of 512): 68.7 % of nodes, 99.0 % of validators, 100.0 % of large nodes; 10 %, bandwidth per validator (197 of 2,048): 67.4 % of nodes, 99.1 % of validators, 99.5 % of large nodes. With disciplined IWANT and batch publishing: 36 %, the posts' network (742 of 2,048): 73.8 % of nodes, 99.2 % of validators, 99.7 % of large nodes; 10 %, bandwidth per validator (197 of 2,048): 73.6 % of nodes, 99.6 % of validators, 99.7 % of large nodes.</desc>
+<style>text{font-variant-numeric:tabular-nums}.f-surface{fill:#fcfcfb}.k-surface{stroke:#fcfcfb}.f-ink{fill:#0b0b0b}.k-ink{stroke:#0b0b0b}.f-ink2{fill:#52514e}.k-ink2{stroke:#52514e}.f-muted{fill:#898781}.k-muted{stroke:#898781}.f-grid{fill:#e1e0d9}.k-grid{stroke:#e1e0d9}.f-axis{fill:#c3c2b7}.k-axis{stroke:#c3c2b7}.f-border{fill:rgba(11,11,11,0.10)}.k-border{stroke:rgba(11,11,11,0.10)}.f-s1{fill:#2a78d6}.k-s1{stroke:#2a78d6}.f-s2{fill:#eb6834}.k-s2{stroke:#eb6834}.f-s3{fill:#9e9d95}.k-s3{stroke:#9e9d95}@media (prefers-color-scheme: dark){.f-surface{fill:#1a1a19}.k-surface{stroke:#1a1a19}.f-ink{fill:#f0efec}.k-ink{stroke:#f0efec}.f-ink2{fill:#c3c2b7}.k-ink2{stroke:#c3c2b7}.f-muted{fill:#898781}.k-muted{stroke:#898781}.f-grid{fill:#2c2c2a}.k-grid{stroke:#2c2c2a}.f-axis{fill:#383835}.k-axis{stroke:#383835}.f-border{fill:rgba(255,255,255,0.10)}.k-border{stroke:rgba(255,255,255,0.10)}.f-s1{fill:#3987e5}.k-s1{stroke:#3987e5}.f-s2{fill:#d95926}.k-s2{stroke:#d95926}.f-s3{fill:#77766f}.k-s3{stroke:#77766f}}</style>
+<rect x="0.5" y="0.5" width="759" height="435" rx="12" fill="#fcfcfb" stroke="rgba(11,11,11,0.10)" class="f-surface k-border"/>
+<rect x="24" y="16" width="12" height="9" fill="#9e9d95" class="f-s3"/>
+<text x="42" y="26" font-size="12.5" fill="#52514e" class="f-ink2">nodes holding every signature at 8.0 s</text>
+<rect x="300" y="16" width="12" height="9" fill="#2a78d6" class="f-s1"/>
+<text x="318" y="26" font-size="12.5" fill="#52514e" class="f-ink2">validators on such nodes</text>
+<text x="736" y="26" font-size="12" text-anchor="end" fill="#898781" class="f-muted">large nodes: more than 8 validators</text>
+<text x="24" y="52" font-size="12" fill="#52514e" class="f-ink2">Nodes with 1 Gbit of upload</text>
+<text x="580" y="52" font-size="12" text-anchor="end" fill="#52514e" class="f-ink2">nodes</text>
+<text x="654" y="52" font-size="12" font-weight="600" text-anchor="end" fill="#2a78d6" class="f-s1">validators</text>
+<text x="736" y="52" font-size="12" text-anchor="end" fill="#52514e" class="f-ink2">large nodes</text>
+<text x="24" y="80" font-size="12.5" fill="#52514e" class="f-ink2">Gossipsub today</text>
+<text x="24" y="322" font-size="12.5" fill="#52514e" class="f-ink2">With disciplined IWANT and batch publishing</text>
+<line x1="383" y1="62" x2="383" y2="400" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="428" y1="62" x2="428" y2="400" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="473" y1="62" x2="473" y2="400" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="518" y1="62" x2="518" y2="400" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<text x="24" y="110" font-size="14" fill="#0b0b0b" class="f-ink">80 % of nodes on 1 Gbit<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">1,640 of 2,048</tspan></text>
+<rect x="338" y="95" width="162.738" height="9" fill="#9e9d95" class="f-s3"/>
+<rect x="338" y="106" width="179.424" height="9" fill="#2a78d6" class="f-s1"/>
+<text x="580" y="110" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">90.4 %</text>
+<text x="654" y="110" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">99.7 %</text>
+<text x="736" y="110" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">100.0 %</text>
+<text x="24" y="144" font-size="14" fill="#0b0b0b" class="f-ink">80 %, on 1,024 nodes<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">818 of 1,024</tspan></text>
+<rect x="338" y="129" width="164.43" height="9" fill="#9e9d95" class="f-s3"/>
+<rect x="338" y="140" width="179.622" height="9" fill="#2a78d6" class="f-s1"/>
+<text x="580" y="144" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">91.3 %</text>
+<text x="654" y="144" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">99.8 %</text>
+<text x="736" y="144" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">100.0 %</text>
+<text x="24" y="178" font-size="14" fill="#0b0b0b" class="f-ink">36 %, the posts' network<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">742 of 2,048</tspan></text>
+<rect x="338" y="163" width="120.996" height="9" fill="#9e9d95" class="f-s3"/>
+<rect x="338" y="174" width="177.21" height="9" fill="#2a78d6" class="f-s1"/>
+<text x="580" y="178" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">67.2 %</text>
+<text x="654" y="178" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">98.5 %</text>
+<text x="736" y="178" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">99.5 %</text>
+<text x="24" y="212" font-size="14" fill="#0b0b0b" class="f-ink">36 %, on 1,024 nodes<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">366 of 1,024</tspan></text>
+<rect x="338" y="197" width="123.786" height="9" fill="#9e9d95" class="f-s3"/>
+<rect x="338" y="208" width="178.578" height="9" fill="#2a78d6" class="f-s1"/>
+<text x="580" y="212" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">68.8 %</text>
+<text x="654" y="212" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">99.2 %</text>
+<text x="736" y="212" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">99.9 %</text>
+<text x="24" y="246" font-size="14" fill="#0b0b0b" class="f-ink">36 %, on 512 nodes<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">182 of 512</tspan></text>
+<rect x="338" y="231" width="123.66" height="9" fill="#9e9d95" class="f-s3"/>
+<rect x="338" y="242" width="178.182" height="9" fill="#2a78d6" class="f-s1"/>
+<text x="580" y="246" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">68.7 %</text>
+<text x="654" y="246" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">99.0 %</text>
+<text x="736" y="246" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">100.0 %</text>
+<text x="24" y="280" font-size="14" fill="#0b0b0b" class="f-ink">10 %, bandwidth per validator<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">197 of 2,048</tspan></text>
+<rect x="338" y="265" width="121.248" height="9" fill="#9e9d95" class="f-s3"/>
+<rect x="338" y="276" width="178.326" height="9" fill="#2a78d6" class="f-s1"/>
+<text x="580" y="280" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">67.4 %</text>
+<text x="654" y="280" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">99.1 %</text>
+<text x="736" y="280" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">99.5 %</text>
+<text x="24" y="352" font-size="14" fill="#0b0b0b" class="f-ink">36 %, the posts' network<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">742 of 2,048</tspan></text>
+<rect x="338" y="337" width="132.84" height="9" fill="#9e9d95" class="f-s3"/>
+<rect x="338" y="348" width="178.578" height="9" fill="#2a78d6" class="f-s1"/>
+<text x="580" y="352" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">73.8 %</text>
+<text x="654" y="352" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">99.2 %</text>
+<text x="736" y="352" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">99.7 %</text>
+<text x="24" y="386" font-size="14" fill="#0b0b0b" class="f-ink">10 %, bandwidth per validator<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">197 of 2,048</tspan></text>
+<rect x="338" y="371" width="132.408" height="9" fill="#9e9d95" class="f-s3"/>
+<rect x="338" y="382" width="179.262" height="9" fill="#2a78d6" class="f-s1"/>
+<text x="580" y="386" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">73.6 %</text>
+<text x="654" y="386" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">99.6 %</text>
+<text x="736" y="386" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">99.7 %</text>
+<line x1="338" y1="62" x2="338" y2="400" stroke-width="1" stroke="#c3c2b7" class="k-axis"/>
+<line x1="338" y1="400" x2="518" y2="400" stroke-width="1" stroke="#c3c2b7" class="k-axis"/>
+<text x="338" y="418" font-size="12" fill="#898781" class="f-muted">0 %</text>
+<text x="428" y="418" font-size="12" text-anchor="middle" fill="#898781" class="f-muted">50 %</text>
+<text x="518" y="418" font-size="12" text-anchor="middle" fill="#898781" class="f-muted">100 %</text>
+</svg>

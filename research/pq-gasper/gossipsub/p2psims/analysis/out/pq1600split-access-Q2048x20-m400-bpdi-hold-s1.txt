@@ -1,0 +1,90 @@
+== Q2048x20-m400-bpdi-hold-s1: 2048 hosts (1 Gbit 742, 50x15-access=cable 116, 50x15-access=dsl 71, 50x15-access=fiber 143, 50x25-access=cable 320, 50x25-access=dsl 208, 50x25-access=fiber 448), 20 slots, analysed slots 2-19
+   400 signatures per subnet per slot (2404 B each, bundles of up to 16: 136.7 messages per slot); published per slot min 399 max 400 (the rest lost to churn); every node needs every signature of the slot by 8.0 s
+
+# Node-slots complete at 8.0 s (% of online node-slots), per slot:
+  1 Gbit  100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0
+  50x15-access=cable 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0
+  50x15-access=dsl 100.0 100.0  98.6 100.0 100.0  98.6 100.0  98.6 100.0 100.0  98.6  98.6 100.0  98.6 100.0 100.0  98.6 100.0  98.6  98.6
+  50x15-access=fiber 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0  99.3 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0
+  50x25-access=cable 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0
+  50x25-access=dsl 100.0 100.0  99.5 100.0  98.6  99.5 100.0  99.5  99.5 100.0  99.0  99.0 100.0  99.0  99.0 100.0 100.0 100.0 100.0  99.5
+  50x25-access=fiber 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0
+  pass rule (>= 99 % in every slot from 2, slots 2-19): 1 Gbit PASS (worst 100.00 %, 0 of 739); 50x15-access=cable PASS (worst 100.00 %, 0 of 116); 50x15-access=dsl FAIL (worst 98.59 %, 1 of 71); 50x15-access=fiber PASS (worst 99.30 %, 1 of 143); 50x25-access=cable PASS (worst 100.00 %, 0 of 318); 50x25-access=dsl FAIL (worst 98.56 %, 3 of 208); 50x25-access=fiber PASS (worst 100.00 %, 0 of 446)
+
+# Per class, slots 2-19 (means over online node-slots unless noted)
+  1 Gbit (742 hosts): complete 100.00 % of 13312 node-slots; signatures missing at 8 s 0.000 % (0.0 per node-slot of 399), at 9 s 0.000 %; messages missing 0.000 % / 0.000 %
+    signatures missing at 8 s by publisher link: from 1 Gbit publishers 0.000 % (0.0 per node-slot of 389), from home publishers 0.000 % (0.0 of 11)
+    signatures held (% of needed, mean over node-slots) at 5, 6, 7, 8, 9, 10, 12 s: 97.7, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0
+    slot time when the last needed signature arrived p50/p90/p99 4.81, 5.01, 5.51 s (node-slots that got all by 20 s: 13312 of 13312); first-delivery latency from publish p50/p99 0.09 / 0.56 s
+    late first deliveries (needed messages first received 8-16 s) per node-slot: mean 0.00, max slot 0.00; first half 0.00 vs second half 0.00
+    upload handed to TCP, % of the uplink (> 100 = socket buffers filling): 4-8 s mean 1.6, busiest node 3.1 (n3), node-slots >= 90 % 0.0 %; 4-5 s mean 5.1, node-slots >= 90 % 0.0 %
+    download % of cap: 4-8 s mean 1.1, 4-5 s mean 2.5, node-slots >= 90 % in 4-5 s 0.0 %
+    received in 4-8 s besides PQ messages (control, background, framing): 648 kB per node-slot; PQ bytes per received copy 6575
+    PQ sends queued per node-slot (4-16 s) 1084, of which dropped after 1 s in the queue 65 (6 %); PQ copies received 731 per node-slot (5.34 per needed message), IWANT-requested 18.7
+    PQ mesh at 3.95 s: degree 8.21, 1 Gbit share 42.4 %
+  50x15-access=cable (116 hosts): complete 100.00 % of 2088 node-slots; signatures missing at 8 s 0.000 % (0.0 per node-slot of 400), at 9 s 0.000 %; messages missing 0.000 % / 0.000 %
+    signatures missing at 8 s by publisher link: from 1 Gbit publishers 0.000 % (0.0 per node-slot of 389), from home publishers 0.000 % (0.0 of 11)
+    signatures held (% of needed, mean over node-slots) at 5, 6, 7, 8, 9, 10, 12 s: 72.3, 99.0, 100.0, 100.0, 100.0, 100.0, 100.0
+    slot time when the last needed signature arrived p50/p90/p99 5.28, 5.91, 6.72 s (node-slots that got all by 20 s: 2088 of 2088); first-delivery latency from publish p50/p99 0.17 / 1.31 s
+    late first deliveries (needed messages first received 8-16 s) per node-slot: mean 0.00, max slot 0.00; first half 0.00 vs second half 0.00
+    upload handed to TCP, % of the uplink (> 100 = socket buffers filling): 4-8 s mean 54.8, busiest node 98.3 (n1762), node-slots >= 90 % 5.6 %; 4-5 s mean 132.4, node-slots >= 90 % 73.2 %
+    download % of cap: 4-8 s mean 21.5, 4-5 s mean 31.0, node-slots >= 90 % in 4-5 s 0.0 %
+    received in 4-8 s besides PQ messages (control, background, framing): 555 kB per node-slot; PQ bytes per received copy 6650
+    PQ sends queued per node-slot (4-16 s) 737, of which dropped after 1 s in the queue 145 (20 %); PQ copies received 780 per node-slot (5.70 per needed message), IWANT-requested 103.1
+    PQ mesh at 3.95 s: degree 6.18, 1 Gbit share 43.8 %
+  50x15-access=dsl (71 hosts): complete 99.30 % of 1278 node-slots; signatures missing at 8 s 0.095 % (0.4 per node-slot of 400), at 9 s 0.025 %; messages missing 0.045 % / 0.010 %
+    signatures missing at 8 s by publisher link: from 1 Gbit publishers 0.097 % (0.4 per node-slot of 389), from home publishers 0.029 % (0.0 of 11)
+    signatures held (% of needed, mean over node-slots) at 5, 6, 7, 8, 9, 10, 12 s: 48.0, 96.0, 99.6, 99.9, 100.0, 100.0, 100.0
+    incomplete node-slots hold p10/p50/p90 72.2, 91.2, 97.5 % of the signatures at 8 s; never delivered (by slot end + drain) in 0
+    slot time when the last needed signature arrived p50/p90/p99 5.66, 6.38, 7.61 s (node-slots that got all by 20 s: 1278 of 1278); first-delivery latency from publish p50/p99 0.37 / 1.78 s
+    late first deliveries (needed messages first received 8-16 s) per node-slot: mean 0.06, max slot 0.34; first half 0.04 vs second half 0.08
+    upload handed to TCP, % of the uplink (> 100 = socket buffers filling): 4-8 s mean 47.2, busiest node 84.7 (n769), node-slots >= 90 % 2.3 %; 4-5 s mean 90.6, node-slots >= 90 % 42.8 %
+    download % of cap: 4-8 s mean 20.4, 4-5 s mean 19.6, node-slots >= 90 % in 4-5 s 0.0 %
+    received in 4-8 s besides PQ messages (control, background, framing): 607 kB per node-slot; PQ bytes per received copy 6424
+    PQ sends queued per node-slot (4-16 s) 769, of which dropped after 1 s in the queue 234 (30 %); PQ copies received 796 per node-slot (5.81 per needed message), IWANT-requested 203.6
+    PQ mesh at 3.95 s: degree 6.16, 1 Gbit share 36.8 %
+    1 Gbit share of the PQ mesh, complete vs incomplete node-slots: 37.0 vs 14.0 %
+  50x15-access=fiber (143 hosts): complete 99.96 % of 2568 node-slots; signatures missing at 8 s 0.002 % (0.0 per node-slot of 400), at 9 s 0.000 %; messages missing 0.001 % / 0.000 %
+    signatures missing at 8 s by publisher link: from 1 Gbit publishers 0.002 % (0.0 per node-slot of 389), from home publishers 0.000 % (0.0 of 11)
+    signatures held (% of needed, mean over node-slots) at 5, 6, 7, 8, 9, 10, 12 s: 77.6, 99.0, 100.0, 100.0, 100.0, 100.0, 100.0
+    incomplete node-slots hold p10/p50/p90 95.7, 95.7, 95.7 % of the signatures at 8 s; never delivered (by slot end + drain) in 0
+    slot time when the last needed signature arrived p50/p90/p99 5.18, 5.91, 6.68 s (node-slots that got all by 20 s: 2568 of 2568); first-delivery latency from publish p50/p99 0.15 / 1.31 s
+    late first deliveries (needed messages first received 8-16 s) per node-slot: mean 0.00, max slot 0.01; first half 0.00 vs second half 0.00
+    upload handed to TCP, % of the uplink (> 100 = socket buffers filling): 4-8 s mean 57.1, busiest node 94.9 (n452), node-slots >= 90 % 5.3 %; 4-5 s mean 145.5, node-slots >= 90 % 84.6 %
+    download % of cap: 4-8 s mean 21.7, 4-5 s mean 34.8, node-slots >= 90 % in 4-5 s 0.0 %
+    received in 4-8 s besides PQ messages (control, background, framing): 546 kB per node-slot; PQ bytes per received copy 6745
+    PQ sends queued per node-slot (4-16 s) 737, of which dropped after 1 s in the queue 128 (17 %); PQ copies received 776 per node-slot (5.66 per needed message), IWANT-requested 80.7
+    PQ mesh at 3.95 s: degree 6.26, 1 Gbit share 41.8 %
+    1 Gbit share of the PQ mesh, complete vs incomplete node-slots: 41.8 vs 12.5 %
+  50x25-access=cable (320 hosts): complete 100.00 % of 5756 node-slots; signatures missing at 8 s 0.000 % (0.0 per node-slot of 400), at 9 s 0.000 %; messages missing 0.000 % / 0.000 %
+    signatures missing at 8 s by publisher link: from 1 Gbit publishers 0.000 % (0.0 per node-slot of 389), from home publishers 0.000 % (0.0 of 11)
+    signatures held (% of needed, mean over node-slots) at 5, 6, 7, 8, 9, 10, 12 s: 85.0, 99.7, 100.0, 100.0, 100.0, 100.0, 100.0
+    slot time when the last needed signature arrived p50/p90/p99 5.07, 5.48, 6.22 s (node-slots that got all by 20 s: 5756 of 5756); first-delivery latency from publish p50/p99 0.14 / 1.03 s
+    late first deliveries (needed messages first received 8-16 s) per node-slot: mean 0.00, max slot 0.00; first half 0.00 vs second half 0.00
+    upload handed to TCP, % of the uplink (> 100 = socket buffers filling): 4-8 s mean 36.6, busiest node 63.1 (n1296), node-slots >= 90 % 0.0 %; 4-5 s mean 97.4, node-slots >= 90 % 51.1 %
+    download % of cap: 4-8 s mean 21.7, 4-5 s mean 40.3, node-slots >= 90 % in 4-5 s 0.0 %
+    received in 4-8 s besides PQ messages (control, background, framing): 562 kB per node-slot; PQ bytes per received copy 6674
+    PQ sends queued per node-slot (4-16 s) 759, of which dropped after 1 s in the queue 124 (16 %); PQ copies received 780 per node-slot (5.69 per needed message), IWANT-requested 67.7
+    PQ mesh at 3.95 s: degree 6.29, 1 Gbit share 49.7 %
+  50x25-access=dsl (208 hosts): complete 99.57 % of 3737 node-slots; signatures missing at 8 s 0.089 % (0.4 per node-slot of 400), at 9 s 0.038 %; messages missing 0.047 % / 0.025 %
+    signatures missing at 8 s by publisher link: from 1 Gbit publishers 0.091 % (0.4 per node-slot of 389), from home publishers 0.028 % (0.0 of 11)
+    signatures held (% of needed, mean over node-slots) at 5, 6, 7, 8, 9, 10, 12 s: 52.7, 97.2, 99.7, 99.9, 100.0, 100.0, 100.0
+    incomplete node-slots hold p10/p50/p90 56.5, 81.6, 98.9 % of the signatures at 8 s; never delivered (by slot end + drain) in 0
+    slot time when the last needed signature arrived p50/p90/p99 5.54, 6.19, 7.27 s (node-slots that got all by 20 s: 3737 of 3737); first-delivery latency from publish p50/p99 0.34 / 1.72 s
+    late first deliveries (needed messages first received 8-16 s) per node-slot: mean 0.06, max slot 0.33; first half 0.05 vs second half 0.07
+    upload handed to TCP, % of the uplink (> 100 = socket buffers filling): 4-8 s mean 30.4, busiest node 58.3 (n13), node-slots >= 90 % 0.0 %; 4-5 s mean 61.1, node-slots >= 90 % 16.4 %
+    download % of cap: 4-8 s mean 20.8, 4-5 s mean 22.2, node-slots >= 90 % in 4-5 s 0.0 %
+    received in 4-8 s besides PQ messages (control, background, framing): 600 kB per node-slot; PQ bytes per received copy 6417
+    PQ sends queued per node-slot (4-16 s) 788, of which dropped after 1 s in the queue 221 (28 %); PQ copies received 814 per node-slot (5.94 per needed message), IWANT-requested 190.9
+    PQ mesh at 3.95 s: degree 6.29, 1 Gbit share 38.8 %
+    1 Gbit share of the PQ mesh, complete vs incomplete node-slots: 38.9 vs 14.5 %
+  50x25-access=fiber (448 hosts): complete 100.00 % of 8017 node-slots; signatures missing at 8 s 0.000 % (0.0 per node-slot of 400), at 9 s 0.000 %; messages missing 0.000 % / 0.000 %
+    signatures missing at 8 s by publisher link: from 1 Gbit publishers 0.000 % (0.0 per node-slot of 389), from home publishers 0.000 % (0.0 of 11)
+    signatures held (% of needed, mean over node-slots) at 5, 6, 7, 8, 9, 10, 12 s: 90.0, 99.9, 100.0, 100.0, 100.0, 100.0, 100.0
+    slot time when the last needed signature arrived p50/p90/p99 4.99, 5.39, 5.90 s (node-slots that got all by 20 s: 8017 of 8017); first-delivery latency from publish p50/p99 0.12 / 0.82 s
+    late first deliveries (needed messages first received 8-16 s) per node-slot: mean 0.00, max slot 0.00; first half 0.00 vs second half 0.00
+    upload handed to TCP, % of the uplink (> 100 = socket buffers filling): 4-8 s mean 40.4, busiest node 67.2 (n1369), node-slots >= 90 % 0.0 %; 4-5 s mean 116.1, node-slots >= 90 % 71.9 %
+    download % of cap: 4-8 s mean 22.9, 4-5 s mean 46.0, node-slots >= 90 % in 4-5 s 0.0 %
+    received in 4-8 s besides PQ messages (control, background, framing): 546 kB per node-slot; PQ bytes per received copy 6846
+    PQ sends queued per node-slot (4-16 s) 790, of which dropped after 1 s in the queue 95 (12 %); PQ copies received 797 per node-slot (5.82 per needed message), IWANT-requested 45.7
+    PQ mesh at 3.95 s: degree 6.59, 1 Gbit share 46.7 %

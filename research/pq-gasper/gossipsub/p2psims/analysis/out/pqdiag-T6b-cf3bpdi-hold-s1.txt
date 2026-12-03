@@ -1,0 +1,106 @@
+== T6b-cf3bpdi-hold-s1: 64 hosts, 6 slots, peer-scale 1.0, binary old; analysed slots 2-5
+
+# Item 1: PQ misses at the 8 s deadline (online node-slots)
+ node-slot completeness per slot and class (%), all slots:
+  50x15  [11.11, 11.11, 11.11, 22.22, 11.11, 11.11]
+  50x25  [53.12, 43.75, 40.62, 60.61, 45.45, 39.39]
+  cloud  [100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+  all    [63.49, 58.73, 57.14, 68.75, 59.38, 56.25]
+  pass rule (every class >= 99 % in every slot from slot 2): FAIL
+  worst slot per class (%, slot): {'50x15': (11.11, 2), '50x25': (39.39, 5), 'cloud': (100.0, 2)}
+
+ slots 2-5: per class  node-slots | complete % | PQ msg miss % at 8 s | at 9 s | needed pairs
+  50x15       36 | 13.89 | 19.9220 | 13.8221 | 4869
+  50x25      131 | 46.56 | 6.5367 | 3.4446 | 17593
+  cloud       88 | 100.0 | 0.0000 | 0.0000 | 11485
+  all        255 | 60.39 | 6.2450 | 3.7676 | 33947
+  offline node-slots left out: 1
+
+ incomplete node-slots, slots 2-5, by first matching reason: count (missing msgs)
+  50x15      31: never 15 (554), near_miss(<=1s) 3 (11), late(>1s) 13 (405)
+  50x25      70: never 15 (449), near_miss(<=1s) 17 (83), late(>1s) 38 (618)
+  cloud       0: 
+  50x15  repeat hosts: 8 of 9 hosts incomplete at least once; node-slots on hosts incomplete >= 2 times 100.0 %; top 10 % of these hosts hold 12.9 %; max per host 4 of 4 slots
+  50x25  repeat hosts: 27 of 33 hosts incomplete at least once; node-slots on hosts incomplete >= 2 times 91.43 %; top 10 % of these hosts hold 11.43 %; max per host 4 of 4 slots
+  share of a slot's incomplete hosts also incomplete in the previous slot (%): [85.0, 69.23, 75.0]
+  most often incomplete hosts: incomplete slots | link client peer_target nat city access | conns | negative peers | PQ topics with an empty mesh at 3.95 s | on those topics: connected subscribers, of them negative (means over the host's incomplete slots)
+   host 20: 4 | 50x25 nimbus 160 nat=None us-east dsl | 63.0 | 0.0 | 0.0 | None, None
+   host 18: 4 | 50x25 prysm 70 nat=None sin cable | 62.8 | 0.0 | 0.0 | None, None
+   host 23: 4 | 50x25 nimbus 160 nat=None lon fiber | 62.8 | 0.0 | 0.0 | None, None
+   host 15: 4 | 50x15 teku 100 nat=True par cable | 46.8 | 0.0 | 0.0 | None, None
+   host 16: 4 | 50x25 prysm 70 nat=True us-east dsl | 46.0 | 0.0 | 0.0 | None, None
+   host 17: 4 | 50x25 lighthouse 200 nat=None sel dsl | 62.8 | 29.8 | 0.0 | None, None
+   host 13: 4 | 50x15 lighthouse 200 nat=True us-east dsl | 46.5 | 23.2 | 0.0 | None, None
+   host 27: 4 | 50x15 teku 100 nat=None us-east fiber | 62.8 | 0.0 | 0.0 | None, None
+   host 1: 4 | 50x15 prysm 70 nat=None tyo fiber | 62.8 | 0.0 | 0.0 | None, None
+   host 7: 4 | 50x15 prysm 70 nat=None hel cable | 62.8 | 0.0 | 0.0 | None, None
+   host 51: 4 | 50x15 nimbus 160 nat=True fra cable | 47.0 | 0.0 | 0.0 | None, None
+   host 57: 4 | 50x15 teku 100 nat=None us-east cable | 62.5 | 0.0 | 0.0 | None, None
+  messages missed by > 50 % of their online subscribers: 0 of 541 (0 reached none); they account for 0.0 % of missed (node, message) pairs
+
+ per slot 2-5: PQ msg miss % at 8 s by class
+  50x15  [21.9789, 9.4771, 22.9685, 25.3731]
+  50x25  [8.0845, 1.7941, 6.7441, 9.6106]
+  cloud  [0.0, 0.0, 0.0, 0.0]
+
+# BLS attestation miss rate (tracked attestations, slots 2-5): missing at 8 s / never, % of deliveries
+  per slot, missing at 8 s (% of deliveries) by class:
+   50x15  [None, None, None, None]
+   50x25  [None, None, None, None]
+   cloud  [None, None, None, None]
+
+# Item 2: per slot (mesh snapshot at 3.95 s into the slot)
+  mesh links         [8632, 7554, 7222, 7068, 6949, 6452]
+  links/node         [137.0, 119.9, 112.8, 110.4, 108.6, 100.8]
+  conns/node         [57.6, 57.4, 58.2, 58.7, 58.6, 58.4]
+  PQ mesh 50x15      [7.78, 7.11, 6.33, 7.22, 6.89, 7.44]
+  PQ mesh<6 50x15 %  [11.11, 11.11, 22.22, 22.22, 22.22, 22.22]
+  PQ mesh=0 50x15 %  [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  PQ mesh 50x25      [6.94, 6.47, 6.0, 5.85, 5.94, 5.42]
+  PQ mesh<6 50x25 %  [25.0, 31.25, 39.39, 51.52, 48.48, 51.52]
+  PQ mesh=0 50x25 %  [0.0, 0.0, 0.0, 3.03, 3.03, 0.0]
+  PQ mesh cloud      [8.27, 7.82, 7.18, 8.09, 7.5, 6.82]
+  PQ mesh<6 cloud %  [9.09, 18.18, 22.73, 13.64, 13.64, 27.27]
+  PQ mesh=0 cloud %  [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  neg peers          [1, 595, 857, 1022, 1060, 1007]
+  negative-score peers per observer, by observer class:
+   50x15  [0.0, 3.0, 5.9, 6.3, 6.6, 5.9]
+   50x25  [0.0, 8.2, 12.4, 15.5, 16.8, 16.1]
+   cloud  [0.0, 13.9, 18.0, 20.7, 20.3, 19.2]
+  negative-score peers per observer, by observer client:
+   lighthouse [0.0, 16.7, 22.1, 26.3, 27.9, 27.5]
+   lodestar   [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+   nimbus     [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+   other      [0.0, 18.3, 31.0, 37.1, 36.0, 30.0]
+   prysm      [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+   teku       [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  % of connections to peers of a class that are negative, by scored-peer class:
+   50x15  [0.0, 28.51, 35.6, 41.04, 41.35, 37.68]
+   50x25  [0.0, 20.49, 28.2, 34.74, 36.02, 34.35]
+   cloud  [0.07, 6.84, 11.53, 12.07, 13.1, 13.03]
+  negative scores by band per slot [(-1,0), [-10,-1), [-100,-10), [-1000,-100), < -1000]:
+   [[0, 0, 0, 1, 0], [13, 47, 245, 222, 68], [58, 263, 303, 178, 55], [265, 309, 247, 144, 57], [238, 232, 345, 195, 50], [212, 342, 277, 133, 43]]
+  negatives per observer vs the observer's own failed sends (timeouts + queue full) in the 12 s before the snapshot:
+   0-0 failed: 64 observer-slots, mean negatives 0.0
+   1-99 failed: 5 observer-slots, mean negatives 20.2
+   100-999 failed: 127 observer-slots, mean negatives 21.0
+   1000-4999 failed: 180 observer-slots, mean negatives 9.9
+   5000-inf failed: 6 observer-slots, mean negatives 0.0
+  per slot, summed over hosts (counter deltas over the slot):
+   penalty GraftBackoff    [2, 4, 3, 0, 2, 15]
+   penalty BrokenPromise   [48, 22, 10, 35, 24, 21]
+   penalty MessageDeficit  [0, 0, 0, 0, 0, 0]
+   penalty IPColocation    [0, 0, 0, 0, 0, 0]
+   pq        BadScore churn [289, 183, 166, 148, 115, 94]
+   bg_block  BadScore churn [207, 106, 97, 86, 74, 51]
+   bg_agg    BadScore churn [265, 148, 139, 120, 101, 79]
+   bg_att    BadScore churn [0, 0, 0, 0, 0, 0]
+   bg_col    BadScore churn [827, 233, 200, 289, 289, 145]
+   bg_syncc  BadScore churn [215, 123, 95, 83, 73, 52]
+   messages dropped after the queue timeout, thousands, summed over hosts (forwards / publishes):
+   pq        [(33.9, 0.1), (21.8, 0.0), (17.9, 0.0), (28.0, 0.0), (17.6, 0.1), (14.9, 0.0)]
+   bg_agg    [(65.4, 0.0), (63.3, 0.0), (73.9, 0.0), (74.7, 0.1), (65.9, 0.2), (74.4, 0.1)]
+   bg_syncc  [(3.1, 0.0), (2.8, 0.0), (3.1, 0.0), (3.5, 0.0), (3.3, 0.0), (3.4, 0.0)]
+   failed sends per host (50x15): timed out / queue full [(2044, 0), (2367, 0), (2156, 0), (2604, 0), (2307, 0), (2889, 43)]
+   failed sends per host (50x25): timed out / queue full [(1622, 0), (1487, 0), (1670, 0), (1891, 0), (1677, 0), (1810, 0)]
+   failed sends per host (cloud): timed out / queue full [(1255, 0), (783, 0), (631, 0), (932, 0), (579, 0), (417, 0)]

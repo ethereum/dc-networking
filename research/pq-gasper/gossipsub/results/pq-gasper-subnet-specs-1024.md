@@ -4,7 +4,7 @@
 2,048-host counterpart.*
 
 The study of [pq-gasper-subnet-specs.md](pq-gasper-subnet-specs.md), repeated on a network of 1,024 hosts instead of 2,048:
-which home link passes at 1,600 signatures per subnet per slot, and how the result depends on access-line loss, CPU speed
+which link of the EIP-7870 nodes passes at 1,600 signatures per subnet per slot, and how the result depends on access-line loss, CPU speed
 and memory. Everything else is kept as in the 2,048-host study, so each 1,024-host run is shown next to its 2,048-host
 counterpart, which has the same name with 2048 in place of 1024.
 
@@ -16,7 +16,7 @@ half as many hosts, so each publisher bundles more of its own signatures.
 
 **Pass rule** (as before): from slot 2, at least 99 % of a class's online nodes hold every signature at 8.0 s in every slot,
 and late first deliveries (first received 8–16 s) do not build up. Signatures missing at 8.0 s are reported too. With 658
-home hosts the bar allows 6 incomplete home hosts in a slot (2,048 hosts: 13 of 1,306), so a verdict can flip by chance; a
+EIP-7870 nodes the bar allows 6 incomplete EIP-7870 nodes in a slot (2,048 hosts: 13 of 1,306), so a verdict can flip by chance; a
 1,024-host verdict that differs from the 2,048-host one is repeated with seed 2 before it is reported.
 
 ## Result
@@ -25,12 +25,12 @@ At 1,600 signatures per subnet per slot, with every node needing all of them at 
 verdict as the 2,048-host network in all 12 runs, for every link class. No verdict differed, so no seed-2 repeat or
 bracketing run was added; the planned seed-2 run at 100/100 agrees too.
 
-- **The smallest home link that passes is the same as on 2,048 hosts: 100 Mbit/s down and 75–100 Mbit/s up, when the home
+- **The smallest link of the EIP-7870 nodes that passes is the same as on 2,048 hosts: 100 Mbit/s down and 75–100 Mbit/s up, when the EIP-7870
   access line loses almost no packets.** With the access links' loss off, 1000/50 fails (worst slot 96.8 %), 1000/75 passes
   (99.5 %), 50/100 fails (81.0 %) and 100/100 passes on two seeds (99.1 and 99.4 %). On seed 1, 100/100 passes by the
-  narrowest margin the rule allows: 6 of 655 home hosts are incomplete in its worst slot. 100/75 was not run.
+  narrowest margin the rule allows: 6 of 655 EIP-7870 nodes are incomplete in its worst slot. 100/75 was not run.
 - **Access-line loss decides, as on 2,048 hosts.** With the modelled loss (fiber 0.05 %, cable 0.1 %, DSL 0.25 % per
-  direction) no home link passes: 1000/100 and 1000/200 reach 80.6 and 83.8 % in their worst slots, with uplinks 27 and 14 %
+  direction) no link of the EIP-7870 nodes passes: 1000/100 and 1000/200 reach 80.6 and 83.8 % in their worst slots, with uplinks 27 and 14 %
   busy over 4–8 s. At a fifth of that loss, 1000/200 fails (96.5 %): DSL hosts fail clearly, fiber and cable hosts are at the
   bar. At the same loss, DSL hosts do worse than fiber hosts. With loss on, the 1,024-host network completes a few points
   more than the 2,048-host one; per message both miss about the same share, and a 1,024-host slot has fewer messages (211
@@ -42,15 +42,15 @@ bracketing run was added; the planned seed-2 run at 100/100 agrees too.
 - **CPU margin:** with PQ verification at 2,000 µs per signature (6,000 µs on slow CPUs), 100/100 passes (99.85 %), and
   slow-CPU hosts finish at 6.93 s at p99 (2,048 hosts: 6.89 s), about 1.1 s before the deadline. That time is set by their
   own verification work, so it does not depend on the network size.
-- **The EIP-7870 links fail as before:** with 50/25 for home hosts with validators and 50/15 for the others, and the usual
+- **The EIP-7870 links fail as before:** with 50/25 for EIP-7870 nodes with validators and 50/15 for the others, and the usual
   loss, the worst slots are 25.8 % (50/15) and 52.7 % (50/25), against 23.3 and 53.3 % on 2,048 hosts; 50/15 hosts hand TCP
   122 % of their uplink over 4–8 s. The 1 Gbit hosts fail narrowly here too (98.91 % in 2 of 18 slots, 4 of 366 incomplete
   where 3 are allowed; 2,048 hosts: 98.92 % in 1 of 13 slots).
-- **80 % of hosts on 1 Gbit does not rescue the home nodes:** 50/15 worst slot 22.0 %, 50/25 48.5 %; the 1 Gbit hosts pass
+- **80 % of hosts on 1 Gbit does not rescue the EIP-7870 nodes:** 50/15 worst slot 22.0 %, 50/25 48.5 %; the 1 Gbit hosts pass
   (99.51 %). A 1 Gbit host sends and receives on average what it does on 2,048 hosts: over 4–8 s 37–41 Mbit/s up and
   32–33 down, over 4–5 s 122–133 up and 89–93 down.
-- **Link use** is close to the 2,048-host values: over 4–8 s, home and 1 Gbit hosts upload and download within 8 % of them
-  in every run; over 4–5 s, home hosts upload up to 16 % more. At 100/100 a home node uses 34 % of its uplink and 42 % of
+- **Link use** is close to the 2,048-host values: over 4–8 s, EIP-7870 and 1 Gbit hosts upload and download within 8 % of them
+  in every run; over 4–5 s, EIP-7870 nodes upload up to 16 % more. At 100/100 an EIP-7870 node uses 34 % of its uplink and 42 % of
   its downlink over 4–8 s, and 75 and 62 % over 4–5 s.
 - **Memory and time:** peaks are 88–120 GiB (0.47–0.49 of the 2,048-host peaks) and wall times 0.95–1.23 h. Shadow's own
   memory halves, to 10–13.5 GiB, but a simulated node holds 76–106 MiB, only 2.5–6 % less than on 2,048 hosts.
@@ -63,18 +63,18 @@ bracketing run was added; the planned seed-2 run at 100/100 agrees too.
 - The stack and flags of `runs/run_pq1600.sh`, as in the 2,048-host study: 1,024 hosts × 20 slots, seed 1, mainnet
   validator counts; Shadow 3.3.0 with the rtt6 TCP build (Linux v6.12 CUBIC with HyStart, slow start after idle); client mix
   with default peer targets and per-client gossipsub parameters; client-faithful scoring; WonderNetwork city latencies;
-  fiber, cable and DSL access latency, jitter and packet loss; churn; 30 % of home hosts behind NAT; signature verification
+  fiber, cable and DSL access latency, jitter and packet loss; churn; 30 % of EIP-7870 nodes behind NAT; signature verification
   with 20 % slow CPUs; background traffic (blocks, data columns, aggregates, sync messages) and no BLS attestations.
-- Hosts with more than 8 validators plus 20 % of the rest are on 1 Gbit: 366 hosts (202 + 164). The other 658, called home
-  hosts below, all get the link under test, with and without validators: 295 fiber, 224 cable, 139 DSL; 152 with a slow
-  CPU; 204 behind NAT. In `Q1024x20-m1600-s1` the 499 home hosts with validators are on 50/25 and the other 159 on 50/15.
-- Checked on the first run against the configuration of `Q1024x20-m1600-s1`: apart from the home links, every host's fields
+- Hosts with more than 8 validators plus 20 % of the rest are on 1 Gbit: 366 hosts (202 + 164). The other 658, called EIP-7870
+  nodes below although their link is what the study varies, all get the link under test, with and without validators: 295 fiber, 224 cable, 139 DSL; 152 with a slow
+  CPU; 204 behind NAT. In `Q1024x20-m1600-s1` the 499 EIP-7870 nodes with validators are on 50/25 and the other 159 on 50/15.
+- Checked on the first run against the configuration of `Q1024x20-m1600-s1`: apart from the EIP-7870 nodes' links, every host's fields
   (city, access type, client, validators, NAT, CPU) and the publisher schedule are identical. The 1,024 hosts carry 87,051
   validators on 822 hosts with validators; the largest (19,524 validators) publishes 23–25 bundles per slot.
 
 ## Runs
 
-One run at a time, in the coordinator's order, so that the limits come first: with the home access links' packet loss off
+One run at a time, in the coordinator's order, so that the limits come first: with the EIP-7870 nodes' access links' packet loss off
 (`--access-loss-scale 0`; backbone loss, access latency and jitter unchanged), 1000/100, 1000/50, 1000/75, 100/100, 50/100
 and 100/100 on seed 2; with the usual access loss, 1000/100 and 1000/200; with a fifth of it, 1000/200; 100/100 with PQ
 verification at 2,000 µs per signature; the EIP-7870 links (50/25 with validators, 50/15 without) with the usual loss;
@@ -82,7 +82,7 @@ and the same with 75 % of the remaining hosts on 1 Gbit (`--fast-share 0.75`, 80
 shown next to the 2,048-host one, and the 2,048-host numbers come from the analysis files of the runs in
 [pq-gasper-subnet-specs.md](pq-gasper-subnet-specs.md) and [pq-gasper-one-subnet.md](pq-gasper-one-subnet.md).
 
-| Run (1,600 signatures per subnet per slot; every class must hold all at 8.0 s) | Home link | Home: worst slot / mean, 1,024 hosts | Home: worst slot / mean, 2,048 hosts | 1 Gbit: worst slot / mean, 1,024 hosts (2,048) | Signatures missing at 8.0 s, home, 1,024 / 2,048 | Home verdict, 1,024 / 2,048 | Wall, peak PSS, 1,024 hosts (2,048) |
+| Run (1,600 signatures per subnet per slot; every class must hold all at 8.0 s) | EIP-7870 nodes' link | EIP-7870 nodes: worst slot / mean, 1,024 hosts | EIP-7870 nodes: worst slot / mean, 2,048 hosts | 1 Gbit: worst slot / mean, 1,024 hosts (2,048) | Signatures missing at 8.0 s, EIP-7870, 1,024 / 2,048 | EIP-7870 nodes' verdict, 1,024 / 2,048 | Wall, peak PSS, 1,024 hosts (2,048) |
 |---|---|---|---|---|---|---|---|
 | `S1024x20-h1000x100-al0-s1` | 1000/100, access loss off | 99.69 / 99.86 % | 99.69 / 99.81 % | 99.73 / 99.95 % (99.86 / 99.98 %) | 0.003 / 0.007 % | **pass** / pass | 0.97 h, 88 GiB (1.76 h, 184 GiB) |
 | `S1024x20-h1000x50-al0-s1` | 1000/50, access loss off | 96.79 / 98.94 % | 96.16 / 99.02 % | 99.73 / 99.91 % (99.59 / 99.86 %) | 0.040 / 0.040 % | fail / fail | 1.00 h, 97 GiB (1.79 h, 201 GiB) |
@@ -99,21 +99,21 @@ shown next to the 2,048-host one, and the 2,048-host numbers come from the analy
 
 ### 1000/100 with the access links' loss off (slots 2–19)
 
-The same verdict as on 2,048 hosts: the home class passes, with its worst slot at 99.69 % (2 of 655), 0.003 % of
+The same verdict as on 2,048 hosts: the EIP-7870 class passes, with its worst slot at 99.69 % (2 of 655), 0.003 % of
 signatures missing at 8.0 s, the last needed signature at 5.74 s at p99 (2,048 hosts: 5.85 s) and no build-up of late first
-deliveries (0.01 and 0.00 per node-slot in the two halves of the run). Link use is the same as on 2,048 hosts: home hosts
+deliveries (0.01 and 0.00 per node-slot in the two halves of the run). Link use is the same as on 2,048 hosts: EIP-7870 nodes
 upload 35 % of their link over 4–8 s and 100 % of it over 4–5 s (2,048 hosts: 34 and 94 %), and drop 20 % of their PQ sends
 after 1 s in the queue. DSL hosts dip under 99 % in 1 of the 18 slots (98.55 %, 2 of 138): in a group of 139 hosts, two
 incomplete hosts are enough.
 
 | Class (1,600 signatures per subnet per slot; must hold all at 8.0 s) | Hosts | Complete at 8.0 s: worst slot / mean | Signatures missing at 8.0 s | Last needed signature p50 / p90 / p99 | Upload 4–8 s: Mbit/s mean, busiest (% of link) | Upload 4–5 s mean | Download 4–8 s: mean, busiest | Download 4–5 s mean | PQ sends dropped after 1 s |
 |---|---|---|---|---|---|---|---|---|---|
-| Home 1000/100, 1,024 hosts | 658 | 99.69 % (2 of 655) / 99.86 % | 0.003 % | 5.05 / 5.41 / 5.74 s | 34.8 (35 %), 64.1 (64 %) | 99.8 (100 %) | 42.8 (4.3 %), 104.0 (10 %) | 92.2 (9.2 %) | 20 % |
-| Home 1000/100, 2,048 hosts | 1,306 | 99.69 % (4 of 1,302) / 99.81 % | 0.007 % | 5.17 / 5.37 / 5.85 s | 33.9 (34 %), 60.7 (61 %) | 94.1 (94 %) | 41.5 (4.2 %), 90.9 (9.1 %) | 89.3 (8.9 %) | 20 % |
+| EIP-7870 nodes at 1000/100, 1,024 hosts | 658 | 99.69 % (2 of 655) / 99.86 % | 0.003 % | 5.05 / 5.41 / 5.74 s | 34.8 (35 %), 64.1 (64 %) | 99.8 (100 %) | 42.8 (4.3 %), 104.0 (10 %) | 92.2 (9.2 %) | 20 % |
+| EIP-7870 nodes at 1000/100, 2,048 hosts | 1,306 | 99.69 % (4 of 1,302) / 99.81 % | 0.007 % | 5.17 / 5.37 / 5.85 s | 33.9 (34 %), 60.7 (61 %) | 94.1 (94 %) | 41.5 (4.2 %), 90.9 (9.1 %) | 89.3 (8.9 %) | 20 % |
 | 1 Gbit, 1,024 hosts | 366 | 99.73 % (1 of 366) / 99.95 % | 0.001 % | 5.00 / 5.34 / 5.67 s | 55.1 (5.5 %), 92.4 (9.2 %) | 180.8 (18 %) | 36.1 (3.6 %), 110.7 (11 %) | 86.5 (8.6 %) | 10 % |
 | 1 Gbit, 2,048 hosts | 742 | 99.86 % (1 of 739) / 99.98 % | 0.000 % | 5.13 / 5.26 / 5.61 s | 53.8 (5.4 %), 103.7 (10 %) | 169.4 (17 %) | 36.1 (3.6 %), 72.7 (7.3 %) | 82.7 (8.3 %) | 10 % |
 
-| Home hosts by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
+| EIP-7870 nodes by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
 |---|---|---|---|---|---|---|---|---|
 | Fiber | 295 / 591 | 99.66 % (1 of 293) / 99.66 % (2 of 589) | 99.98 / 99.92 % | 0.000 / 0.002 % | 5.72 / 5.87 s | 0 / 0 | 37 / 104 % | 18 % |
 | Cable | 224 / 436 | 99.55 % (1 of 223) / 99.54 % (2 of 435) | 99.78 / 99.80 % | 0.008 / 0.007 % | 5.74 / 5.71 s | 0 / 0 | 35 / 101 % | 21 % |
@@ -123,20 +123,20 @@ incomplete hosts are enough.
 
 ### 1000/50 with the access links' loss off (slots 2–19)
 
-Fails as on 2,048 hosts, and for the same reason, the uplink: home hosts hand TCP 132 % of their link over 4–5 s (2,048
-hosts: 123 %) and drop 39 % of their PQ sends after 1 s in the queue. The home class is under 99 % in 7 of the 18 slots
+Fails as on 2,048 hosts, and for the same reason, the uplink: EIP-7870 nodes hand TCP 132 % of their link over 4–5 s (2,048
+hosts: 123 %) and drop 39 % of their PQ sends after 1 s in the queue. The EIP-7870 class is under 99 % in 7 of the 18 slots
 (slots 2–5, 9, 10 and 13; 2,048 hosts: 4 slots), worst in slot 2 at 96.79 % (21 of 654), with 0.040 % of signatures
 missing at 8.0 s, as on 2,048 hosts. Late first deliveries fall rather than build up (0.09 per node-slot in the first half,
 0.04 in the second). Fiber and DSL hosts are under 99 % in most slots (11 and 10 of 18), cable hosts in 1.
 
 | Class (1,600 signatures per subnet per slot; must hold all at 8.0 s) | Hosts | Complete at 8.0 s: worst slot / mean | Signatures missing at 8.0 s | Last needed signature p50 / p90 / p99 | Upload 4–8 s: Mbit/s mean, busiest (% of link) | Upload 4–5 s mean | Download 4–8 s: mean, busiest | Download 4–5 s mean | PQ sends dropped after 1 s |
 |---|---|---|---|---|---|---|---|---|---|
-| Home 1000/50, 1,024 hosts | 658 | 96.79 % (21 of 654) / 98.94 % | 0.040 % | 5.47 / 6.13 / 7.48 s | 28.7 (57 %), 49.1 (98 %) | 65.9 (132 %) | 37.6 (3.8 %), 96.2 (9.6 %) | 61.6 (6.2 %) | 39 % |
-| Home 1000/50, 2,048 hosts | 1,306 | 96.16 % (50 of 1,302) / 99.02 % | 0.040 % | 5.27 / 5.96 / 7.02 s | 27.5 (55 %), 48.1 (96 %) | 61.6 (123 %) | 36.4 (3.6 %), 85.7 (8.6 %) | 59.9 (6.0 %) | 38 % |
+| EIP-7870 nodes at 1000/50, 1,024 hosts | 658 | 96.79 % (21 of 654) / 98.94 % | 0.040 % | 5.47 / 6.13 / 7.48 s | 28.7 (57 %), 49.1 (98 %) | 65.9 (132 %) | 37.6 (3.8 %), 96.2 (9.6 %) | 61.6 (6.2 %) | 39 % |
+| EIP-7870 nodes at 1000/50, 2,048 hosts | 1,306 | 96.16 % (50 of 1,302) / 99.02 % | 0.040 % | 5.27 / 5.96 / 7.02 s | 27.5 (55 %), 48.1 (96 %) | 61.6 (123 %) | 36.4 (3.6 %), 85.7 (8.6 %) | 59.9 (6.0 %) | 38 % |
 | 1 Gbit, 1,024 hosts | 366 | 99.73 % (1 of 366) / 99.91 % | 0.007 % | 5.21 / 5.80 / 6.15 s | 56.1 (5.6 %), 94.9 (9.5 %) | 168.0 (17 %) | 33.1 (3.3 %), 99.4 (9.9 %) | 73.7 (7.4 %) | 18 % |
 | 1 Gbit, 2,048 hosts | 742 | 99.59 % (3 of 739) / 99.86 % | 0.006 % | 5.14 / 5.47 / 6.02 s | 54.1 (5.4 %), 108.0 (11 %) | 156.9 (16 %) | 32.3 (3.2 %), 78.7 (7.9 %) | 69.4 (6.9 %) | 17 % |
 
-| Home hosts by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
+| EIP-7870 nodes by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
 |---|---|---|---|---|---|---|---|---|
 | Fiber | 295 / 591 | 95.92 % (12 of 294) / 95.25 % (28 of 589) | 98.71 / 99.05 % | 0.048 / 0.034 % | 7.97 / 6.98 s | 11 / 5 | 59 / 134 % | 38 % |
 | Cable | 224 / 436 | 98.65 % (3 of 223) / 96.31 % (16 of 434) | 99.65 / 98.89 % | 0.010 / 0.056 % | 6.83 / 7.16 s | 1 / 8 | 57 / 132 % | 39 % |
@@ -147,7 +147,7 @@ missing at 8.0 s, as on 2,048 hosts. Late first deliveries fall rather than buil
 ### 1000/75 with the access links' loss off (slots 2–19)
 
 Passes as on 2,048 hosts, so the smallest upload that passes at 1,000 down is 75 Mbit/s on both networks: 50 fails and
-75 passes. The home class is at least 99.54 % complete in every slot (3 of 653 in the worst; 2,048 hosts: 99.39 %), 0.012 %
+75 passes. The EIP-7870 class is at least 99.54 % complete in every slot (3 of 653 in the worst; 2,048 hosts: 99.39 %), 0.012 %
 of signatures are missing at 8.0 s and the last needed signature arrives by 6.10 s at p99. Late first deliveries stay flat
 (0.02 per node-slot in both halves). The uplink is at its limit over 4–5 s, as on 2,048 hosts (110 % of the link handed to
 TCP, against 106 %), and 29 % of the PQ sends are dropped after 1 s in the queue. DSL hosts are under 99 % in 5 of the 18
@@ -155,12 +155,12 @@ slots (worst 97.81 %, 3 of 137), which they never are on 2,048 hosts; every othe
 
 | Class (1,600 signatures per subnet per slot; must hold all at 8.0 s) | Hosts | Complete at 8.0 s: worst slot / mean | Signatures missing at 8.0 s | Last needed signature p50 / p90 / p99 | Upload 4–8 s: Mbit/s mean, busiest (% of link) | Upload 4–5 s mean | Download 4–8 s: mean, busiest | Download 4–5 s mean | PQ sends dropped after 1 s |
 |---|---|---|---|---|---|---|---|---|---|
-| Home 1000/75, 1,024 hosts | 658 | 99.54 % (3 of 653) / 99.80 % | 0.012 % | 5.08 / 5.56 / 6.10 s | 31.6 (42 %), 52.5 (70 %) | 82.3 (110 %) | 40.4 (4.0 %), 103.6 (10 %) | 78.5 (7.9 %) | 29 % |
-| Home 1000/75, 2,048 hosts | 1,306 | 99.39 % (8 of 1,302) / 99.81 % | 0.006 % | 5.20 / 5.54 / 6.20 s | 31.3 (42 %), 56.3 (75 %) | 79.3 (106 %) | 39.5 (3.9 %), 87.4 (8.7 %) | 75.7 (7.6 %) | 26 % |
+| EIP-7870 nodes at 1000/75, 1,024 hosts | 658 | 99.54 % (3 of 653) / 99.80 % | 0.012 % | 5.08 / 5.56 / 6.10 s | 31.6 (42 %), 52.5 (70 %) | 82.3 (110 %) | 40.4 (4.0 %), 103.6 (10 %) | 78.5 (7.9 %) | 29 % |
+| EIP-7870 nodes at 1000/75, 2,048 hosts | 1,306 | 99.39 % (8 of 1,302) / 99.81 % | 0.006 % | 5.20 / 5.54 / 6.20 s | 31.3 (42 %), 56.3 (75 %) | 79.3 (106 %) | 39.5 (3.9 %), 87.4 (8.7 %) | 75.7 (7.6 %) | 26 % |
 | 1 Gbit, 1,024 hosts | 366 | 99.45 % (2 of 366) / 99.86 % | 0.004 % | 4.96 / 5.34 / 5.95 s | 55.3 (5.5 %), 99.5 (9.9 %) | 176.7 (18 %) | 34.4 (3.4 %), 126.2 (13 %) | 80.6 (8.1 %) | 13 % |
 | 1 Gbit, 2,048 hosts | 742 | 99.86 % (1 of 739) / 99.98 % | 0.001 % | 5.14 / 5.32 / 5.77 s | 54.2 (5.4 %), 110.7 (11 %) | 164.2 (16 %) | 34.8 (3.5 %), 78.9 (7.9 %) | 76.0 (7.6 %) | 12 % |
 
-| Home hosts by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
+| EIP-7870 nodes by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
 |---|---|---|---|---|---|---|---|---|
 | Fiber | 295 / 591 | 99.32 % (2 of 294) / 99.15 % (5 of 589) | 99.92 / 99.83 % | 0.003 / 0.003 % | 6.24 / 6.21 s | 0 / 0 | 44 / 113 % | 27 % |
 | Cable | 224 / 436 | 99.55 % (1 of 223) / 99.54 % (2 of 434) | 99.98 / 99.81 % | 0.000 / 0.009 % | 5.85 / 6.09 s | 0 / 0 | 42 / 111 % | 29 % |
@@ -170,7 +170,7 @@ slots (worst 97.81 %, 3 of 137), which they never are on 2,048 hosts; every othe
 
 ### 100/100 with the access links' loss off, seeds 1 and 2 (slots 2–19)
 
-Passes as on 2,048 hosts, by the narrowest margin the rule allows: in the worst slot (slot 14) 6 of 655 home hosts are
+Passes as on 2,048 hosts, by the narrowest margin the rule allows: in the worst slot (slot 14) 6 of 655 EIP-7870 nodes are
 incomplete, 99.08 % (2,048 hosts: 99.16 %, 11 of 1,302), and the mean is 99.68 %. 0.013 % of signatures are missing at
 8.0 s and the last needed signature arrives by 6.67 s at p99, both as on 2,048 hosts, and late first deliveries stay flat
 (0.02 per node-slot in both halves). The downlink carries 42 % of its capacity over 4–8 s and 62 % over 4–5 s (busiest
@@ -179,12 +179,12 @@ slow-CPU hosts in 4 (98.68 %, 2 of 151; 2,048 hosts: 1).
 
 | Class (1,600 signatures per subnet per slot; must hold all at 8.0 s) | Hosts | Complete at 8.0 s: worst slot / mean | Signatures missing at 8.0 s | Last needed signature p50 / p90 / p99 | Upload 4–8 s: Mbit/s mean, busiest (% of link) | Upload 4–5 s mean | Download 4–8 s: mean, busiest | Download 4–5 s mean | PQ sends dropped after 1 s |
 |---|---|---|---|---|---|---|---|---|---|
-| Home 100/100, 1,024 hosts | 658 | 99.08 % (6 of 655) / 99.68 % | 0.013 % | 5.38 / 5.99 / 6.67 s | 34.0 (34 %), 57.6 (58 %) | 75.0 (75 %) | 42.4 (42 %), 86.0 (86 %) | 61.8 (62 %) | 33 % |
-| Home 100/100, 2,048 hosts | 1,306 | 99.16 % (11 of 1,302) / 99.72 % | 0.013 % | 5.37 / 6.04 / 6.67 s | 33.2 (33 %), 52.5 (52 %) | 71.4 (71 %) | 41.3 (41 %), 83.0 (83 %) | 59.8 (60 %) | 30 % |
+| EIP-7870 nodes at 100/100, 1,024 hosts | 658 | 99.08 % (6 of 655) / 99.68 % | 0.013 % | 5.38 / 5.99 / 6.67 s | 34.0 (34 %), 57.6 (58 %) | 75.0 (75 %) | 42.4 (42 %), 86.0 (86 %) | 61.8 (62 %) | 33 % |
+| EIP-7870 nodes at 100/100, 2,048 hosts | 1,306 | 99.16 % (11 of 1,302) / 99.72 % | 0.013 % | 5.37 / 6.04 / 6.67 s | 33.2 (33 %), 52.5 (52 %) | 71.4 (71 %) | 41.3 (41 %), 83.0 (83 %) | 59.8 (60 %) | 30 % |
 | 1 Gbit, 1,024 hosts | 366 | 99.73 % (1 of 366) / 99.97 % | 0.001 % | 4.97 / 5.32 / 5.81 s | 57.2 (5.7 %), 98.9 (9.9 %) | 173.9 (17 %) | 35.5 (3.6 %), 114.3 (11 %) | 81.0 (8.1 %) | 17 % |
 | 1 Gbit, 2,048 hosts | 742 | 99.59 % (3 of 740) / 99.88 % | 0.006 % | 5.14 / 5.28 / 5.73 s | 55.7 (5.6 %), 131.3 (13 %) | 162.2 (16 %) | 35.6 (3.6 %), 75.7 (7.6 %) | 78.6 (7.9 %) | 16 % |
 
-| Home hosts by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
+| EIP-7870 nodes by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
 |---|---|---|---|---|---|---|---|---|
 | Fiber | 295 / 591 | 99.32 % (2 of 294) / 98.98 % (6 of 589) | 99.83 / 99.81 % | 0.007 / 0.008 % | 6.45 / 6.60 s | 0 / 1 | 36 / 83 % | 30 % |
 | Cable | 224 / 436 | 99.10 % (2 of 223) / 99.31 % (3 of 435) | 99.75 / 99.68 % | 0.015 / 0.018 % | 6.69 / 6.56 s | 0 / 0 | 33 / 74 % | 34 % |
@@ -192,21 +192,21 @@ slow-CPU hosts in 4 (98.68 %, 2 of 151; 2,048 hosts: 1).
 | Slow CPU (3×) | 152 / 232 | 98.68 % (2 of 151) / 98.70 % (3 of 231) | 99.52 / 99.69 % | 0.019 / 0.013 % | 6.60 / 6.71 s | 4 / 1 | 32 / 71 % | 34 % |
 | Normal CPU | 506 / 1,074 | 99.20 % (4 of 503) / 99.25 % (8 of 1,071) | 99.72 / 99.73 % | 0.011 / 0.013 % | 6.68 / 6.66 s | 0 / 0 | 34 / 76 % | 32 % |
 
-Seed 2 draws another network of 1,024 hosts (364 on 1 Gbit; 660 home hosts: 307 fiber, 201 cable, 152 DSL; 129 slow CPUs)
+Seed 2 draws another network of 1,024 hosts (364 on 1 Gbit; 660 EIP-7870 nodes: 307 fiber, 201 cable, 152 DSL; 129 slow CPUs)
 and another publisher schedule (229 messages per slot). It gives the same result as seed 1, and as seed 2 on 2,048 hosts:
-home worst slot 99.39 % (4 of 656; 2,048 hosts: 99.39 %, 8 of 1,319), mean 99.74 %, 0.007 % of signatures missing at
+EIP-7870 nodes' worst slot 99.39 % (4 of 656; 2,048 hosts: 99.39 %, 8 of 1,319), mean 99.74 %, 0.007 % of signatures missing at
 8.0 s, last needed signature at 6.57 s at p99, and no build-up of late first deliveries (0.02 and 0.01 per node-slot). DSL
 hosts are under 99 % in 2 of the 18 slots (98.68 %, 2 of 152; 2,048 hosts: 8), and every other subgroup stays above it in
 every slot. 100/100 therefore passes on both seeds on both networks.
 
 | Class (1,600 signatures per subnet per slot; must hold all at 8.0 s) | Hosts | Complete at 8.0 s: worst slot / mean | Signatures missing at 8.0 s | Last needed signature p50 / p90 / p99 | Upload 4–8 s: Mbit/s mean, busiest (% of link) | Upload 4–5 s mean | Download 4–8 s: mean, busiest | Download 4–5 s mean | PQ sends dropped after 1 s |
 |---|---|---|---|---|---|---|---|---|---|
-| Home 100/100, seed 2, 1,024 hosts | 660 | 99.39 % (4 of 656) / 99.74 % | 0.007 % | 5.36 / 5.98 / 6.57 s | 33.6 (34 %), 53.9 (54 %) | 75.2 (75 %) | 41.9 (42 %), 81.9 (82 %) | 62.9 (63 %) | 32 % |
-| Home 100/100, seed 2, 2,048 hosts | 1,326 | 99.39 % (8 of 1,319) / 99.73 % | 0.013 % | 5.38 / 6.01 / 6.66 s | 34.2 (34 %), 58.4 (58 %) | 73.4 (73 %) | 42.3 (42 %), 83.0 (83 %) | 60.9 (61 %) | 31 % |
+| EIP-7870 nodes at 100/100, seed 2, 1,024 hosts | 660 | 99.39 % (4 of 656) / 99.74 % | 0.007 % | 5.36 / 5.98 / 6.57 s | 33.6 (34 %), 53.9 (54 %) | 75.2 (75 %) | 41.9 (42 %), 81.9 (82 %) | 62.9 (63 %) | 32 % |
+| EIP-7870 nodes at 100/100, seed 2, 2,048 hosts | 1,326 | 99.39 % (8 of 1,319) / 99.73 % | 0.013 % | 5.38 / 6.01 / 6.66 s | 34.2 (34 %), 58.4 (58 %) | 73.4 (73 %) | 42.3 (42 %), 83.0 (83 %) | 60.9 (61 %) | 31 % |
 | 1 Gbit, seed 2, 1,024 hosts | 364 | 100.00 % (0 of 359) / 100.00 % | 0.000 % | 5.09 / 5.28 / 5.67 s | 56.2 (5.6 %), 104.7 (10 %) | 170.9 (17 %) | 35.1 (3.5 %), 84.9 (8.5 %) | 81.4 (8.1 %) | 16 % |
 | 1 Gbit, seed 2, 2,048 hosts | 722 | 99.58 % (3 of 718) / 99.77 % | 0.005 % | 4.96 / 5.24 / 5.97 s | 56.8 (5.7 %), 114.5 (11 %) | 169.0 (17 %) | 35.8 (3.6 %), 91.1 (9.1 %) | 82.9 (8.3 %) | 17 % |
 
-| Home hosts by access type and CPU (seed 2; 1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
+| EIP-7870 nodes by access type and CPU (seed 2; 1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
 |---|---|---|---|---|---|---|---|---|
 | Fiber | 307 / 615 | 99.35 % (2 of 306) / 99.34 % (4 of 610) | 99.65 / 99.87 % | 0.009 / 0.003 % | 6.35 / 6.44 s | 0 / 0 | 36 / 83 % | 29 % |
 | Cable | 201 / 418 | 100.00 % (0 of 196) / 99.52 % (2 of 417) | 100.00 / 99.87 % | 0.000 / 0.005 % | 6.55 / 6.68 s | 0 / 0 | 33 / 74 % | 33 % |
@@ -216,7 +216,7 @@ every slot. 100/100 therefore passes on both seeds on both networks.
 
 ### 50/100 with the access links' loss off (slots 2–19)
 
-Fails clearly, as on 2,048 hosts, and in the same way. The home class is 81–89 % complete in every slot from 2 (worst
+Fails clearly, as on 2,048 hosts, and in the same way. The EIP-7870 class is 81–89 % complete in every slot from 2 (worst
 81.04 %, 124 of 654; 2,048 hosts: 77.82 %), 86.20 % on average (86.37 %), 0.315 % of signatures are missing at 8.0 s and the
 last needed signature arrives at 9.85 s at p99. Late first deliveries are frequent (0.51 per node-slot) but do not build up
 (0.53 in the first half, 0.50 in the second). The downlink again stays below its capacity while the demand is above it: it
@@ -226,12 +226,12 @@ not repeated. The smallest download that passes at 100 up is 100 Mbit/s on both 
 
 | Class (1,600 signatures per subnet per slot; must hold all at 8.0 s) | Hosts | Complete at 8.0 s: worst slot / mean | Signatures missing at 8.0 s | Last needed signature p50 / p90 / p99 | Upload 4–8 s: Mbit/s mean, busiest (% of link) | Upload 4–5 s mean | Download 4–8 s: mean, busiest | Download 4–5 s mean | PQ sends dropped after 1 s |
 |---|---|---|---|---|---|---|---|---|---|
-| Home 50/100, 1,024 hosts | 658 | 81.04 % (124 of 654) / 86.20 % | 0.315 % | 6.77 / 8.21 / 9.85 s | 31.2 (31 %), 52.5 (52 %) | 45.9 (46 %) | 32.2 (64 %), 45.0 (90 %) | 32.2 (64 %) | 43 % |
-| Home 50/100, 2,048 hosts | 1,306 | 77.82 % (289 of 1,303) / 86.37 % | 0.283 % | 6.78 / 8.21 / 9.79 s | 30.3 (30 %), 50.3 (50 %) | 43.4 (43 %) | 31.8 (64 %), 44.8 (90 %) | 31.3 (63 %) | 42 % |
+| EIP-7870 nodes at 50/100, 1,024 hosts | 658 | 81.04 % (124 of 654) / 86.20 % | 0.315 % | 6.77 / 8.21 / 9.85 s | 31.2 (31 %), 52.5 (52 %) | 45.9 (46 %) | 32.2 (64 %), 45.0 (90 %) | 32.2 (64 %) | 43 % |
+| EIP-7870 nodes at 50/100, 2,048 hosts | 1,306 | 77.82 % (289 of 1,303) / 86.37 % | 0.283 % | 6.78 / 8.21 / 9.79 s | 30.3 (30 %), 50.3 (50 %) | 43.4 (43 %) | 31.8 (64 %), 44.8 (90 %) | 31.3 (63 %) | 42 % |
 | 1 Gbit, 1,024 hosts | 366 | 99.73 % (1 of 366) / 99.92 % | 0.002 % | 5.02 / 5.32 / 6.25 s | 55.2 (5.5 %), 100.8 (10 %) | 148.2 (15 %) | 34.5 (3.4 %), 100.6 (10 %) | 75.2 (7.5 %) | 35 % |
 | 1 Gbit, 2,048 hosts | 742 | 99.46 % (4 of 739) / 99.77 % | 0.013 % | 5.10 / 5.23 / 6.44 s | 53.8 (5.4 %), 120.2 (12 %) | 140.8 (14 %) | 33.8 (3.4 %), 72.9 (7.3 %) | 71.7 (7.2 %) | 33 % |
 
-| Home hosts by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
+| EIP-7870 nodes by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
 |---|---|---|---|---|---|---|---|---|
 | Fiber | 295 / 591 | 83.62 % (48 of 293) / 79.63 % (120 of 589) | 88.34 / 88.86 % | 0.272 / 0.202 % | 9.75 / 9.71 s | 18 / 18 | 33 / 51 % | 42 % |
 | Cable | 224 / 436 | 79.37 % (46 of 223) / 77.01 % (100 of 435) | 87.19 / 85.86 % | 0.265 / 0.304 % | 9.86 / 9.77 s | 18 / 18 | 31 / 45 % | 44 % |
@@ -241,8 +241,8 @@ not repeated. The smallest download that passes at 100 up is 100 Mbit/s on both 
 
 ### 1000/100 and 1000/200 with the usual access loss (slots 2–19)
 
-With the modelled loss on the home access lines (fiber 0.05 %, cable 0.1 %, DSL 0.25 % per direction), 1000/100 fails on
-1,024 hosts as on 2,048. The home class is 80.6–87.3 % complete in every slot from 2 (worst 80.61 %, 127 of 655; 2,048
+With the modelled loss on the EIP-7870 nodes' access lines (fiber 0.05 %, cable 0.1 %, DSL 0.25 % per direction), 1000/100 fails on
+1,024 hosts as on 2,048. The EIP-7870 class is 80.6–87.3 % complete in every slot from 2 (worst 80.61 %, 127 of 655; 2,048
 hosts: 78.83 %) and 84.13 % on average (80.63 %); 1.40 % of signatures are missing at 8.0 s (1.60 %), and the last needed
 signature arrives at 12.9 s at p99. Late first deliveries are frequent and rise a little, as on 2,048 hosts (2.31 per
 node-slot in the first half and 2.54 in the second; 2,048 hosts: 3.28 and 4.00). Bandwidth is not what fails these hosts:
@@ -251,12 +251,12 @@ Completion follows the loss of the access line, as on 2,048 hosts: fiber 97.6 %,
 
 | Class (1,600 signatures per subnet per slot; must hold all at 8.0 s) | Hosts | Complete at 8.0 s: worst slot / mean | Signatures missing at 8.0 s | Last needed signature p50 / p90 / p99 | Upload 4–8 s: Mbit/s mean, busiest (% of link) | Upload 4–5 s mean | Download 4–8 s: mean, busiest | Download 4–5 s mean | PQ sends dropped after 1 s |
 |---|---|---|---|---|---|---|---|---|---|
-| Home 1000/100, 1,024 hosts | 658 | 80.61 % (127 of 655) / 84.13 % | 1.395 % | 5.61 / 8.67 / 12.88 s | 27.2 (27 %), 58.8 (59 %) | 56.1 (56 %) | 35.1 (3.5 %), 92.6 (9.3 %) | 47.8 (4.8 %) | 47 % |
-| Home 1000/100, 2,048 hosts | 1,306 | 78.83 % (275 of 1,299) / 80.63 % | 1.595 % | 5.68 / 9.10 / 13.42 s | 25.6 (26 %), 56.4 (56 %) | 49.1 (49 %) | 33.3 (3.3 %), 87.5 (8.7 %) | 43.7 (4.4 %) | 46 % |
+| EIP-7870 nodes at 1000/100, 1,024 hosts | 658 | 80.61 % (127 of 655) / 84.13 % | 1.395 % | 5.61 / 8.67 / 12.88 s | 27.2 (27 %), 58.8 (59 %) | 56.1 (56 %) | 35.1 (3.5 %), 92.6 (9.3 %) | 47.8 (4.8 %) | 47 % |
+| EIP-7870 nodes at 1000/100, 2,048 hosts | 1,306 | 78.83 % (275 of 1,299) / 80.63 % | 1.595 % | 5.68 / 9.10 / 13.42 s | 25.6 (26 %), 56.4 (56 %) | 49.1 (49 %) | 33.3 (3.3 %), 87.5 (8.7 %) | 43.7 (4.4 %) | 46 % |
 | 1 Gbit, 1,024 hosts | 366 | 99.45 % (2 of 366) / 99.92 % | 0.004 % | 5.00 / 5.37 / 6.16 s | 56.4 (5.6 %), 100.9 (10 %) | 165.2 (16 %) | 32.9 (3.3 %), 96.5 (9.6 %) | 75.6 (7.6 %) | 24 % |
 | 1 Gbit, 2,048 hosts | 742 | 99.59 % (3 of 739) / 99.79 % | 0.007 % | 5.05 / 5.27 / 6.31 s | 54.7 (5.5 %), 128.1 (13 %) | 154.2 (15 %) | 32.4 (3.2 %), 68.4 (6.8 %) | 71.7 (7.2 %) | 24 % |
 
-| Home hosts by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
+| EIP-7870 nodes by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
 |---|---|---|---|---|---|---|---|---|
 | Fiber | 295 / 591 | 95.92 % (12 of 294) / 97.27 % (16 of 587) | 97.58 / 98.29 % | 0.141 / 0.086 % | 9.15 / 9.06 s | 17 / 18 | 34 / 79 % | 40 % |
 | Cable | 224 / 436 | 81.61 % (41 of 223) / 74.08 % (113 of 436) | 86.22 / 77.89 % | 0.718 / 1.343 % | 11.06 / 13.10 s | 18 / 18 | 25 / 46 % | 51 % |
@@ -266,17 +266,17 @@ Completion follows the loss of the access line, as on 2,048 hosts: fiber 97.6 %,
 
 1000/200 fails the same way: worst slot 83.82 % (106 of 655; 2,048 hosts: 77.88 %), mean 85.78 % (81.29 %), 1.12 % of
 signatures missing at 8.0 s (1.44 %), last needed signature at 12.3 s at p99. Doubling the upload changes almost nothing,
-as on 2,048 hosts: the home uplinks are 14 % busy over 4–8 s. Late first deliveries stay flat (1.89 and 1.90 per node-slot
+as on 2,048 hosts: the EIP-7870 nodes' uplinks are 14 % busy over 4–8 s. Late first deliveries stay flat (1.89 and 1.90 per node-slot
 in the two halves; 2,048 hosts: 2.85 and 3.62).
 
 | Class (1,600 signatures per subnet per slot; must hold all at 8.0 s) | Hosts | Complete at 8.0 s: worst slot / mean | Signatures missing at 8.0 s | Last needed signature p50 / p90 / p99 | Upload 4–8 s: Mbit/s mean, busiest (% of link) | Upload 4–5 s mean | Download 4–8 s: mean, busiest | Download 4–5 s mean | PQ sends dropped after 1 s |
 |---|---|---|---|---|---|---|---|---|---|
-| Home 1000/200, 1,024 hosts | 658 | 83.82 % (106 of 655) / 85.78 % | 1.116 % | 5.56 / 8.47 / 12.28 s | 27.6 (14 %), 75.7 (38 %) | 60.3 (30 %) | 34.8 (3.5 %), 90.2 (9.0 %) | 50.9 (5.1 %) | 47 % |
-| Home 1000/200, 2,048 hosts | 1,306 | 77.88 % (288 of 1,302) / 81.29 % | 1.442 % | 5.61 / 9.02 / 13.06 s | 26.3 (13 %), 70.1 (35 %) | 53.6 (27 %) | 33.4 (3.3 %), 91.1 (9.1 %) | 46.9 (4.7 %) | 45 % |
+| EIP-7870 nodes at 1000/200, 1,024 hosts | 658 | 83.82 % (106 of 655) / 85.78 % | 1.116 % | 5.56 / 8.47 / 12.28 s | 27.6 (14 %), 75.7 (38 %) | 60.3 (30 %) | 34.8 (3.5 %), 90.2 (9.0 %) | 50.9 (5.1 %) | 47 % |
+| EIP-7870 nodes at 1000/200, 2,048 hosts | 1,306 | 77.88 % (288 of 1,302) / 81.29 % | 1.442 % | 5.61 / 9.02 / 13.06 s | 26.3 (13 %), 70.1 (35 %) | 53.6 (27 %) | 33.4 (3.3 %), 91.1 (9.1 %) | 46.9 (4.7 %) | 45 % |
 | 1 Gbit, 1,024 hosts | 366 | 99.45 % (2 of 366) / 99.89 % | 0.001 % | 4.99 / 5.26 / 6.09 s | 55.6 (5.6 %), 102.6 (10 %) | 167.1 (17 %) | 33.2 (3.3 %), 102.1 (10 %) | 78.8 (7.9 %) | 24 % |
 | 1 Gbit, 2,048 hosts | 742 | 99.86 % (1 of 739) / 99.92 % | 0.002 % | 5.08 / 5.28 / 6.31 s | 54.4 (5.4 %), 119.6 (12 %) | 157.6 (16 %) | 33.1 (3.3 %), 74.7 (7.5 %) | 76.3 (7.6 %) | 24 % |
 
-| Home hosts by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
+| EIP-7870 nodes by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
 |---|---|---|---|---|---|---|---|---|
 | Fiber | 295 / 591 | 96.59 % (10 of 293) / 97.44 % (15 of 587) | 98.52 / 98.21 % | 0.060 / 0.096 % | 8.52 / 8.93 s | 15 / 18 | 18 / 44 % | 39 % |
 | Cable | 224 / 436 | 85.20 % (33 of 223) / 73.17 % (117 of 436) | 88.07 / 78.98 % | 0.536 / 1.119 % | 10.89 / 12.31 s | 18 / 18 | 12 / 23 % | 52 % |
@@ -286,25 +286,25 @@ in the two halves; 2,048 hosts: 2.85 and 3.62).
 
 ### 1000/200 with the access links' loss at a fifth (slots 2–19)
 
-With the home access links losing a fifth of the modelled loss (fiber 0.01 %, cable 0.02 %, DSL 0.05 % per direction;
-backbone loss, access latency and jitter unchanged), 1000/200 fails on 1,024 hosts as on 2,048: home worst slot 96.48 % (23
+With the EIP-7870 nodes' access links losing a fifth of the modelled loss (fiber 0.01 %, cable 0.02 %, DSL 0.05 % per direction;
+backbone loss, access latency and jitter unchanged), 1000/200 fails on 1,024 hosts as on 2,048: EIP-7870 nodes' worst slot 96.48 % (23
 of 654; 2,048 hosts: 95.16 %), mean 97.67 % (96.30 %), 0.119 % of signatures missing at 8.0 s (0.153 %), last needed
 signature at 8.96 s at p99. Late first deliveries build up mildly, as on 2,048 hosts (0.17 → 0.23 per node-slot from the
 first to the second half; 0.27 → 0.36). DSL hosts fail clearly (worst slot 85.51 %, 20 of 138, under 99 % in every slot).
 Fiber and cable hosts are at the bar: fiber is under 99 % in 1 of the 18 slots (98.98 %, 3 of 293, where the bar allows 2)
 and cable in 2 (worst 98.21 %, 4 of 223). On 2,048 hosts fiber stayed above the bar in every slot and cable was under it in
 16. Fiber's mean completion and missing signatures are the same on both networks (99.74 against 99.67 %; 0.009 against
-0.011 %), so its one slot under the bar is within chance; the run was not repeated with seed 2, because the home class's
+0.011 %), so its one slot under the bar is within chance; the run was not repeated with seed 2, because the EIP-7870 class's
 verdict is the same as on 2,048 hosts. Cable does better on 1,024 hosts (99.43 % against 98.23 % on average).
 
 | Class (1,600 signatures per subnet per slot; must hold all at 8.0 s) | Hosts | Complete at 8.0 s: worst slot / mean | Signatures missing at 8.0 s | Last needed signature p50 / p90 / p99 | Upload 4–8 s: Mbit/s mean, busiest (% of link) | Upload 4–5 s mean | Download 4–8 s: mean, busiest | Download 4–5 s mean | PQ sends dropped after 1 s |
 |---|---|---|---|---|---|---|---|---|---|
-| Home 1000/200, 1,024 hosts | 658 | 96.48 % (23 of 654) / 97.67 % | 0.119 % | 5.03 / 5.85 / 8.96 s | 34.4 (17 %), 66.0 (33 %) | 95.1 (48 %) | 40.8 (4.1 %), 109.0 (11 %) | 79.8 (8.0 %) | 29 % |
-| Home 1000/200, 2,048 hosts | 1,306 | 95.16 % (63 of 1,301) / 96.30 % | 0.153 % | 5.14 / 6.12 / 9.47 s | 33.0 (16 %), 71.9 (36 %) | 84.9 (42 %) | 39.2 (3.9 %), 105.4 (10 %) | 72.5 (7.2 %) | 30 % |
+| EIP-7870 nodes at 1000/200, 1,024 hosts | 658 | 96.48 % (23 of 654) / 97.67 % | 0.119 % | 5.03 / 5.85 / 8.96 s | 34.4 (17 %), 66.0 (33 %) | 95.1 (48 %) | 40.8 (4.1 %), 109.0 (11 %) | 79.8 (8.0 %) | 29 % |
+| EIP-7870 nodes at 1000/200, 2,048 hosts | 1,306 | 95.16 % (63 of 1,301) / 96.30 % | 0.153 % | 5.14 / 6.12 / 9.47 s | 33.0 (16 %), 71.9 (36 %) | 84.9 (42 %) | 39.2 (3.9 %), 105.4 (10 %) | 72.5 (7.2 %) | 30 % |
 | 1 Gbit, 1,024 hosts | 366 | 100.00 % (0 of 366) / 100.00 % | 0.000 % | 4.93 / 5.18 / 5.64 s | 53.9 (5.4 %), 92.2 (9.2 %) | 179.2 (18 %) | 35.7 (3.6 %), 81.7 (8.2 %) | 89.8 (9.0 %) | 14 % |
 | 1 Gbit, 2,048 hosts | 742 | 99.59 % (3 of 739) / 99.93 % | 0.001 % | 5.07 / 5.17 / 5.99 s | 53.1 (5.3 %), 110.3 (11 %) | 169.4 (17 %) | 35.8 (3.6 %), 88.0 (8.8 %) | 86.3 (8.6 %) | 15 % |
 
-| Home hosts by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
+| EIP-7870 nodes by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
 |---|---|---|---|---|---|---|---|---|
 | Fiber | 295 / 591 | 98.98 % (3 of 293) / 99.32 % (4 of 587) | 99.74 / 99.67 % | 0.009 / 0.011 % | 6.32 / 6.39 s | 1 / 0 | 20 / 61 % | 21 % |
 | Cable | 224 / 436 | 98.21 % (4 of 223) / 96.79 % (14 of 436) | 99.43 / 98.23 % | 0.020 / 0.075 % | 6.64 / 8.67 s | 2 / 16 | 17 / 45 % | 30 % |
@@ -315,7 +315,7 @@ verdict is the same as on 2,048 hosts. Cable does better on 1,024 hosts (99.43 %
 With the full-loss run and 1000/100 with the access loss off (where the upload does not bind either), this gives completion
 against the access loss per direction on both networks:
 
-| Home hosts by access type and access loss (1,600 signatures per subnet per slot, all needed at 8.0 s; slots 2–19) | Access loss per direction | Worst slot / mean, 1,024 hosts | Worst slot / mean, 2,048 hosts | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed signature p99, 1,024 / 2,048 |
+| EIP-7870 nodes by access type and access loss (1,600 signatures per subnet per slot, all needed at 8.0 s; slots 2–19) | Access loss per direction | Worst slot / mean, 1,024 hosts | Worst slot / mean, 2,048 hosts | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed signature p99, 1,024 / 2,048 |
 |---|---|---|---|---|---|
 | Fiber, loss off (1000/100) | 0 | 99.66 / 99.98 % | 99.66 / 99.92 % | 0.000 / 0.002 % | 5.72 / 5.87 s |
 | Cable, loss off (1000/100) | 0 | 99.55 / 99.78 % | 99.54 / 99.80 % | 0.008 / 0.007 % | 5.74 / 5.71 s |
@@ -335,29 +335,29 @@ cable and DSL hosts. One plausible reason, not tested: a node on 1,024 hosts nee
 of 302 on average, because each publisher bundles more of its own signatures), so a lossy line has fewer to miss.
 Per message, both networks miss about the same share at 8.0 s (1.22 against 1.28 % at 1000/100, 0.97 against 1.14 % at
 1000/200, 0.10 against 0.12 % at a fifth of the loss), which fits that reason. The verdicts are the
-same: with the modelled access loss no home link passes, and at a fifth of it fiber and cable hosts are at the bar while DSL
+same: with the modelled access loss no link of the EIP-7870 nodes passes, and at a fifth of it fiber and cable hosts are at the bar while DSL
 hosts fail.
 
 ### 100/100 with PQ verification five times slower (slots 2–19)
 
-At 100/100 with the access loss off, each PQ signature costs 2,000 µs to verify instead of 400 (6,000 µs on the 152 home
-hosts with a slow CPU; block, column, aggregate and sync-message costs unchanged). As on 2,048 hosts, the home class passes
+At 100/100 with the access loss off, each PQ signature costs 2,000 µs to verify instead of 400 (6,000 µs on the 152 EIP-7870
+nodes with a slow CPU; block, column, aggregate and sync-message costs unchanged). As on 2,048 hosts, the EIP-7870 class passes
 by a wider margin than at 400 µs: worst slot 99.85 % (1 of 653; 2,048 hosts: 99.62 %), mean 99.94 %, 0.002 % of signatures
 missing at 8.0 s, and late first deliveries stay flat (0.00 and 0.01 per node-slot). Slow-CPU hosts become CPU-bound as on
 2,048 hosts: they hold 30 % of the slot's signatures at 5 s and 71 % at 6 s, and finish in a narrow band at 6.66 / 6.81 /
 6.93 s (p50 / p90 / p99; 2,048 hosts: 6.66 / 6.74 / 6.89 s), about 1.1 s before the deadline. That band is set by their own
 work (1,600 signatures at 6 ms on four workers take 2.4 s from the burst at 4.0–4.5 s), so it does not depend on the
-network size. Normal-CPU hosts finish by 6.61 s at p99. Slower verification again spreads the forwarding out: home hosts
+network size. Normal-CPU hosts finish by 6.61 s at p99. Slower verification again spreads the forwarding out: EIP-7870 nodes
 hand TCP 59 % of their uplink over 4–5 s instead of 75 %, and slow-CPU hosts forward less (14 % of their uplink over 4–8 s).
 
 | Class (1,600 signatures per subnet per slot; must hold all at 8.0 s) | Hosts | Complete at 8.0 s: worst slot / mean | Signatures missing at 8.0 s | Last needed signature p50 / p90 / p99 | Upload 4–8 s: Mbit/s mean, busiest (% of link) | Upload 4–5 s mean | Download 4–8 s: mean, busiest | Download 4–5 s mean | PQ sends dropped after 1 s |
 |---|---|---|---|---|---|---|---|---|---|
-| Home 100/100, 1,024 hosts | 658 | 99.85 % (1 of 653) / 99.94 % | 0.002 % | 5.58 / 6.68 / 6.88 s | 28.3 (28 %), 59.3 (59 %) | 59.0 (59 %) | 37.2 (37 %), 82.0 (82 %) | 53.8 (54 %) | 23 % |
-| Home 100/100, 2,048 hosts | 1,306 | 99.62 % (5 of 1,302) / 99.87 % | 0.003 % | 5.53 / 6.66 / 6.82 s | 29.3 (29 %), 54.1 (54 %) | 59.5 (60 %) | 37.8 (38 %), 79.2 (79 %) | 53.4 (53 %) | 23 % |
+| EIP-7870 nodes at 100/100, 1,024 hosts | 658 | 99.85 % (1 of 653) / 99.94 % | 0.002 % | 5.58 / 6.68 / 6.88 s | 28.3 (28 %), 59.3 (59 %) | 59.0 (59 %) | 37.2 (37 %), 82.0 (82 %) | 53.8 (54 %) | 23 % |
+| EIP-7870 nodes at 100/100, 2,048 hosts | 1,306 | 99.62 % (5 of 1,302) / 99.87 % | 0.003 % | 5.53 / 6.66 / 6.82 s | 29.3 (29 %), 54.1 (54 %) | 59.5 (60 %) | 37.8 (38 %), 79.2 (79 %) | 53.4 (53 %) | 23 % |
 | 1 Gbit, 1,024 hosts | 366 | 99.73 % (1 of 366) / 99.94 % | 0.002 % | 5.17 / 5.54 / 6.09 s | 51.6 (5.2 %), 96.4 (9.6 %) | 147.0 (15 %) | 29.8 (3.0 %), 105.9 (11 %) | 60.1 (6.0 %) | 12 % |
 | 1 Gbit, 2,048 hosts | 742 | 99.86 % (1 of 739) / 99.96 % | 0.001 % | 5.35 / 5.48 / 6.03 s | 51.6 (5.2 %), 120.7 (12 %) | 137.1 (14 %) | 31.1 (3.1 %), 83.8 (8.4 %) | 59.2 (5.9 %) | 12 % |
 
-| Home hosts by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
+| EIP-7870 nodes by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
 |---|---|---|---|---|---|---|---|---|
 | Fiber | 295 / 591 | 99.66 % (1 of 293) / 99.66 % (2 of 589) | 99.94 / 99.91 % | 0.002 / 0.001 % | 6.84 / 6.80 s | 0 / 0 | 30 / 64 % | 21 % |
 | Cable | 224 / 436 | 99.55 % (1 of 223) / 99.77 % (1 of 434) | 99.90 / 99.89 % | 0.003 / 0.003 % | 6.89 / 6.80 s | 0 / 0 | 28 / 58 % | 23 % |
@@ -367,9 +367,9 @@ hand TCP 59 % of their uplink over 4–5 s instead of 75 %, and slow-CPU hosts f
 
 ### EIP-7870 links with the usual access loss (slots 2–19; 2,048 hosts: slots 2–14)
 
-The links of the earlier post: 50/25 Mbit/s for the 499 home hosts with validators and 50/15 for the 159 without, with the
+The links of the earlier post: 50/25 Mbit/s for the 499 EIP-7870 nodes with validators and 50/15 for the 159 without, with the
 usual access loss, the 1,024-host counterpart of `Q2048x20-m1600-s1`. That 2,048-host run reached the 235 GiB memory cap in
-slot 16 and is analysed to slot 14; the 1,024-host run completes all 20 slots at 120 GiB. Both home classes fail as on 2,048
+slot 16 and is analysed to slot 14; the 1,024-host run completes all 20 slots at 120 GiB. Both EIP-7870 classes fail as on 2,048
 hosts, by as much: 50/15 hosts are complete in 26–43 % of node-slots per slot from slot 2 (worst 25.79 %, 118 of 159; 2,048
 hosts: 23.33 %) and 50/25 hosts in 53–64 % (worst 52.73 %; 2,048 hosts: 53.29 %), and 11.6 and 3.7 % of signatures are
 missing at 8.0 s (2,048 hosts: 12.8 and 4.1 %). The uplink is the bottleneck, as before: 50/15 hosts hand TCP 122 % of their
@@ -390,7 +390,7 @@ where the bar allows 3; mean 99.38 %), against 1 of 13 on 2,048 hosts (slot 2, 9
 | 1 Gbit, 1,024 hosts | 366 | 98.91 % (4 of 366) / 99.38 % | 0.029 % | 5.05 / 5.51 / 7.20 s | 56.7 (5.7 %), 104.6 (10 %) | 141.9 (14 %) | 30.0 (3.0 %), 85.7 (8.6 %) | 70.1 (7.0 %) | 39 % |
 | 1 Gbit, 2,048 hosts | 742 | 98.92 % (8 of 739) / 99.54 % | 0.020 % | 5.16 / 5.40 / 6.95 s | 53.6 (5.4 %), 130.0 (13 %) | 131.7 (13 %) | 29.3 (2.9 %), 54.5 (5.5 %) | 66.5 (6.7 %) | 39 % |
 
-| Home hosts by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 (of 18) / 2,048 (of 13) | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
+| EIP-7870 nodes by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 (of 18) / 2,048 (of 13) | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
 |---|---|---|---|---|---|---|---|---|
 | 50/15, Fiber | 66 / 143 | 25.76 % (49 of 66) / 23.78 % (109 of 143) | 34.34 / 31.75 % | 8.754 / 11.596 % | 17.27 / 19.00 s | 18 / 13 | 131 / 184 % | 48 % |
 | 50/25, Fiber | 229 / 448 | 56.83 % (98 of 227) / 59.33 % (181 of 445) | 63.55 / 62.29 % | 2.642 / 2.469 % | 14.83 / 14.79 s | 18 / 13 | 99 / 139 % | 51 % |
@@ -406,8 +406,8 @@ where the bar allows 3; mean 99.38 %), against 1 of 13 on 2,048 hosts (slot 2, 9
 ### 80 % of hosts on 1 Gbit, EIP-7870 links, usual access loss (slots 2–19)
 
 As the run before, with 75 % instead of 20 % of the hosts with 8 validators or fewer on 1 Gbit (`--fast-share 0.75`): 818
-of the 1,024 hosts (80 %) are on 1 Gbit, and 206 home hosts remain, 165 on 50/25 and 41 on 50/15. The 1,024-host counterpart
-of `Q2048x20-m1600-fs75-s1`. As on 2,048 hosts, more fast peers do not rescue the home nodes: 50/15 hosts reach 22–49 %
+of the 1,024 hosts (80 %) are on 1 Gbit, and 206 EIP-7870 nodes remain, 165 on 50/25 and 41 on 50/15. The 1,024-host counterpart
+of `Q2048x20-m1600-fs75-s1`. As on 2,048 hosts, more fast peers do not rescue the EIP-7870 nodes: 50/15 hosts reach 22–49 %
 completion per slot from slot 2 (worst 21.95 %, 32 of 41; 2,048 hosts: 23.21 %) and 50/25 hosts 48–73 % (worst 48.48 %;
 2,048 hosts: 52.88 %), with 8.3 and 2.2 % of signatures missing at 8.0 s (2,048 hosts: 7.3 and 2.3 %). Their uplinks are
 still the bottleneck: 50/15 hosts hand TCP 117 % of their link over 4–8 s and 176 % over 4–5 s, 50/25 hosts 77 and 119 %.
@@ -424,7 +424,7 @@ in the second; 2,048 hosts: 13.1 and 14.6). The 1 Gbit hosts pass (worst slot 99
 | 1 Gbit, 1,024 hosts | 818 | 99.51 % (4 of 816) / 99.85 % | 0.006 % | 4.92 / 5.11 / 5.97 s | 38.2 (3.8 %), 104.0 (10 %) | 124.8 (12 %) | 31.8 (3.2 %), 109.0 (11 %) | 89.8 (9.0 %) | 28 % |
 | 1 Gbit, 2,048 hosts | 1,640 | 99.82 % (3 of 1,633) / 99.92 % | 0.005 % | 4.90 / 5.03 / 5.93 s | 38.6 (3.9 %), 106.4 (11 %) | 125.1 (12 %) | 32.4 (3.2 %), 123.5 (12 %) | 90.8 (9.1 %) | 26 % |
 
-| Home hosts by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
+| EIP-7870 nodes by access type and CPU (1,600 signatures per subnet per slot, all needed at 8.0 s) | Hosts, 1,024 / 2,048 | Worst slot, 1,024 / 2,048 | Mean complete, 1,024 / 2,048 | Signatures missing at 8.0 s, 1,024 / 2,048 | Last needed p99, 1,024 / 2,048 | Slots under 99 %, 1,024 / 2,048 | Upload 4–8 s / 4–5 s, % of link (1,024) | PQ sends dropped after 1 s (1,024) |
 |---|---|---|---|---|---|---|---|---|
 | 50/15, Fiber | 18 / 52 | 16.67 % (15 of 18) / 21.15 % (41 of 52) | 30.86 / 33.55 % | 10.095 / 6.864 % | 17.67 / 16.26 s | 18 / 18 | 127 / 190 % | 43 % |
 | 50/25, Fiber | 66 / 126 | 46.97 % (35 of 66) / 54.76 % (57 of 126) | 65.66 / 61.99 % | 1.712 / 1.817 % | 13.85 / 12.83 s | 18 / 18 | 86 / 137 % | 47 % |
@@ -474,6 +474,6 @@ Peaks are 0.47–0.49 of the 2,048-host peaks, and wall times 0.55–0.58.
 | `Q1024x20-m1600-fs75-s1` | 1.03 h (1.87 h) | 90 GiB (191 GiB) | 9.8 GiB; 80.7 / 143.1 MiB | no per-process log |
 
 Per node, memory follows the data waiting in queues, as on 2,048 hosts: it is lowest where links are fast and nothing is
-lost (76 MiB at 1000/100 with the access loss off) and highest where home hosts fall behind (99 MiB at 50/100, 106 MiB on the
+lost (76 MiB at 1000/100 with the access loss off) and highest where EIP-7870 nodes fall behind (99 MiB at 50/100, 106 MiB on the
 EIP-7870 links). At 1,024 hosts every run fits the half budget of the machine (117 GiB summed PSS) except the EIP-7870 run
 (120 GiB), which ran while no other user was active.

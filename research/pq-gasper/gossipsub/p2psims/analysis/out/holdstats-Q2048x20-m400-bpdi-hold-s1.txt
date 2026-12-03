@@ -1,0 +1,17 @@
+== Q2048x20-m400-bpdi-hold-s1 vs Q2048x20-m400-bpdi-s1: 2048 hosts (742 on 1 Gbit, 1306 EIP-7870 nodes), slots 2-19; 400 signatures per subnet per slot in bundles of up to 16 per publisher, every node needs all of them by 8.0 s
+   messages per slot 137.0 with the hold, 137.0 without; PQ messages lost to churn over the whole run 5 with the hold, 5 without
+
+# Per slot (mean over slots, min-max)
+  publishers                              133.2 (min 126, max 143); EIP-7870 nodes among them 10.5 (min 7, max 15)
+  publishers with two or more bundles     3.8 (min 2, max 5); EIP-7870 nodes among them 0.0 (min 0, max 0)
+  their messages                          7.7 (min 4, max 10) of 137.0 = 5.6 % (EIP-7870 publishers 0.00 %)
+  their signatures                        81.4 (min 41, max 120) of 400 = 20.4 % (EIP-7870 publishers 0.00 %)
+  messages from EIP-7870 publishers       7.66 % of all
+
+# Batch sizes (bundles per batch), over slots 2-19: 69 batches holding 138 messages; max 2
+       2 bundles:    69 batches (100.0 %),    138 messages (100.0 % of batched); EIP-7870 publishers 0
+
+# Delay the hold adds (ms; from the schedule without the hold, each bundle waits for its publisher's last)
+  per signature, all: mean 18, p50 0, p90 83, max 310; share delayed 15.3 %
+  per signature of publishers with two or more bundles: mean 86, p50 82, p90 197; per bundle of those publishers: mean 57
+  without the hold, bundles of one publisher that fell on the same ms (batched before): 0 in slots 2-19

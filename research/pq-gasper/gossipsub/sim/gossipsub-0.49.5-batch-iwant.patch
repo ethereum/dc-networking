@@ -1,0 +1,994 @@
+# libp2p-gossipsub 0.49.5 for wbsim bin/cf3 (Nov 24): batch publishing (Behaviour::publish_batch, round-robin
+# queueing as jvm-libp2p pq-gasper 4c06c59e + cee7d8cf) and disciplined IWANT pulls (Config::iwant_disciplined,
+# after jvm-libp2p pq-gasper 9949de48), both off by default, with pull_* metrics and unit tests (sim_* in
+# src/behaviour/tests.rs). Applies after gossipsub-0.49.5-lazy-queue.patch and gossipsub-0.49.5-sim-scoring.patch:
+#   patch -d sim/wbsim/gossipsub -p1 < sim/gossipsub-0.49.5-batch-iwant.patch
+diff -ruN '--exclude=.cargo-ok' a/src/behaviour/tests.rs b/src/behaviour/tests.rs
+--- a/src/behaviour/tests.rs	2026-11-07 14:29:00.572689212 +0100
++++ b/src/behaviour/tests.rs	2026-11-24 19:28:24.050772228 +0100
+@@ -6787,3 +6787,198 @@
+         _ => panic!("Unexpected event"),
+     }
+ }
++
++// ------------------------------------------------- Sim: batch publish and disciplined IWANT pulls
++
++type SimBehaviour = Behaviour<IdentityTransform, MaxCountSubscriptionFilter<AllowAllSubscriptionFilter>>;
++
++/// Sim: drains the IWANTs queued for `peer`, as each IWANT's message ids.
++fn queued_iwants(receivers: &HashMap<PeerId, Receiver>, peer: &PeerId) -> Vec<Vec<MessageId>> {
++    let queue = receivers[peer].non_priority.get_ref();
++    let mut out = vec![];
++    while !queue.is_empty() {
++        if let Ok(RpcOut::IWant(IWant { message_ids })) = queue.try_recv() {
++            out.push(message_ids);
++        }
++    }
++    out
++}
++
++/// Sim: drains the published messages queued for a peer, as their data, in queue order.
++fn queued_publishes(receiver: &Receiver) -> Vec<String> {
++    let queue = receiver.priority.get_ref();
++    let mut out = vec![];
++    while !queue.is_empty() {
++        if let Ok(RpcOut::Publish { message, .. }) = queue.try_recv() {
++            out.push(String::from_utf8(message.data).unwrap());
++        }
++    }
++    out
++}
++
++/// Sim: a node with disciplined pulls on, subscribed to one topic that its `n` peers join.
++fn pull_node(n: usize, iwant_promise_mode: u8) -> (SimBehaviour, Vec<PeerId>, HashMap<PeerId, Receiver>, TopicHash) {
++    let config = ConfigBuilder::default()
++        .iwant_promise_mode(iwant_promise_mode)
++        .iwant_disciplined(true)
++        .build()
++        .unwrap();
++    let (gs, peers, receivers, topics) = inject_nodes1()
++        .peer_no(n)
++        .topics(vec![String::from("t")])
++        .to_subscribe(true)
++        .gs_config(config)
++        .create_network();
++    (gs, peers, receivers, topics[0].clone())
++}
++
++fn ms(n: u64) -> Duration {
++    Duration::from_millis(n)
++}
++
++#[test]
++fn sim_round_robin_order_queues_every_first_copy_before_any_second() {
++    let (a, b, c) = (PeerId::random(), PeerId::random(), PeerId::random());
++    // unequal recipient lists; each peer is at most once in a round, so each peer's queue order is fixed
++    let orders = vec![vec![a, b, c], vec![b], vec![c, a]];
++    let rounds = [
++        HashSet::from([(0, a), (1, b), (2, c)]),
++        HashSet::from([(0, b), (2, a)]),
++        HashSet::from([(0, c)]),
++    ];
++    for _ in 0..50 {
++        let order = round_robin_order(&orders, &mut thread_rng());
++        assert_eq!(order.len(), 6);
++        assert_eq!(order[..3].iter().copied().collect::<HashSet<_>>(), rounds[0]);
++        assert_eq!(order[3..5].iter().copied().collect::<HashSet<_>>(), rounds[1]);
++        assert_eq!(order[5..].iter().copied().collect::<HashSet<_>>(), rounds[2]);
++        let queue = |p: PeerId| order.iter().filter(|(_, q)| *q == p).map(|(m, _)| *m).collect::<Vec<_>>();
++        assert_eq!((queue(a), queue(b), queue(c)), (vec![0, 2], vec![1, 0], vec![2, 0]));
++    }
++}
++
++#[test]
++fn sim_publish_batch_keeps_publish_recipients_and_queues_round_robin() {
++    // Not subscribed ourselves, so every topic is a fanout topic (as a proposer's non-custody columns are); with at
++    // most mesh_n (6) subscribers, a topic's fanout is all of them.
++    let config = ConfigBuilder::default().flood_publish(false).build().unwrap();
++    for _ in 0..20 {
++        let (mut gs, _, _, _) = inject_nodes1().gs_config(config.clone()).create_network();
++        let single: Vec<TopicHash> = (0..6).map(|i| Topic::new(format!("single{i}")).hash()).collect();
++        let (all6, first3) = (Topic::new("all6").hash(), Topic::new("first3").hash());
++        let mut peers = vec![];
++        let mut receivers = HashMap::new();
++        for (i, s) in single.iter().enumerate() {
++            let mut topics = vec![s.clone(), all6.clone()];
++            if i < 3 {
++                topics.push(first3.clone());
++            }
++            let (p, r) = add_peer(&mut gs, &topics, false, false);
++            peers.push(p);
++            receivers.insert(p, r);
++        }
++        // the two multi-recipient messages first: publishing in input order would queue them first everywhere
++        let mut batch = vec![(all6.clone(), b"all6".to_vec()), (first3.clone(), b"first3".to_vec())];
++        batch.extend(single.iter().enumerate().map(|(i, s)| (s.clone(), format!("single{i}").into_bytes())));
++        let results = gs.publish_batch(batch);
++        assert_eq!(results.len(), 8);
++        assert!(results.iter().all(|r| r.is_ok()));
++        let queues: Vec<Vec<String>> = peers.iter().map(|p| queued_publishes(&receivers[p])).collect();
++        // the recipients publish() would choose: every subscriber, one copy each, the longer list included in full
++        for (i, q) in queues.iter().enumerate() {
++            let mut want = vec![format!("single{i}"), "all6".to_string()];
++            if i < 3 {
++                want.push("first3".to_string());
++            }
++            let mut got = q.clone();
++            got.sort();
++            want.sort();
++            assert_eq!(got, want, "peer {i}");
++        }
++        // Round robin: a peer's own single is in round 0, so a multi-recipient message is queued ahead of it only at
++        // the one recipient that message picked first.
++        for multi in ["all6", "first3"] {
++            let ahead = queues
++                .iter()
++                .enumerate()
++                .filter(|(i, q)| {
++                    let pos = |s: &str| q.iter().position(|x| x == s);
++                    pos(multi).is_some() && pos(multi) < pos(&format!("single{i}"))
++                })
++                .count();
++            assert!(ahead <= 1, "{multi} ahead of the single in {ahead} queues");
++        }
++    }
++}
++
++#[test]
++fn sim_disciplined_pull_is_used_by_handle_ihave() {
++    // promise mode 1 (go-libp2p-pubsub and others) asks every announcer without disciplined pulls
++    let (mut gs, p, r, t) = pull_node(2, 1);
++    let id = MessageId::new(b"m");
++    gs.handle_ihave(&p[0], vec![(t.clone(), vec![id.clone()])]);
++    gs.handle_ihave(&p[1], vec![(t.clone(), vec![id.clone()])]);
++    assert_eq!(queued_iwants(&r, &p[0]), vec![vec![id.clone()]]);
++    assert!(queued_iwants(&r, &p[1]).is_empty());
++    // the IWANT that was sent carries a promise, as any IWANT does
++    assert_eq!(gs.gossip_promises.peers_for_message(&id), vec![p[0]]);
++}
++
++#[test]
++fn sim_disciplined_pull_asks_one_announcer_at_a_time_and_moves_on_after_200ms() {
++    let (mut gs, p, r, t) = pull_node(4, 0);
++    let (id, t0) = (MessageId::new(b"m"), Instant::now());
++    let ihave = vec![(t.clone(), vec![id.clone()])];
++    gs.handle_ihave_disciplined(&p[0], ihave.clone(), t0);
++    gs.handle_ihave_disciplined(&p[1], ihave.clone(), t0 + ms(10));
++    gs.handle_ihave_disciplined(&p[2], ihave.clone(), t0 + ms(20));
++    assert_eq!(queued_iwants(&r, &p[0]), vec![vec![id.clone()]]);
++    assert!(queued_iwants(&r, &p[1]).is_empty() && queued_iwants(&r, &p[2]).is_empty());
++    gs.pull_sweep(t0 + ms(199));
++    assert!(queued_iwants(&r, &p[1]).is_empty());
++    // 200 ms without a delivery: the next announcer, in the order they offered
++    gs.pull_sweep(t0 + ms(200));
++    assert_eq!(queued_iwants(&r, &p[1]), vec![vec![id.clone()]]);
++    assert!(queued_iwants(&r, &p[2]).is_empty());
++    gs.pull_sweep(t0 + ms(400));
++    assert_eq!(queued_iwants(&r, &p[2]), vec![vec![id.clone()]]);
++    // nobody is asked twice, and with no offer left nobody else is asked
++    gs.pull_sweep(t0 + ms(600));
++    assert!((0..3).all(|i| queued_iwants(&r, &p[i]).is_empty()));
++    // an announcer that turns up once the newest ask is past its 200 ms is asked at once
++    gs.handle_ihave_disciplined(&p[3], ihave.clone(), t0 + ms(650));
++    assert_eq!(queued_iwants(&r, &p[3]), vec![vec![id.clone()]]);
++}
++
++#[test]
++fn sim_disciplined_pull_parks_a_peer_that_has_not_delivered_after_400ms() {
++    let (mut gs, p, r, t) = pull_node(3, 0);
++    let t0 = Instant::now();
++    let ihave = |s: &str| vec![(t.clone(), vec![MessageId::new(s.as_bytes())])];
++    gs.handle_ihave_disciplined(&p[0], ihave("m1"), t0);
++    gs.handle_ihave_disciplined(&p[1], ihave("m2"), t0 + ms(300));
++    // p0 also offers m2, while p1's ask for it is outstanding: the offer waits
++    gs.handle_ihave_disciplined(&p[0], ihave("m2"), t0 + ms(350));
++    assert_eq!(queued_iwants(&r, &p[0]), vec![vec![MessageId::new(b"m1")]]);
++    assert_eq!(queued_iwants(&r, &p[1]), vec![vec![MessageId::new(b"m2")]]);
++    gs.pull_sweep(t0 + ms(399));
++    assert!(!gs.parked_peers.contains_key(&p[0]));
++    // p0 has not delivered m1 400 ms after it was asked: parked for 30 s
++    gs.pull_sweep(t0 + ms(400));
++    assert_eq!(gs.parked_peers.get(&p[0]), Some(&(t0 + ms(400) + Duration::from_secs(30))));
++    // m2's ask to p1 passes 200 ms: its only waiting offer is p0's, which is parked, so nobody is asked
++    gs.pull_sweep(t0 + ms(500));
++    assert!(queued_iwants(&r, &p[0]).is_empty());
++    // a parked peer's offers are ignored: p2 is asked for m3, and p0 never is
++    gs.handle_ihave_disciplined(&p[0], ihave("m3"), t0 + ms(600));
++    gs.handle_ihave_disciplined(&p[2], ihave("m3"), t0 + ms(610));
++    assert!(queued_iwants(&r, &p[0]).is_empty());
++    assert_eq!(queued_iwants(&r, &p[2]), vec![vec![MessageId::new(b"m3")]]);
++    gs.pull_sweep(t0 + ms(810));
++    assert!(queued_iwants(&r, &p[0]).is_empty());
++    // still parked just before the 30 s end, asked again just after it
++    gs.handle_ihave_disciplined(&p[0], ihave("m4"), t0 + ms(30_399));
++    assert!(queued_iwants(&r, &p[0]).is_empty());
++    gs.handle_ihave_disciplined(&p[0], ihave("m5"), t0 + ms(30_401));
++    assert_eq!(queued_iwants(&r, &p[0]), vec![vec![MessageId::new(b"m5")]]);
++}
+diff -ruN '--exclude=.cargo-ok' a/src/behaviour.rs b/src/behaviour.rs
+--- a/src/behaviour.rs	2026-11-08 10:20:18.610882094 +0100
++++ b/src/behaviour.rs	2026-11-24 19:48:44.310042852 +0100
+@@ -23,7 +23,7 @@
+         max,
+         Ordering::{self, Equal},
+     },
+-    collections::{BTreeSet, HashMap, HashSet, VecDeque},
++    collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque},
+     fmt::{self, Debug},
+     net::IpAddr,
+     task::{Context, Poll},
+@@ -52,7 +52,7 @@
+ use web_time::{Instant, SystemTime};
+ 
+ #[cfg(feature = "metrics")]
+-use crate::metrics::{Churn, Config as MetricsConfig, Inclusion, Metrics, Penalty};
++use crate::metrics::{Churn, Config as MetricsConfig, Inclusion, Metrics, Penalty, PullEvent};
+ use crate::{
+     backoff::BackoffStorage,
+     config::{Config, ValidationMode},
+@@ -351,6 +351,35 @@
+ 
+     /// Tracks recently sent `IWANT` messages and checks if peers respond to them.
+     gossip_promises: GossipPromises,
++
++    /// Sim: disciplined pulls ([`Config::iwant_disciplined`]) by message id. BTreeMaps here and below: they draw no
++    /// hash seed, so a run with the policy off creates the same hash maps, in the same order, as before.
++    pulls: BTreeMap<MessageId, PullState>,
++
++    /// Sim: peers parked after a broken pull promise, until the given instant.
++    parked_peers: BTreeMap<PeerId, Instant>,
++
++    /// Sim: the one pending pull sweep and the instant it is armed for.
++    pull_timer: Option<(Delay, Instant)>,
++}
++
++/// Sim: one disciplined pull: who has offered an unseen message id and whom we have asked, so that one announcer
++/// at a time is asked instead of all. After jvm-libp2p's `GossipRouter.PullState` (Nashatyrev/jvm-libp2p, branch
++/// pq-gasper, 9949de48).
++struct PullState {
++    topic: TopicHash,
++    created: Instant,
++    /// Announcers not yet asked, in the order they offered.
++    offers: Vec<PeerId>,
++    /// Peers asked and when; an entry leaves when the peer breaks its promise (and is parked).
++    asked: Vec<(PeerId, Instant)>,
++    /// When the outstanding ask is given up on and the next offer is asked.
++    retry_at: Option<Instant>,
++    /// Asks sent for this id, kept across restarts so that every ask after the first counts as a retry.
++    asks: u32,
++    /// Ended without the message (3 s after it started, or nobody left to ask); kept only for `asks` until the
++    /// message arrives or the entry is pruned. A later IHAVE starts it again.
++    ended: bool,
+ }
+ 
+ impl<D, F> Behaviour<D, F>
+@@ -463,6 +492,9 @@
+             data_transform,
+             failed_messages: Default::default(),
+             gossip_promises: Default::default(),
++            pulls: BTreeMap::new(),
++            parked_peers: BTreeMap::new(),
++            pull_timer: None,
+         })
+     }
+ 
+@@ -474,7 +506,11 @@
+         metrics_registry: &mut Registry,
+         metrics_config: MetricsConfig,
+     ) -> Self {
+-        self.metrics = Some(Metrics::new(metrics_registry, metrics_config));
++        let mut metrics = Metrics::new(metrics_registry, metrics_config);
++        if self.config.iwant_disciplined() {
++            metrics.enable_pull_metrics(metrics_registry);
++        }
++        self.metrics = Some(metrics);
+         self
+     }
+ }
+@@ -584,9 +620,121 @@
+         topic: impl Into<TopicHash>,
+         data: impl Into<Vec<u8>>,
+     ) -> Result<MessageId, PublishError> {
+-        let data = data.into();
+-        let topic = topic.into();
++        let (msg_id, raw_message, recipient_peers) =
++            self.prepare_publish(topic.into(), data.into())?;
++
++        // Send to peers we know are subscribed to the topic.
++        let mut publish_failed = true;
++        for peer_id in recipient_peers.iter() {
++            tracing::trace!(peer=%peer_id, "Sending message to peer");
++            // If enabled, Send first an IDONTWANT so that if we are slower than forwarders
++            // publishing the original message we don't receive it back.
++            if raw_message.raw_protobuf_len() > self.config.idontwant_message_size_threshold()
++                && self.config.idontwant_on_publish()
++            {
++                self.send_message(
++                    *peer_id,
++                    RpcOut::IDontWant(IDontWant {
++                        message_ids: vec![msg_id.clone()],
++                    }),
++                );
++            }
++
++            if self.send_message(
++                *peer_id,
++                RpcOut::Publish {
++                    message: raw_message.clone(),
++                    timeout: Delay::new(self.config.publish_queue_duration()),
++                },
++            ) {
++                publish_failed = false
++            }
++        }
++
++        if recipient_peers.is_empty() {
++            return Err(PublishError::NoPeersSubscribedToTopic);
++        }
++
++        if publish_failed {
++            return Err(PublishError::AllQueuesFull(recipient_peers.len()));
++        }
++
++        tracing::debug!(message_id=%msg_id, "Published message");
++
++        #[cfg(feature = "metrics")]
++        if let Some(metrics) = self.metrics.as_mut() {
++            metrics.register_published_message(&raw_message.topic);
++        }
++
++        Ok(msg_id)
++    }
++
++    /// Sim: publishes several messages as one batch, after jvm-libp2p's `publishBatch` and
++    /// `broadcastOutboundBatch` (Nashatyrev/jvm-libp2p, branch pq-gasper, 4c06c59e and cee7d8cf), which queue the
++    /// copies round-robin like go-libp2p-pubsub's `RoundRobinMessageIDScheduler`. Each message's recipients are
++    /// chosen exactly as [`Behaviour::publish`] chooses them (mesh, fanout or flood publish, explicit peers); each
++    /// message's recipient list is shuffled once; then copies are queued in rounds: one copy of every message, in a
++    /// fresh random order each round, then every message's second copy, and so on. So each peer's queue leads with
++    /// the messages it is the first target of, and every message has a copy queued before any message has two.
++    /// Returns one result per message, in input order, with the errors `publish` would return.
++    pub fn publish_batch(
++        &mut self,
++        msgs: Vec<(TopicHash, Vec<u8>)>,
++    ) -> Vec<Result<MessageId, PublishError>> {
++        let mut results = Vec::with_capacity(msgs.len());
++        // (result index, message id, message, recipients in the order they get their copy)
++        let mut prepared = vec![];
++        let mut rng = thread_rng();
++        for (topic, data) in msgs {
++            match self.prepare_publish(topic, data) {
++                Ok((msg_id, raw_message, recipient_peers)) => {
++                    let mut order: Vec<PeerId> = recipient_peers.into_iter().collect();
++                    order.shuffle(&mut rng);
++                    prepared.push((results.len(), msg_id.clone(), raw_message, order));
++                    results.push(Ok(msg_id));
++                }
++                Err(e) => results.push(Err(e)),
++            }
++        }
++        let orders: Vec<Vec<PeerId>> = prepared.iter().map(|p| p.3.clone()).collect();
++        let mut sent = vec![false; prepared.len()];
++        for (m, peer_id) in round_robin_order(&orders, &mut rng) {
++            if prepared[m].2.raw_protobuf_len() > self.config.idontwant_message_size_threshold()
++                && self.config.idontwant_on_publish()
++            {
++                let message_ids = vec![prepared[m].1.clone()];
++                self.send_message(peer_id, RpcOut::IDontWant(IDontWant { message_ids }));
++            }
++            let rpc = RpcOut::Publish {
++                message: prepared[m].2.clone(),
++                timeout: Delay::new(self.config.publish_queue_duration()),
++            };
++            if self.send_message(peer_id, rpc) {
++                sent[m] = true;
++            }
++        }
++        for (m, p) in prepared.iter().enumerate() {
++            if p.3.is_empty() {
++                results[p.0] = Err(PublishError::NoPeersSubscribedToTopic);
++            } else if !sent[m] {
++                results[p.0] = Err(PublishError::AllQueuesFull(p.3.len()));
++            } else {
++                #[cfg(feature = "metrics")]
++                if let Some(metrics) = self.metrics.as_mut() {
++                    metrics.register_published_message(&p.2.topic);
++                }
++            }
++        }
++        results
++    }
+ 
++    /// Everything [`Behaviour::publish`] does before it queues the copies: checks, recipient selection, caches and
++    /// promises. Sim: split out of `publish` unchanged, so that `publish_batch` chooses recipients the same way.
++    fn prepare_publish(
++        &mut self,
++        topic: TopicHash,
++        data: Vec<u8>,
++    ) -> Result<(MessageId, RawMessage, HashSet<PeerId>), PublishError> {
+         // Transform the data before building a raw_message.
+         let transformed_data = self
+             .data_transform
+@@ -752,50 +900,7 @@
+             }
+         }
+ 
+-        // Send to peers we know are subscribed to the topic.
+-        let mut publish_failed = true;
+-        for peer_id in recipient_peers.iter() {
+-            tracing::trace!(peer=%peer_id, "Sending message to peer");
+-            // If enabled, Send first an IDONTWANT so that if we are slower than forwarders
+-            // publishing the original message we don't receive it back.
+-            if raw_message.raw_protobuf_len() > self.config.idontwant_message_size_threshold()
+-                && self.config.idontwant_on_publish()
+-            {
+-                self.send_message(
+-                    *peer_id,
+-                    RpcOut::IDontWant(IDontWant {
+-                        message_ids: vec![msg_id.clone()],
+-                    }),
+-                );
+-            }
+-
+-            if self.send_message(
+-                *peer_id,
+-                RpcOut::Publish {
+-                    message: raw_message.clone(),
+-                    timeout: Delay::new(self.config.publish_queue_duration()),
+-                },
+-            ) {
+-                publish_failed = false
+-            }
+-        }
+-
+-        if recipient_peers.is_empty() {
+-            return Err(PublishError::NoPeersSubscribedToTopic);
+-        }
+-
+-        if publish_failed {
+-            return Err(PublishError::AllQueuesFull(recipient_peers.len()));
+-        }
+-
+-        tracing::debug!(message_id=%msg_id, "Published message");
+-
+-        #[cfg(feature = "metrics")]
+-        if let Some(metrics) = self.metrics.as_mut() {
+-            metrics.register_published_message(&topic_hash);
+-        }
+-
+-        Ok(msg_id)
++        Ok((msg_id, raw_message, recipient_peers))
+     }
+ 
+     /// This function should be called when [`Config::validate_messages()`] is `true` after
+@@ -1244,6 +1349,11 @@
+ 
+         tracing::trace!(peer=%peer_id, "Handling IHAVE for peer");
+ 
++        if self.config.iwant_disciplined() {
++            self.handle_ihave_disciplined(peer_id, ihave_msgs, Instant::now());
++            return;
++        }
++
+         let mut iwant_ids = HashSet::new();
+ 
+         for (topic, ids) in ihave_msgs {
+@@ -1343,6 +1453,246 @@
+         tracing::trace!(peer=%peer_id, "Completed IHAVE handling for peer");
+     }
+ 
++    /// Sim: [`Config::iwant_disciplined`]: the IHAVE of `peer_id` at instant `now`, after the score and flood checks
++    /// of [`Behaviour::handle_ihave`]. Records the peer as an announcer of each unseen id it offers, asks it at once
++    /// only for the ids nobody is being asked for (or whose outstanding ask is past the retry timeout), and leaves
++    /// the rest in the offer table for [`Behaviour::pull_sweep`]. After jvm-libp2p's `offerDisciplined`.
++    fn handle_ihave_disciplined(
++        &mut self,
++        peer_id: &PeerId,
++        ihave_msgs: Vec<(TopicHash, Vec<MessageId>)>,
++        now: Instant,
++    ) {
++        let mut listed = BTreeSet::new();
++        let mut unseen = vec![];
++        for (topic, ids) in ihave_msgs {
++            if !self.mesh.contains_key(&topic) {
++                continue;
++            }
++            for id in ids {
++                if !self.duplicate_cache.contains(&id) && listed.insert(id.clone()) {
++                    unseen.push((id, topic.clone()));
++                }
++            }
++        }
++        if unseen.is_empty() {
++            return;
++        }
++        // A parked peer is not someone we would ask, so its offers are not even remembered.
++        if self.parked_peers.get(peer_id).is_some_and(|until| *until > now) {
++            #[cfg(feature = "metrics")]
++            if let Some(metrics) = self.metrics.as_mut() {
++                for (_, topic) in &unseen {
++                    metrics.register_pull(topic, PullEvent::OfferParked, 1);
++                }
++            }
++            return;
++        }
++        let budget = self
++            .config
++            .max_ihave_length()
++            .saturating_sub(self.count_sent_iwant.get(peer_id).copied().unwrap_or(0));
++        let (per_message, retry) = (self.config.pull_requests_per_message(), self.config.pull_retry_timeout());
++        let (broken, stale) = (self.config.pull_broken_promise_timeout(), self.config.iwant_followup_time());
++        let mut ask = vec![];
++        let mut due = None;
++        for (id, topic) in unseen {
++            let st = self.pulls.entry(id.clone()).or_insert_with(|| PullState {
++                topic: topic.clone(),
++                created: now,
++                offers: vec![],
++                asked: vec![],
++                retry_at: None,
++                asks: 0,
++                ended: true,
++            });
++            if !st.ended && now.saturating_duration_since(st.created) >= stale {
++                st.ended = true;
++                #[cfg(feature = "metrics")]
++                if let Some(metrics) = self.metrics.as_mut() {
++                    metrics.register_pull(&st.topic, PullEvent::Unfinished, 1);
++                }
++            }
++            if st.ended {
++                // a new pull, or a later IHAVE for one that ended without the message: start it (again)
++                *st = PullState { topic: topic.clone(), created: now, offers: vec![], asked: vec![], retry_at: None,
++                                  asks: st.asks, ended: false };
++                #[cfg(feature = "metrics")]
++                if let Some(metrics) = self.metrics.as_mut() {
++                    metrics.register_pull(&topic, PullEvent::Started, 1);
++                }
++            }
++            if st.asked.iter().any(|(p, _)| p == peer_id) {
++                continue;
++            }
++            // Ask now if fewer than `per_message` asks are outstanding, or if the newest ask is past the retry timeout
++            // (a fresh announcer is what that pull is waiting for). jvm-libp2p checks its retry deadline instead,
++            // which its sweep clears when no offer is left, so there an announcer that arrives after that waits.
++            let outstanding = st.asked.iter().filter(|(_, at)| now.saturating_duration_since(*at) < broken).count();
++            let newest = st.asked.iter().map(|(_, at)| *at).max();
++            let want_more = outstanding < per_message || newest.is_some_and(|at| now >= at + retry);
++            if want_more && ask.len() < budget {
++                st.offers.retain(|p| p != peer_id);
++                st.asked.push((*peer_id, now));
++                st.retry_at = Some(now + retry);
++                st.asks += 1;
++                #[cfg(feature = "metrics")]
++                if st.asks > 1 {
++                    if let Some(metrics) = self.metrics.as_mut() {
++                        metrics.register_pull(&topic, PullEvent::Retry, 1);
++                    }
++                }
++                ask.push((id, topic));
++            } else {
++                if !st.offers.contains(peer_id) {
++                    st.offers.push(*peer_id);
++                }
++                if want_more {
++                    // over this peer's IWANT budget for the heartbeat: a sweep at once asks the queued offer
++                    st.retry_at = Some(st.retry_at.map_or(now, |r| r.min(now)));
++                    due = Some(now);
++                }
++            }
++        }
++        // the earliest new deadline: a queued offer due now, the retry of an ask made now, or the end of a pull
++        self.arm_pull_sweep(due.unwrap_or(now + if ask.is_empty() { stale } else { retry }));
++        if !ask.is_empty() {
++            *self.count_sent_iwant.entry(*peer_id).or_insert(0) += ask.len();
++            self.send_pull_iwant(peer_id, ask);
++        }
++    }
++
++    /// Sim: disciplined pulls at instant `now`: an ask past the retry timeout moves its pull on to the next announcer
++    /// in offer order, an ask past the broken-promise timeout parks the asked peer, and a pull ends without the
++    /// message `iwant_followup_time` after it started or when nobody is left to ask (a later IHAVE starts it again).
++    /// After jvm-libp2p's `pullSweep`, except that every broken ask parks its peer before any next announcer is
++    /// chosen (jvm-libp2p does both in one pass, in map order), offers from disconnected peers are skipped, and the
++    /// retries to one peer go out as one IWANT.
++    fn pull_sweep(&mut self, now: Instant) {
++        let (retry, broken) = (self.config.pull_retry_timeout(), self.config.pull_broken_promise_timeout());
++        let (stale, park) = (self.config.iwant_followup_time(), self.config.pull_park_duration());
++        let mut n_parked = 0;
++        #[cfg(feature = "metrics")]
++        let mut events: Vec<(TopicHash, PullEvent, u64)> = vec![];
++        // 1. end stale pulls; park every peer whose ask has broken
++        for st in self.pulls.values_mut().filter(|st| !st.ended) {
++            if now.saturating_duration_since(st.created) >= stale {
++                st.ended = true;
++                #[cfg(feature = "metrics")]
++                events.push((st.topic.clone(), PullEvent::Unfinished, 1));
++                continue;
++            }
++            let parked_peers = &mut self.parked_peers;
++            let before = st.asked.len();
++            st.asked.retain(|(peer, at)| {
++                if now.saturating_duration_since(*at) < broken {
++                    return true;
++                }
++                if parked_peers.insert(*peer, now + park).is_none_or(|until| until <= now) {
++                    n_parked += 1;
++                }
++                false
++            });
++            #[cfg(feature = "metrics")]
++            events.push((st.topic.clone(), PullEvent::Broken, (before - st.asked.len()) as u64));
++            #[cfg(not(feature = "metrics"))]
++            let _ = before;
++        }
++        // 2. move pulls on to the next announcer that is neither parked, disconnected nor already asked
++        let mut asks: BTreeMap<PeerId, Vec<(MessageId, TopicHash)>> = BTreeMap::new();
++        for (id, st) in self.pulls.iter_mut().filter(|(_, st)| !st.ended) {
++            if st.retry_at.is_some_and(|r| now >= r) {
++                let (parked_peers, connected, asked) = (&self.parked_peers, &self.connected_peers, &st.asked);
++                st.offers.retain(|p| {
++                    !parked_peers.get(p).is_some_and(|until| *until > now)
++                        && connected.contains_key(p)
++                        && !asked.iter().any(|(a, _)| a == p)
++                });
++                if st.offers.is_empty() {
++                    st.retry_at = None;
++                } else {
++                    let next = st.offers.remove(0);
++                    st.asked.push((next, now));
++                    st.retry_at = Some(now + retry);
++                    st.asks += 1;
++                    #[cfg(feature = "metrics")]
++                    events.push((st.topic.clone(), PullEvent::Retry, 1));
++                    asks.entry(next).or_default().push((id.clone(), st.topic.clone()));
++                }
++            }
++            if st.asked.is_empty() && st.offers.is_empty() {
++                st.ended = true;
++                #[cfg(feature = "metrics")]
++                events.push((st.topic.clone(), PullEvent::Unfinished, 1));
++            }
++        }
++        #[cfg(feature = "metrics")]
++        if let Some(metrics) = self.metrics.as_mut() {
++            for (topic, ev, n) in events {
++                metrics.register_pull(&topic, ev, n);
++            }
++            metrics.register_pull_parked(n_parked);
++        }
++        #[cfg(not(feature = "metrics"))]
++        let _ = n_parked;
++        for (peer, ids) in asks {
++            self.send_pull_iwant(&peer, ids);
++        }
++        // 3. re-arm for the earliest remaining deadline (all are later than now)
++        self.pull_timer = None;
++        let next = self
++            .pulls
++            .values()
++            .filter(|st| !st.ended)
++            .filter_map(|st| {
++                let broken_at = st.asked.iter().map(|(_, at)| *at + broken).min();
++                [st.retry_at, broken_at, Some(st.created + stale)].into_iter().flatten().min()
++            })
++            .min();
++        if let Some(at) = next {
++            self.arm_pull_sweep(at);
++        }
++    }
++
++    /// Sim: arms the one pull-sweep timer for `at`, unless it is already armed for that time or earlier.
++    fn arm_pull_sweep(&mut self, at: Instant) {
++        if self.pull_timer.as_ref().is_some_and(|(_, armed)| *armed <= at) {
++            return;
++        }
++        self.pull_timer = Some((Delay::new(at.saturating_duration_since(Instant::now())), at));
++    }
++
++    /// Sim: sends one IWANT for disciplined-pull asks with the promises and metrics of an ordinary IWANT, so the
++    /// promise mode (`iwant_promise_mode`) still decides which requested ids get a scored promise.
++    fn send_pull_iwant(&mut self, peer_id: &PeerId, ids: Vec<(MessageId, TopicHash)>) {
++        let followup_time = Instant::now()
++            .checked_add(self.config.iwant_followup_time())
++            .unwrap_or_else(Instant::now);
++        let mode = self.config.iwant_promise_mode();
++        let pick = if mode == 1 { thread_rng().gen_range(0..ids.len().max(1)) } else { 0 };
++        #[cfg(feature = "metrics")]
++        let rerequests = ids
++            .iter()
++            .filter(|(id, _)| self.gossip_promises.peers_for_message(id).iter().any(|p| p != peer_id))
++            .count();
++        let message_ids: Vec<MessageId> = ids.iter().map(|(id, _)| id.clone()).collect();
++        self.gossip_promises
++            .add_promise(*peer_id, &message_ids, followup_time, |i| match mode {
++                0 => true,
++                1 => i == pick,
++                _ => false,
++            });
++        #[cfg(feature = "metrics")]
++        if let Some(metrics) = self.metrics.as_mut() {
++            for (_, topic) in &ids {
++                metrics.register_iwant(topic);
++            }
++            let scored = message_ids.len().min(match mode { 0 => usize::MAX, 1 => 1, _ => 0 });
++            metrics.register_iwant_rpc(scored, rerequests);
++        }
++        self.send_message(*peer_id, RpcOut::IWant(IWant { message_ids }));
++    }
++
+     /// Handles an IWANT control message. Checks our cache of messages. If the message exists it is
+     /// forwarded to the requesting peer.
+     fn handle_iwant(&mut self, peer_id: &PeerId, iwant_msgs: Vec<MessageId>) {
+@@ -1870,6 +2220,18 @@
+         // Consider the message as delivered for gossip promises.
+         self.gossip_promises.message_delivered(&msg_id);
+ 
++        // Sim: whoever delivered it, a disciplined pull for it is over; a late answer is simply taken.
++        if let Some(st) = self.pulls.remove(&msg_id) {
++            #[cfg(feature = "metrics")]
++            if !st.ended && st.asked.iter().any(|(p, _)| p == propagation_source) {
++                if let Some(metrics) = self.metrics.as_mut() {
++                    metrics.register_pull(&st.topic, PullEvent::Answered, 1);
++                }
++            }
++            #[cfg(not(feature = "metrics"))]
++            let _ = st;
++        }
++
+         // Tells score that message arrived (but is maybe not fully validated yet).
+         if let PeerScoreState::Active(peer_score) = &mut self.peer_score {
+             peer_score.validate_message(propagation_source, &msg_id, &message.topic);
+@@ -2159,6 +2521,13 @@
+         // apply iwant penalties
+         self.apply_iwant_penalties();
+ 
++        // Sim: forget disciplined pulls that ended without the message a duplicate-cache time ago, and old parks
++        if !self.pulls.is_empty() || !self.parked_peers.is_empty() {
++            let (now, keep) = (Instant::now(), self.config.duplicate_cache_time());
++            self.pulls.retain(|_, st| !st.ended || now.saturating_duration_since(st.created) < keep);
++            self.parked_peers.retain(|_, until| *until > now);
++        }
++
+         // check connections to explicit peers
+         if self.heartbeat_ticks % self.config.check_explicit_peers_ticks() == 0 {
+             for p in self.explicit_peers.clone() {
+@@ -3449,6 +3818,16 @@
+             self.heartbeat.reset(self.config.heartbeat_interval());
+         }
+ 
++        // Sim: disciplined pulls: retries, parking and the end of stale pulls (the loop polls a re-armed timer once,
++        // so that it wakes this task)
++        while let Some((timer, _)) = self.pull_timer.as_mut() {
++            if timer.poll_unpin(cx).is_pending() {
++                break;
++            }
++            self.pull_timer = None;
++            self.pull_sweep(Instant::now());
++        }
++
+         Poll::Pending
+     }
+ 
+@@ -3595,6 +3974,20 @@
+     get_random_peers_dynamic(connected_peers, topic_hash, |_| n, f)
+ }
+ 
++/// Sim: the order in which a publish batch queues its copies, as (message index, peer): round r holds the r-th peer of
++/// every message's (already shuffled) recipient list that has one, the messages in a fresh random order each round,
++/// as go-libp2p-pubsub's `RoundRobinMessageIDScheduler` and jvm-libp2p's `broadcastOutboundBatch` (cee7d8cf) do.
++fn round_robin_order(orders: &[Vec<PeerId>], rng: &mut impl Rng) -> Vec<(usize, PeerId)> {
++    let rounds = orders.iter().map(Vec::len).max().unwrap_or(0);
++    let mut idx: Vec<usize> = (0..orders.len()).collect();
++    let mut out = Vec::with_capacity(orders.iter().map(Vec::len).sum());
++    for round in 0..rounds {
++        idx.shuffle(rng);
++        out.extend(idx.iter().filter_map(|&m| orders[m].get(round).map(|&p| (m, p))));
++    }
++    out
++}
++
+ /// Validates the combination of signing, privacy and message validation to ensure the
+ /// configuration will not reject published messages.
+ fn validate_config(
+diff -ruN '--exclude=.cargo-ok' a/src/config.rs b/src/config.rs
+--- a/src/config.rs	2026-11-08 10:20:18.611882090 +0100
++++ b/src/config.rs	2026-11-24 19:06:23.562149059 +0100
+@@ -135,6 +135,12 @@
+     idontwant_on_publish: bool,
+     /// Sim: which requested ids of an IWANT get a scored promise (0 all, 1 one random id, 2 none).
+     iwant_promise_mode: u8,
++    /// Sim: disciplined IWANT pulls (see [`Config::iwant_disciplined`]) and their four parameters.
++    iwant_disciplined: bool,
++    pull_requests_per_message: usize,
++    pull_retry_timeout: Duration,
++    pull_broken_promise_timeout: Duration,
++    pull_park_duration: Duration,
+     topic_configuration: TopicConfigs,
+ }
+ 
+@@ -492,6 +498,37 @@
+     pub fn iwant_promise_mode(&self) -> u8 {
+         self.iwant_promise_mode
+     }
++
++    /// Sim: "disciplined pulls", after jvm-libp2p's `IWantPolicy.DISCIPLINED` (Nashatyrev/jvm-libp2p, branch
++    /// pq-gasper, 9949de48). Instead of asking every announcer of an unseen id (or, in promise mode 0, skipping ids
++    /// with an outstanding promise for 3 s), the router keeps an offer table per id and asks
++    /// [`Config::pull_requests_per_message`] announcers at a time, moves on to the next announcer after
++    /// [`Config::pull_retry_timeout`] without a delivery, and parks a peer that has not delivered after
++    /// [`Config::pull_broken_promise_timeout`] for [`Config::pull_park_duration`]. The promise mode still decides
++    /// which requested ids get a scored promise. Off by default.
++    pub fn iwant_disciplined(&self) -> bool {
++        self.iwant_disciplined
++    }
++
++    /// Sim: disciplined pulls: announcers asked for an id at once (default 1).
++    pub fn pull_requests_per_message(&self) -> usize {
++        self.pull_requests_per_message
++    }
++
++    /// Sim: disciplined pulls: how long an ask is given before the next announcer is asked (default 200 ms).
++    pub fn pull_retry_timeout(&self) -> Duration {
++        self.pull_retry_timeout
++    }
++
++    /// Sim: disciplined pulls: how long an ask is given before the asked peer is parked (default 400 ms).
++    pub fn pull_broken_promise_timeout(&self) -> Duration {
++        self.pull_broken_promise_timeout
++    }
++
++    /// Sim: disciplined pulls: how long a parked peer's offers are ignored and it is not asked (default 30 s).
++    pub fn pull_park_duration(&self) -> Duration {
++        self.pull_park_duration
++    }
+ }
+ 
+ impl Default for Config {
+@@ -563,6 +600,11 @@
+                 idontwant_message_size_threshold: 1000,
+                 idontwant_on_publish: false,
+                 iwant_promise_mode: 0,
++                iwant_disciplined: false,
++                pull_requests_per_message: 1,
++                pull_retry_timeout: Duration::from_millis(200),
++                pull_broken_promise_timeout: Duration::from_millis(400),
++                pull_park_duration: Duration::from_secs(30),
+                 topic_configuration: TopicConfigs::default(),
+             },
+             invalid_protocol: false,
+@@ -1073,6 +1115,36 @@
+         self
+     }
+ 
++    /// Sim: see [`Config::iwant_disciplined`].
++    pub fn iwant_disciplined(&mut self, on: bool) -> &mut Self {
++        self.config.iwant_disciplined = on;
++        self
++    }
++
++    /// Sim: see [`Config::pull_requests_per_message`]; at least 1.
++    pub fn pull_requests_per_message(&mut self, n: usize) -> &mut Self {
++        self.config.pull_requests_per_message = n.max(1);
++        self
++    }
++
++    /// Sim: see [`Config::pull_retry_timeout`].
++    pub fn pull_retry_timeout(&mut self, t: Duration) -> &mut Self {
++        self.config.pull_retry_timeout = t;
++        self
++    }
++
++    /// Sim: see [`Config::pull_broken_promise_timeout`].
++    pub fn pull_broken_promise_timeout(&mut self, t: Duration) -> &mut Self {
++        self.config.pull_broken_promise_timeout = t;
++        self
++    }
++
++    /// Sim: see [`Config::pull_park_duration`].
++    pub fn pull_park_duration(&mut self, t: Duration) -> &mut Self {
++        self.config.pull_park_duration = t;
++        self
++    }
++
+     /// The topic configuration sets mesh parameter sizes for a given topic. Notes on default
+     /// below.
+     ///
+diff -ruN '--exclude=.cargo-ok' a/src/metrics.rs b/src/metrics.rs
+--- a/src/metrics.rs	2026-11-08 10:20:18.610882094 +0100
++++ b/src/metrics.rs	2026-11-24 19:48:44.307042868 +0100
+@@ -206,6 +206,38 @@
+     priority_queue_size: Histogram,
+     /// The size of the non-priority queue.
+     non_priority_queue_size: Histogram,
++
++    /// Sim: disciplined-pull counters, registered only when the policy is on (`enable_pull_metrics`): every metric
++    /// family draws a hash seed, so creating them with the policy off would change later hash-map orders.
++    pulls: Option<PullMetrics>,
++}
++
++/// Sim: what the disciplined IWANT policy did; cumulative, like the other metrics.
++pub(crate) struct PullMetrics {
++    /// Pulls started: an IHAVE for an unseen id with no pull running for it.
++    started: Family<TopicHash, Counter>,
++    /// Asks after an id's first ask (the next announcer after 200 ms, or a restarted pull's first ask).
++    retries: Family<TopicHash, Counter>,
++    /// Pulls that ended without the message: 3 s after they started, or nobody left to ask.
++    unfinished: Family<TopicHash, Counter>,
++    /// Pulls ended by the message arriving from a peer that was asked for it.
++    answered: Family<TopicHash, Counter>,
++    /// Asks that reached the broken-promise timeout (400 ms) without a delivery.
++    broken: Family<TopicHash, Counter>,
++    /// Ids offered by a parked peer, ignored.
++    offers_parked: Family<TopicHash, Counter>,
++    /// Peers parked (not already parked when an ask broke).
++    parked: Counter,
++}
++
++/// Sim: per-topic disciplined-pull events.
++pub(crate) enum PullEvent {
++    Started,
++    Retry,
++    Unfinished,
++    Answered,
++    Broken,
++    OfferParked,
+ }
+ 
+ impl Metrics {
+@@ -437,6 +469,55 @@
+             iwant_rerequests,
+             priority_queue_size,
+             non_priority_queue_size,
++            pulls: None,
++        }
++    }
++
++    /// Sim: registers the disciplined-pull counters; call only when the policy is on.
++    pub(crate) fn enable_pull_metrics(&mut self, registry: &mut Registry) {
++        let fam = |registry: &mut Registry, name: &str, help: &str| {
++            let f = Family::<TopicHash, Counter>::default();
++            registry.register(name, help, f.clone());
++            f
++        };
++        let ctr = |registry: &mut Registry, name: &str, help: &str| {
++            let c = Counter::default();
++            registry.register(name, help, c.clone());
++            c
++        };
++        self.pulls = Some(PullMetrics {
++            started: fam(registry, "pull_started", "Disciplined pulls started"),
++            retries: fam(registry, "pull_retries", "Second and later asks for a message id"),
++            unfinished: fam(registry, "pull_unfinished", "Disciplined pulls that ended without the message"),
++            answered: fam(registry, "pull_answered", "Disciplined pulls ended by a peer that was asked"),
++            broken: fam(registry, "pull_broken", "Asks without a delivery after the broken-promise timeout"),
++            offers_parked: fam(registry, "pull_offers_parked", "Message ids offered by a parked peer (ignored)"),
++            parked: ctr(registry, "pull_parked", "Peers parked after a broken pull promise"),
++        });
++    }
++
++    /// Sim: register `n` per-topic disciplined-pull events.
++    pub(crate) fn register_pull(&mut self, topic: &TopicHash, ev: PullEvent, n: u64) {
++        if n == 0 || self.pulls.is_none() || self.register_topic(topic).is_err() {
++            return;
++        }
++        let p = self.pulls.as_ref().expect("checked");
++        match ev {
++            PullEvent::Started => &p.started,
++            PullEvent::Retry => &p.retries,
++            PullEvent::Unfinished => &p.unfinished,
++            PullEvent::Answered => &p.answered,
++            PullEvent::Broken => &p.broken,
++            PullEvent::OfferParked => &p.offers_parked,
++        }
++        .get_or_create(topic)
++        .inc_by(n);
++    }
++
++    /// Sim: register newly parked peers.
++    pub(crate) fn register_pull_parked(&mut self, parked: usize) {
++        if let Some(p) = &self.pulls {
++            p.parked.inc_by(parked as u64);
+         }
+     }
+ 

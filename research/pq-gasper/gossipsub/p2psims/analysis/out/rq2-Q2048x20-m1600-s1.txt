@@ -1,0 +1,9 @@
+== stopped-Q2048x20-m1600-s1-mem: 2048 hosts, 742 on 1 Gbit; 2048 subscribe to the PQ topic; 1,600 signatures per subnet per slot; analysed slots 2-14; receivers judged: online 1 Gbit subscribers (739-740 per slot)
+
+# Messages by publisher line, slots 2-14 (reach = share of the judged 1 Gbit receivers holding the message at its deadline, 8.0 s)
+  EIP-7870 publishers: 486 messages, 496 signatures (2.39 % of the slots'); signatures in messages reaching >= 99 % by 8.0 s 100.00 %, all 92.54 %; mean reach 99.988 %
+    first copy at a 1 Gbit host after publish p50/p90/p99 0.034 / 0.166 / 0.487 s; 50 % hold it p50/p90 0.117 / 0.311 s; 99 % hold it p50/p90/p99 0.913 / 1.514 / 1.772 s (messages never reaching 99 %: 0); never received by any 1 Gbit host: 0
+  data-centre publishers: 3426 messages, 20,282 signatures (97.61 % of the slots'); signatures in messages reaching >= 99 % by 8.0 s 100.00 %, all 87.05 %; mean reach 99.980 %
+    first copy at a 1 Gbit host after publish p50/p90/p99 0.004 / 0.013 / 0.129 s; 50 % hold it p50/p90 0.122 / 0.310 s; 99 % hold it p50/p90/p99 1.172 / 1.556 / 1.751 s (messages never reaching 99 %: 0); never received by any 1 Gbit host: 0
+
+# PQ publish errors: none

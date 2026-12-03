@@ -1,0 +1,5 @@
+== S2048x20-h1000x100-di-hold-s1 (batch hold on): PQ misses at 8.0 s by publisher bundles per slot, slots 2-19
+  1 Gbit               1 bundle    messages missed 0.011 % of 3,104,807; signatures missed 0.021 % of 9,498,459
+  1 Gbit               2+ bundles  messages missed 0.057 % of 893,654; signatures missed 0.062 % of 11,753,425
+  EIP-7870 1000/100    1 bundle    messages missed 0.480 % of 5,473,499; signatures missed 0.815 % of 16,748,810
+  EIP-7870 1000/100    2+ bundles  messages missed 1.384 % of 1,575,960; signatures missed 1.418 % of 20,727,034

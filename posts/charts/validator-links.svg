@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 778" width="760" height="778" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Nodes holding every signature, by validators on the node: today's links and EIP-7870 bandwidth per validator</title>
+<desc id="d">Dots from 0 to 100 %: the nodes of each validator class that hold every one of a slot's 1,600 signatures at 8.0 s, in the run's worst slot, on today's links and with EIP-7870 bandwidth per validator. A class passes with at least 99 %. Gossipsub today: 0 validators (50/15 · 409 nodes): 23.3 % today, 18.1 % per validator; 1 (50/25 · 292): 54.8 % today, 48.5 % per validator; 2 (100/50 · 271): 51.1 % today, 70.1 % per validator; 3 (150/75 · 176): 51.7 % today, 72.2 % per validator; 4–8 (200/100 to 400/200 · 485): 48.8 % today, 76.8 % per validator; 9–39 (450/225 to 1,000/975 · 218): 98.2 % today, 97.3 % per validator; 40 or more (1,000/1,000 · 197): 99.0 % today, 99.5 % per validator. With disciplined IWANT and batch publishing: 0 validators (50/15 · 409 nodes): 15.2 % today, 10.0 % per validator; 1 (50/25 · 292): 59.2 % today, 57.7 % per validator; 2 (100/50 · 271): 60.5 % today, 83.0 % per validator; 3 (150/75 · 176): 61.6 % today, 83.5 % per validator; 4–8 (200/100 to 400/200 · 485): 61.3 % today, 87.3 % per validator; 9–39 (450/225 to 1,000/975 · 218): 99.1 % today, 98.6 % per validator; 40 or more (1,000/1,000 · 197): 99.5 % today, 99.5 % per validator. With the changes, on loss-free lines: 0 validators (50/15 · 409 nodes): 29.1 % per validator; 1 (50/25 · 292): 65.6 % per validator; 2 (100/50 · 271): 98.2 % per validator; 3 (150/75 · 176): 100.0 % per validator; 4–8 (200/100 to 400/200 · 485): 99.4 % per validator; 9–39 (450/225 to 1,000/975 · 218): 99.1 % per validator; 40 or more (1,000/1,000 · 197): 99.5 % per validator.</desc>
+<style>text{font-variant-numeric:tabular-nums}.f-surface{fill:#fcfcfb}.k-surface{stroke:#fcfcfb}.f-ink{fill:#0b0b0b}.k-ink{stroke:#0b0b0b}.f-ink2{fill:#52514e}.k-ink2{stroke:#52514e}.f-muted{fill:#898781}.k-muted{stroke:#898781}.f-grid{fill:#e1e0d9}.k-grid{stroke:#e1e0d9}.f-axis{fill:#c3c2b7}.k-axis{stroke:#c3c2b7}.f-border{fill:rgba(11,11,11,0.10)}.k-border{stroke:rgba(11,11,11,0.10)}.f-s1{fill:#2a78d6}.k-s1{stroke:#2a78d6}.f-s2{fill:#eb6834}.k-s2{stroke:#eb6834}.f-s3{fill:#9e9d95}.k-s3{stroke:#9e9d95}@media (prefers-color-scheme: dark){.f-surface{fill:#1a1a19}.k-surface{stroke:#1a1a19}.f-ink{fill:#f0efec}.k-ink{stroke:#f0efec}.f-ink2{fill:#c3c2b7}.k-ink2{stroke:#c3c2b7}.f-muted{fill:#898781}.k-muted{stroke:#898781}.f-grid{fill:#2c2c2a}.k-grid{stroke:#2c2c2a}.f-axis{fill:#383835}.k-axis{stroke:#383835}.f-border{fill:rgba(255,255,255,0.10)}.k-border{stroke:rgba(255,255,255,0.10)}.f-s1{fill:#3987e5}.k-s1{stroke:#3987e5}.f-s2{fill:#d95926}.k-s2{stroke:#d95926}.f-s3{fill:#77766f}.k-s3{stroke:#77766f}}</style>
+<rect x="0.5" y="0.5" width="759" height="777" rx="12" fill="#fcfcfb" stroke="rgba(11,11,11,0.10)" class="f-surface k-border"/>
+<text x="24" y="34" font-size="12" fill="#52514e" class="f-ink2">Validators on the node, with its link per validator (down/up, Mbit/s)</text>
+<text x="636" y="34" font-size="12" text-anchor="end" fill="#52514e" class="f-ink2">today</text>
+<text x="736" y="34" font-size="12" font-weight="600" text-anchor="end" fill="#2a78d6" class="f-s1">per validator</text>
+<circle cx="30.0" cy="54" r="5.5" fill="#52514e" class="f-ink2"/>
+<text x="42" y="58" font-size="12.5" fill="#52514e" class="f-ink2">today's links</text>
+<circle cx="140.0" cy="54" r="5.5" fill="#2a78d6" class="f-s1"/>
+<text x="152" y="58" font-size="12.5" fill="#52514e" class="f-ink2">EIP-7870 bandwidth per validator</text>
+<circle cx="506.0" cy="54" r="5.5" fill="#52514e" class="f-ink2"/>
+<text x="518" y="58" font-size="12.5" fill="#52514e" class="f-ink2">passed</text>
+<circle cx="580.0" cy="54" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="592" y="58" font-size="12.5" fill="#52514e" class="f-ink2">failed</text>
+<text x="24" y="90" font-size="12.5" fill="#52514e" class="f-ink2">Gossipsub today</text>
+<text x="24" y="308" font-size="12.5" fill="#52514e" class="f-ink2">With disciplined IWANT and batch publishing</text>
+<text x="24" y="526" font-size="12.5" fill="#52514e" class="f-ink2">With the changes, on loss-free lines</text>
+<line x1="316" y1="72" x2="316" y2="720" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="378.5" y1="72" x2="378.5" y2="720" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="441" y1="72" x2="441" y2="720" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="503.5" y1="72" x2="503.5" y2="720" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="111" x2="566" y2="111" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="137" x2="566" y2="137" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="163" x2="566" y2="163" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="189" x2="566" y2="189" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="215" x2="566" y2="215" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="241" x2="566" y2="241" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="267" x2="566" y2="267" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="329" x2="566" y2="329" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="355" x2="566" y2="355" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="381" x2="566" y2="381" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="407" x2="566" y2="407" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="433" x2="566" y2="433" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="459" x2="566" y2="459" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="485" x2="566" y2="485" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="547" x2="566" y2="547" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="573" x2="566" y2="573" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="599" x2="566" y2="599" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="625" x2="566" y2="625" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="651" x2="566" y2="651" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="677" x2="566" y2="677" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="316" y1="703" x2="566" y2="703" stroke-width="1" stroke="#e1e0d9" class="k-grid"/>
+<line x1="563.5" y1="68" x2="563.5" y2="720" stroke-width="1.5" stroke-dasharray="4 3" stroke="#52514e" class="k-ink2"/>
+<text x="557.5" y="80" font-size="11.5" text-anchor="end" fill="#898781" class="f-muted">99 % to pass</text>
+<text x="24" y="116" font-size="14" fill="#0b0b0b" class="f-ink">0 validators<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">50/15 · 409 nodes</tspan></text>
+<circle cx="374.3" cy="111" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="636" y="116" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">23.3 %</text>
+<circle cx="361.4" cy="111" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="116" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">18.1 %</text>
+<text x="24" y="142" font-size="14" fill="#0b0b0b" class="f-ink">1<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">50/25 · 292</tspan></text>
+<circle cx="453.0" cy="137" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="636" y="142" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">54.8 %</text>
+<circle cx="437.1" cy="137" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="142" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">48.5 %</text>
+<text x="24" y="168" font-size="14" fill="#0b0b0b" class="f-ink">2<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">100/50 · 271</tspan></text>
+<circle cx="443.8" cy="163" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="636" y="168" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">51.1 %</text>
+<circle cx="491.3" cy="163" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="168" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">70.1 %</text>
+<text x="24" y="194" font-size="14" fill="#0b0b0b" class="f-ink">3<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">150/75 · 176</tspan></text>
+<circle cx="445.1" cy="189" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="636" y="194" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">51.7 %</text>
+<circle cx="496.4" cy="189" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="194" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">72.2 %</text>
+<text x="24" y="220" font-size="14" fill="#0b0b0b" class="f-ink">4–8<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">200/100 to 400/200 · 485</tspan></text>
+<circle cx="437.9" cy="215" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="636" y="220" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">48.8 %</text>
+<circle cx="507.9" cy="215" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="220" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">76.8 %</text>
+<text x="24" y="246" font-size="14" fill="#0b0b0b" class="f-ink">9–39<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">450/225 to 1,000/975 · 218</tspan></text>
+<circle cx="561.4" cy="241" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="636" y="246" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">98.2 %</text>
+<circle cx="559.1" cy="241" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="246" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">97.3 %</text>
+<text x="24" y="272" font-size="14" fill="#0b0b0b" class="f-ink">40 or more<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">1,000/1,000 · 197</tspan></text>
+<circle cx="563.5" cy="267" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="636" y="272" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">99.0 %</text>
+<circle cx="564.7" cy="267" r="5.5" fill="#2a78d6" class="f-s1"/>
+<text x="736" y="272" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">99.5 %</text>
+<text x="24" y="334" font-size="14" fill="#0b0b0b" class="f-ink">0 validators<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">50/15 · 409 nodes</tspan></text>
+<circle cx="353.9" cy="329" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="636" y="334" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">15.2 %</text>
+<circle cx="341.1" cy="329" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="334" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">10.0 %</text>
+<text x="24" y="360" font-size="14" fill="#0b0b0b" class="f-ink">1<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">50/25 · 292</tspan></text>
+<circle cx="464.1" cy="355" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="636" y="360" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">59.2 %</text>
+<circle cx="460.3" cy="355" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="360" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">57.7 %</text>
+<text x="24" y="386" font-size="14" fill="#0b0b0b" class="f-ink">2<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">100/50 · 271</tspan></text>
+<circle cx="467.4" cy="381" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="636" y="386" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">60.5 %</text>
+<circle cx="523.6" cy="381" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="386" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">83.0 %</text>
+<text x="24" y="412" font-size="14" fill="#0b0b0b" class="f-ink">3<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">150/75 · 176</tspan></text>
+<circle cx="470.0" cy="407" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="636" y="412" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">61.6 %</text>
+<circle cx="524.8" cy="407" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="412" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">83.5 %</text>
+<text x="24" y="438" font-size="14" fill="#0b0b0b" class="f-ink">4–8<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">200/100 to 400/200 · 485</tspan></text>
+<circle cx="469.2" cy="433" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#52514e" class="f-surface k-ink2"/>
+<text x="636" y="438" font-size="14" text-anchor="end" fill="#52514e" class="f-ink2">61.3 %</text>
+<circle cx="534.4" cy="433" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="438" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">87.3 %</text>
+<text x="24" y="464" font-size="14" fill="#0b0b0b" class="f-ink">9–39<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">450/225 to 1,000/975 · 218</tspan></text>
+<circle cx="563.7" cy="459" r="5.5" fill="#52514e" class="f-ink2"/>
+<text x="636" y="464" font-size="14" font-weight="600" text-anchor="end" fill="#52514e" class="f-ink2">99.1 %</text>
+<circle cx="562.5" cy="459" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="464" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">98.6 %</text>
+<text x="24" y="490" font-size="14" fill="#0b0b0b" class="f-ink">40 or more<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">1,000/1,000 · 197</tspan></text>
+<circle cx="564.7" cy="485" r="5.5" fill="#52514e" class="f-ink2"/>
+<text x="636" y="490" font-size="14" font-weight="600" text-anchor="end" fill="#52514e" class="f-ink2">99.5 %</text>
+<circle cx="564.7" cy="485" r="5.5" fill="#2a78d6" class="f-s1"/>
+<text x="736" y="490" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">99.5 %</text>
+<text x="24" y="552" font-size="14" fill="#0b0b0b" class="f-ink">0 validators<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">50/15 · 409 nodes</tspan></text>
+<text x="636" y="552" font-size="14" text-anchor="end" fill="#898781" class="f-muted">–</text>
+<circle cx="388.8" cy="547" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="552" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">29.1 %</text>
+<text x="24" y="578" font-size="14" fill="#0b0b0b" class="f-ink">1<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">50/25 · 292</tspan></text>
+<text x="636" y="578" font-size="14" text-anchor="end" fill="#898781" class="f-muted">–</text>
+<circle cx="480.1" cy="573" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="578" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">65.6 %</text>
+<text x="24" y="604" font-size="14" fill="#0b0b0b" class="f-ink">2<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">100/50 · 271</tspan></text>
+<text x="636" y="604" font-size="14" text-anchor="end" fill="#898781" class="f-muted">–</text>
+<circle cx="561.4" cy="599" r="4.75" stroke-width="2" fill="#fcfcfb" stroke="#2a78d6" class="f-surface k-s1"/>
+<text x="736" y="604" font-size="14" text-anchor="end" fill="#0b0b0b" class="f-ink">98.2 %</text>
+<text x="24" y="630" font-size="14" fill="#0b0b0b" class="f-ink">3<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">150/75 · 176</tspan></text>
+<text x="636" y="630" font-size="14" text-anchor="end" fill="#898781" class="f-muted">–</text>
+<circle cx="566.0" cy="625" r="5.5" fill="#2a78d6" class="f-s1"/>
+<text x="736" y="630" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">100.0 %</text>
+<text x="24" y="656" font-size="14" fill="#0b0b0b" class="f-ink">4–8<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">200/100 to 400/200 · 485</tspan></text>
+<text x="636" y="656" font-size="14" text-anchor="end" fill="#898781" class="f-muted">–</text>
+<circle cx="564.5" cy="651" r="5.5" fill="#2a78d6" class="f-s1"/>
+<text x="736" y="656" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">99.4 %</text>
+<text x="24" y="682" font-size="14" fill="#0b0b0b" class="f-ink">9–39<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">450/225 to 1,000/975 · 218</tspan></text>
+<text x="636" y="682" font-size="14" text-anchor="end" fill="#898781" class="f-muted">–</text>
+<circle cx="563.7" cy="677" r="5.5" fill="#2a78d6" class="f-s1"/>
+<text x="736" y="682" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">99.1 %</text>
+<text x="24" y="708" font-size="14" fill="#0b0b0b" class="f-ink">40 or more<tspan dx="8" font-size="12" fill="#52514e" class="f-ink2">1,000/1,000 · 197</tspan></text>
+<text x="636" y="708" font-size="14" text-anchor="end" fill="#898781" class="f-muted">–</text>
+<circle cx="564.7" cy="703" r="5.5" fill="#2a78d6" class="f-s1"/>
+<text x="736" y="708" font-size="14" font-weight="600" text-anchor="end" fill="#0b0b0b" class="f-ink">99.5 %</text>
+<line x1="316" y1="720" x2="566" y2="720" stroke-width="1" stroke="#c3c2b7" class="k-axis"/>
+<text x="316" y="738" font-size="12" fill="#898781" class="f-muted">0 %</text>
+<text x="378.5" y="738" font-size="12" text-anchor="middle" fill="#898781" class="f-muted">25 %</text>
+<text x="441" y="738" font-size="12" text-anchor="middle" fill="#898781" class="f-muted">50 %</text>
+<text x="503.5" y="738" font-size="12" text-anchor="middle" fill="#898781" class="f-muted">75 %</text>
+<text x="566" y="738" font-size="12" text-anchor="middle" fill="#898781" class="f-muted">100 %</text>
+<text x="316" y="760" font-size="12.5" fill="#52514e" class="f-ink2">Nodes of the class holding every signature at 8.0 s, worst slot</text>
+</svg>

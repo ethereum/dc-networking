@@ -1,0 +1,107 @@
+== Q2048x20-m1600-fanout-bpdi-hold-s1: 2048 hosts, 20 slots, peer-scale 1.0, binary old; analysed slots 2-19
+
+# Item 1: PQ misses at the 8 s deadline (online node-slots)
+ node-slot completeness per slot and class (%), all slots:
+  50x15  [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+  50x25  [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+  cloud  [99.86, 99.73, 99.73, 99.73, 99.59, 99.46, 99.46, 99.59, 99.19, 99.46, 99.59, 99.59, 99.73, 99.59, 99.46, 99.05, 99.46]
+  all    [99.86, 99.73, 99.73, 99.73, 99.59, 99.46, 99.46, 99.59, 99.19, 99.46, 99.59, 99.59, 99.73, 99.59, 99.46, 99.05, 99.46]
+  pass rule (every class >= 99 % in every slot from slot 2): PASS
+  worst slot per class (%, slot): {'50x15': (100, 2), '50x25': (100, 2), 'cloud': (99.05, 15)}
+
+ slots 2-19: per class  node-slots | complete % | PQ msg miss % at 8 s | at 9 s | needed pairs
+  50x15        0 | None | 0.0000 | 0.0000 | 0
+  50x25        0 | None | 0.0000 | 0.0000 | 0
+  cloud    11091 | 99.51 | 0.0216 | 0.0077 | 3334431
+  all      11091 | 99.51 | 0.0216 | 0.0077 | 3334431
+  offline node-slots left out: 85
+
+ incomplete node-slots, slots 2-19, by first matching reason: count (missing msgs)
+  50x15       0: 
+  50x25       0: 
+  cloud      54: never 5 (121), near_miss(<=1s) 30 (287), late(>1s) 19 (312)
+  cloud  repeat hosts: 13 of 742 hosts incomplete at least once; node-slots on hosts incomplete >= 2 times 96.3 %; top 10 % of these hosts hold 20.37 %; max per host 11 of 18 slots
+  share of a slot's incomplete hosts also incomplete in the previous slot (%): [50.0, 0.0, 50.0, 50.0, 100.0, 50.0, 75.0, 66.67, 66.67, 50.0, 66.67, 0.0, 57.14, 50.0, None, None, None]
+  most often incomplete hosts: incomplete slots | link client peer_target nat city access | conns | negative peers | PQ topics with an empty mesh at 3.95 s | on those topics: connected subscribers, of them negative (means over the host's incomplete slots)
+   host 440: 11 | cloud prysm 70 nat=None sel None | 72.5 | 0.0 | 0.0 | None, None
+   host 1520: 7 | cloud prysm 70 nat=None syd None | 71.7 | 0.0 | 0.0 | None, None
+   host 803: 5 | cloud prysm 70 nat=None gru None | 72.4 | 0.0 | 0.0 | None, None
+   host 889: 5 | cloud prysm 70 nat=None syd None | 72.6 | 0.0 | 0.0 | None, None
+   host 493: 4 | cloud teku 100 nat=None syd None | 101.0 | 0.0 | 0.0 | None, None
+   host 640: 4 | cloud prysm 70 nat=None syd None | 72.0 | 0.0 | 0.0 | None, None
+   host 988: 4 | cloud prysm 70 nat=None gru None | 71.5 | 0.0 | 0.0 | None, None
+   host 1529: 4 | cloud prysm 70 nat=None syd None | 71.2 | 0.0 | 0.0 | None, None
+   host 1960: 3 | cloud prysm 70 nat=None gru None | 69.7 | 0.0 | 0.0 | None, None
+   host 1944: 3 | cloud teku 100 nat=None tyo None | 99.7 | 0.0 | 0.0 | None, None
+   host 795: 2 | cloud lighthouse 200 nat=None syd None | 198.5 | 36.0 | 0.0 | None, None
+   host 331: 1 | cloud prysm 70 nat=None tyo None | 71.0 | 0.0 | 0.0 | None, None
+  messages missed by > 50 % of their online subscribers: 0 of 4515 (0 reached none); they account for 0.0 % of missed (node, message) pairs
+
+ per slot 2-19: PQ msg miss % at 8 s by class
+  50x15  [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+  50x25  [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+  cloud  [0.0062, 0.008, 0.0192, 0.0576, 0.013, 0.0339, 0.0261, 0.048, 0.0121, 0.0118, 0.0125, 0.004, 0.0198, 0.0338, 0.0181, None, None, None]
+
+# BLS attestation miss rate (tracked attestations, slots 2-19): missing at 8 s / never, % of deliveries
+  per slot, missing at 8 s (% of deliveries) by class:
+   50x15  [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+   50x25  [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+   cloud  [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+
+# Item 2: per slot (mesh snapshot at 3.95 s into the slot)
+  mesh links         [287002, 280353, 287729, 311696, 301224, 301150, 300531, 299035, 317492, 312860, 304808, 300852, 309517, 320200, 308631, 303590, 309970, 303036]
+  links/node         [140.7, 137.4, 141.0, 152.6, 147.4, 147.4, 147.1, 146.4, 155.4, 153.2, 149.3, 147.2, 151.4, 156.7, 151.1, 148.7, 151.8, 148.5]
+  conns/node         [163.8, 163.9, 163.9, 164.2, 164.4, 163.4, 164.1, 164.7, 163.4, 163.8, 163.8, 163.5, 164.2, 163.7, 163.7, 163.7, 163.7, 164.0]
+  PQ mesh 50x15      [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+  PQ mesh<6 50x15 %  [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+  PQ mesh=0 50x15 %  [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+  PQ mesh 50x25      [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+  PQ mesh<6 50x25 %  [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+  PQ mesh=0 50x25 %  [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+  PQ mesh cloud      [6.6, 6.8, 6.82, 7.0, 6.57, 6.72, 6.59, 6.59, 7.01, 6.77, 6.62, 6.49, 6.64, 6.9, 6.65, 6.6, 6.64, 6.45]
+  PQ mesh<6 cloud %  [25.17, 21.65, 25.85, 19.49, 27.74, 28.01, 27.6, 28.55, 19.89, 26.66, 28.55, 29.46, 27.43, 20.81, 25.81, 28.11, 26.35, 31.22]
+  PQ mesh=0 cloud %  [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  neg peers          [128, 4105, 7929, 10692, 13379, 14224, 13514, 12877, 12178, 12374, 12495, 12297, 12164, 12117, 12317, 12124, 12152, 11987]
+  negative-score peers per observer, by observer class:
+   50x15  [0.0, 1.8, 3.7, 5.3, 7.2, 8.3, 8.5, 8.3, 8.1, 8.2, 8.2, 8.2, 8.0, 8.0, 8.1, 7.8, 7.8, 7.7]
+   50x25  [0.0, 1.3, 2.8, 3.9, 5.5, 6.3, 6.2, 6.1, 6.0, 6.1, 6.1, 6.1, 6.0, 6.1, 6.2, 6.0, 6.0, 6.0]
+   cloud  [0.2, 3.0, 5.5, 6.9, 7.7, 7.3, 6.4, 5.7, 5.0, 5.1, 5.2, 5.0, 4.9, 4.9, 5.0, 5.0, 5.0, 4.9]
+  negative-score peers per observer, by observer client:
+   lighthouse [0.1, 3.1, 6.0, 8.0, 10.1, 10.7, 10.1, 9.6, 9.1, 9.2, 9.3, 9.2, 9.1, 9.0, 9.2, 9.1, 9.1, 9.0]
+   lodestar   [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+   nimbus     [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+   other      [0.1, 4.4, 9.1, 12.2, 14.8, 16.1, 15.6, 15.1, 14.3, 14.6, 14.7, 14.5, 14.4, 14.4, 14.2, 14.0, 14.3, 14.0]
+   prysm      [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+   teku       [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  % of connections to peers of a class that are negative, by scored-peer class:
+   50x15  [0.0, 1.22, 2.39, 3.31, 4.45, 5.2, 5.19, 5.0, 4.91, 4.89, 4.88, 4.74, 4.68, 4.76, 4.83, 4.67, 4.62, 4.61]
+   50x25  [0.0, 0.8, 1.7, 2.46, 3.39, 3.94, 3.92, 3.84, 3.76, 3.81, 3.88, 3.85, 3.81, 3.84, 3.87, 3.76, 3.77, 3.73]
+   cloud  [0.11, 1.79, 3.23, 4.09, 4.55, 4.26, 3.66, 3.28, 2.94, 3.03, 3.04, 2.99, 2.91, 2.83, 2.92, 2.99, 3.02, 2.93]
+  negative scores by band per slot [(-1,0), [-10,-1), [-100,-10), [-1000,-100), < -1000]:
+   [[0, 13, 22, 93, 0], [11, 101, 671, 1067, 2255], [114, 743, 1421, 3262, 2389], [739, 1388, 3403, 3005, 2157], [1383, 3383, 3207, 2827, 2579], [3215, 3129, 2965, 2986, 1929], [2974, 2865, 3104, 2368, 2203], [2747, 3034, 2497, 2603, 1996], [2831, 2419, 2643, 2316, 1969], [2289, 2566, 2461, 2479, 2579], [2431, 2403, 2595, 2997, 2069], [2272, 2508, 3078, 2480, 1959], [2369, 3016, 2561, 2387, 1831], [2764, 2491, 2474, 2272, 2116], [2356, 2438, 2392, 2632, 2499], [2271, 2346, 2759, 2905, 1843], [2237, 2683, 3010, 2237, 1985], [2492, 2902, 2337, 2320, 1936]]
+  negatives per observer vs the observer's own failed sends (timeouts + queue full) in the 12 s before the snapshot:
+   0-0 failed: 6260 observer-slots, mean negatives 2.5
+   1-99 failed: 2015 observer-slots, mean negatives 4.3
+   100-999 failed: 17170 observer-slots, mean negatives 4.7
+   1000-4999 failed: 11299 observer-slots, mean negatives 8.3
+   5000-inf failed: 18 observer-slots, mean negatives 2.0
+  per slot, summed over hosts (counter deltas over the slot):
+   penalty GraftBackoff    [1, 4, 2, 0, 0, 20, 54, 22, 80, 26, 13, 91, 32, 105, 32, 132, 23, 10]
+   penalty BrokenPromise   [0, 0, 0, 0, 1, 5, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+   penalty MessageDeficit  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 8, 0]
+   penalty IPColocation    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   pq        BadScore churn [1180, 925, 620, 557, 327, 317, 300, 300, 444, 315, 304, 293, 321, 400, 322, 335, 304, 230]
+   bg_block  BadScore churn [1794, 1512, 1200, 1290, 926, 955, 647, 624, 1001, 644, 599, 567, 712, 853, 537, 634, 538, 29]
+   bg_agg    BadScore churn [2634, 2649, 2375, 2775, 2111, 2375, 2089, 2108, 2715, 2214, 2133, 2020, 2302, 2703, 2011, 2112, 2063, 46]
+   bg_att    BadScore churn [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   bg_col    BadScore churn [17578, 9561, 5129, 7228, 3715, 5678, 6678, 4290, 5810, 3976, 6662, 2770, 4113, 8177, 3333, 7233, 3266, 2906]
+   bg_syncc  BadScore churn [1743, 1530, 1163, 1202, 850, 948, 659, 666, 1099, 684, 616, 569, 713, 768, 541, 625, 545, 18]
+   messages dropped after the queue timeout, thousands, summed over hosts (forwards / publishes):
+   pq        [(301.9, 0.0), (295.2, 0.0), (225.1, 0.0), (204.0, 0.0), (154.4, 0.0), (145.2, 0.0), (132.1, 0.0), (119.2, 0.0), (140.0, 0.0), (117.4, 0.0), (111.3, 0.0), (101.7, 0.0), (105.4, 0.0), (129.1, 0.0), (113.0, 0.0), (101.0, 0.0), (101.7, 0.0), (76.8, 0.0)]
+   bg_block  [(0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.1, 0.0), (0.1, 0.0), (0.1, 0.0), (0.1, 0.0), (0.0, 0.0), (0.1, 0.0), (0.0, 0.0), (0.0, 0.0), (0.1, 0.0), (0.0, 0.0), (0.1, 0.0), (0.1, 0.0), (0.0, 0.0), (0.1, 0.0)]
+   bg_agg    [(1291.0, 0.0), (1594.9, 0.0), (1599.5, 0.0), (1810.8, 0.1), (1557.1, 0.0), (1687.6, 0.1), (1435.1, 0.0), (1391.2, 0.1), (1716.6, 0.1), (1381.8, 0.0), (1324.2, 0.0), (1275.7, 0.0), (1438.0, 0.0), (1595.8, 0.0), (1311.9, 0.0), (1418.8, 0.0), (1376.7, 0.1), (72.3, 0.1)]
+   bg_col    [(11.7, 0.0), (3.3, 0.0), (2.4, 0.0), (1.2, 0.0), (1.5, 0.0), (3.3, 0.0), (4.3, 0.0), (2.0, 0.0), (0.5, 0.0), (0.6, 0.0), (3.4, 0.0), (0.7, 0.0), (0.7, 0.0), (3.4, 0.0), (0.7, 0.0), (4.2, 0.0), (0.8, 0.0), (1.8, 0.0)]
+   bg_syncc  [(44.2, 0.0), (48.3, 0.0), (42.5, 0.0), (53.6, 0.0), (38.2, 0.0), (46.3, 0.0), (28.8, 0.0), (27.1, 0.0), (38.0, 0.0), (22.6, 0.0), (21.6, 0.0), (24.5, 0.0), (26.2, 0.0), (25.0, 0.0), (17.4, 0.0), (20.9, 0.0), (25.1, 0.0), (0.5, 0.0)]
+   failed sends per host (50x15): timed out / queue full [(720, 0), (1023, 0), (1123, 0), (1283, 0), (1141, 0), (1293, 0), (996, 0), (993, 0), (1203, 0), (1004, 0), (984, 0), (936, 0), (1012, 0), (1167, 0), (957, 0), (1043, 0), (998, 0), (122, 0)]
+   failed sends per host (50x25): timed out / queue full [(710, 0), (903, 0), (882, 0), (1048, 0), (884, 0), (961, 0), (839, 0), (809, 0), (1027, 0), (797, 0), (788, 0), (763, 0), (884, 0), (964, 0), (800, 0), (849, 0), (816, 0), (61, 0)]
+   failed sends per host (cloud): timed out / queue full [(939, 0), (965, 1), (841, 2), (829, 4), (699, 10), (718, 12), (592, 5), (582, 13), (654, 11), (565, 12), (496, 11), (470, 11), (502, 11), (560, 9), (491, 13), (494, 9), (502, 10), (119, 9)]

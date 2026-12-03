@@ -189,6 +189,19 @@ def main():
     ap.add_argument("--scale-links", action="store_true",
                     help="flood: a host with n validators gets n x --links (DOWN/UP), capped at 1 Gbit each way, instead "
                          "of the --fast-above rule; hosts without validators keep --links-novalidator")
+    ap.add_argument("--validator-links", action="store_true",
+                    help="flood with --fast-above: a host with n validators gets n x --links (DOWN/UP), capped at "
+                         "1 Gbit each way, a host without validators --links-novalidator, and no --fast-share hosts "
+                         "go to 1 Gbit. Hosts above --fast-above keep data-centre lines (no access line or NAT, cloud "
+                         "CPU and verification workers) whatever their bandwidth; the rest are EIP-7870 nodes. The "
+                         "--fast-share draw is still made and then dropped, and the access, NAT and slow-CPU draws of "
+                         "the hosts it picked come from their own rng, so hosts, cities, validator counts, clients, "
+                         "churn and the PQ and background schedules stay as without the flag (an MEV relay drawn "
+                         "among those hosts is redrawn among the data-centre hosts)")
+    ap.add_argument("--pq-fast-only", action="store_true",
+                    help="flood with --single-subnet: only hosts on 1 Gbit subscribe to the PQ topic (and need its "
+                         "signatures); the others do not subscribe, and those with validators publish their bundles "
+                         "to it through gossipsub's fanout")
     ap.add_argument("--bundler", type=int, default=0,
                     help="flood: first-hop bundling; each signature goes to a random 1 Gbit bundler, which publishes "
                          "bundles of this many once the last one has arrived (+ --bundle-hop-ms)")
@@ -203,6 +216,26 @@ def main():
     ap.add_argument("--no-cpu-pinning", action="store_true",
                     help="unpin Shadow's workers; needed to run several Shadow instances side by side, since "
                          "each would otherwise pin to the same first cores")
+    ap.add_argument("--iwant", choices=["all", "disciplined"], default="all",
+                    help="flood, binary cf3: how an IHAVE for an unseen message is followed up. all: each client's own "
+                         "rule (default). disciplined: on every node, one announcer asked at a time, the next after "
+                         "200 ms, a peer that has not delivered after 400 ms parked for 30 s (jvm-libp2p pq-gasper "
+                         "9949de48); each client's IWANT-promise scoring still applies to the IWANTs sent")
+    ap.add_argument("--batch-publish", action="store_true",
+                    help="flood, binary cf3: a node hands all its own publishes due at the same millisecond (a "
+                         "proposer's columns; rarely PQ bundles) to gossipsub as one batch, whose copies are queued "
+                         "round-robin over the messages (jvm-libp2p pq-gasper 4c06c59e, cee7d8cf)")
+    ap.add_argument("--batch-hold", action="store_true",
+                    help="flood with --batch: a publisher holds its bundles of a slot until its last signature of the "
+                         "slot is ready and publishes them all then (with --batch-publish, binary cf3: as one batch). "
+                         "Signature ready times, bundle contents and the number of messages stay the same; earlier "
+                         "bundles leave later, by at most the publish window")
+    for flag, dflt, what in (("asks", "1", "announcers asked at a time per message id"),
+                             ("retry-ms", "200", "ms after an ask without a delivery until the next announcer is asked"),
+                             ("broken-ms", "400", "ms after an ask without a delivery until its peer is parked"),
+                             ("park-ms", "30000", "ms a peer stays parked; 0 = a broken ask only moves the pull on")):
+        ap.add_argument(f"--pull-{flag}", type=int,
+                        help=f"flood, binary cf4, with --iwant disciplined: {what} (default {dflt}, jvm-libp2p's)")
     perturb.add_args(ap)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--parallelism", type=int, default=os.cpu_count())
@@ -311,6 +344,11 @@ def flood(a, rng, out):
         n_fast = len(fast)
     else:
         fast = set(rng.sample(range(a.hosts), n_fast))
+    drawn = set()  # --validator-links: hosts the --fast-share draw put on 1 Gbit, now EIP-7870 nodes
+    if a.validator_links:
+        assert a.fast_above is not None and not a.scale_links, "--validator-links needs --fast-above, not --scale-links"
+        drawn, fast = fast - big, big  # `fast` is now the data-centre line set
+        n_fast = len(fast)
     slow_links = lambda i: a.links_novalidator if a.fast_above is not None and a.links_novalidator and not vcount[i] \
         else a.links
     nodes, hosts = [], {}
@@ -328,6 +366,13 @@ def flood(a, rng, out):
             link = "v1" if v == 1 else "v2-3" if v <= 3 else "v4-9" if v <= 9 else "v10-39"
         bw = CLOUD if i in fast else (down, up)
         link = "cloud" if i in fast else link
+        if a.validator_links and vcount[i]:
+            v, (bd, bu) = vcount[i], (int(x) for x in a.links.split("/"))
+            dv, uv = min(bd * v, 1000), min(bu * v, 1000)
+            bw = CLOUD if (dv, uv) == (1000, 1000) else (f"{dv} Mbit", f"{uv} Mbit")
+            # classes: 1-3 validators by link (50x25, 100x50, 150x75), 4 to --fast-above, data-centre under 1 Gbit up
+            link = "cloud" if bw == CLOUD else f"{dv}x{uv}" if v <= 3 else f"v4-{a.fast_above}" \
+                if v <= a.fast_above else f"dc{a.fast_above + 1}-{math.ceil(1000 / bu) - 1}"
         ip = f"11.0.{i // 200}.{i % 200 + 1}"
         nodes.append(dict(id=i, ip=ip, role="voter", cls=link, topic=0, validators=[], region=regions[i], link=link,
                           down=bw[0], up=bw[1], vcount=vcount[i]))
@@ -348,6 +393,7 @@ def flood(a, rng, out):
     ns = a.sig_subnets
     home = {i: 1 + r2.randrange(ns) for i in range(a.hosts) if i not in fast} if a.hybrid or a.one_subnet else {}
     assert not a.single_subnet or ns == 1, "--single-subnet replaces --sig-subnets"
+    assert not a.batch_hold or a.batch, "--batch-hold holds --batch bundles"
     sig_topic = (lambda p: 1) if a.single_subnet else (lambda p: 0) if ns == 1 else \
         (lambda p: home[p] if p in home else 1 + r2.randrange(ns))
     full = []
@@ -367,14 +413,18 @@ def flood(a, rng, out):
             full.append(out_s)
         elif a.batch:
             groups = defaultdict(list)
+            last = {}
             for p, off in msgs:
                 groups[(p, sig_topic(p))].append(off)
+                last[p] = max(last.get(p, off), off)
             out_s = []
             for (p, t), offs in sorted(groups.items()):
                 offs.sort()
                 for j in range(0, len(offs), a.batch):
                     chunk = offs[j:j + a.batch]  # published when its last signature is ready
-                    out_s.append([p, chunk[-1], t, len(chunk) * a.msg_bytes, dl(chunk[-1]), len(chunk)])
+                    # --batch-hold: every bundle waits for the publisher's last signature of the slot
+                    at = last[p] if a.batch_hold else chunk[-1]
+                    out_s.append([p, at, t, len(chunk) * a.msg_bytes, dl(at), len(chunk)])
             full.append(out_s)
         else:
             full.append([[p, off, sig_topic(p), a.msg_bytes, dl(off), 1] for p, off in msgs])
@@ -402,9 +452,10 @@ def flood(a, rng, out):
                 for t in range(1, ns + 1):
                     for g in r2.sample(fast_l, a.aggregates):
                         msgs.append([g, a.agg_at_ms, 0, a.agg_bytes, a.agg_deadline_ms, 0])
+    assert not a.pq_fast_only or a.single_subnet, "--pq-fast-only needs --single-subnet"
     if a.single_subnet:
         for i in range(a.hosts):
-            nodes[i]["topics"] = [1]
+            nodes[i]["topics"] = [1] if i in fast or not a.pq_fast_only else []
     def kv(x):
         d = {}
         for item in filter(None, x.split(",")):
@@ -447,7 +498,7 @@ def flood(a, rng, out):
         full = [[] for _ in full]
     if perturb.active(a):
         extra = perturb.apply(a, a.seed, nodes, hosts, fast, vcount, full, out,
-                              lambda i: nodes[i].get("topics") or [0])
+                              lambda i: nodes[i].get("topics") or ([] if a.pq_fast_only else [0]), drawn)
         a.gml_text, node_id = perturb.gml(a, gml_regions())
         if node_id:
             for i in range(a.hosts):
@@ -466,6 +517,17 @@ def flood(a, rng, out):
                links_novalidator=a.links_novalidator, peer_target=a.peer_target,
                peer_max=a.peer_max or (a.peer_target and round(a.peer_target * 1.2)),
                subnet_min_peers=a.subnet_min_peers, **extra)
+    # binary cf3 only; without these flags run.json stays as before
+    if a.iwant == "disciplined":
+        run["gs"] = {**run["gs"], "iwant_disciplined": True}
+        # binary cf4 only: the pull parameters given (the others keep jvm-libp2p's defaults)
+        for k in ("asks", "retry_ms", "broken_ms", "park_ms"):
+            if getattr(a, f"pull_{k}") is not None:
+                run["gs"][f"pull_{k}"] = getattr(a, f"pull_{k}")
+    if a.batch_publish:
+        run["batch_publish"] = True
+    if a.batch_hold:
+        run["batch_hold"] = True
     if extra.get("pub_dir"):
         # nodes read their publishes from pub_dir, and every node parses run.json (the PQ schedule costs ~5.6 MB
         # per node at 2,048 hosts x 50 slots), so the schedule goes to sched.json for the analysis only
@@ -483,6 +545,16 @@ def flood(a, rng, out):
           f"(above {a.fast_above} validators + {a.fast_share:.0%} of the rest), dial {a.gossip_dial}, stop={stop}s; "
           f"{sum(vcount):,} validators on {sum(1 for v in vcount if v)} hosts; slot 0: {sum(1 for x in pubs if x)} publishers, "
           f"max {max(pubs)} msgs, fast hosts publish {sum(pubs[i] for i in fast)}")
+    if a.validator_links:
+        cls = defaultdict(lambda: [0, 0])
+        for nd in nodes:
+            cls[nd["link"]][0] += 1
+            cls[nd["link"]][1] += nd["vcount"]
+        print(f"--validator-links: {len(fast)} hosts on data-centre lines, {len(drawn)} hosts of the --fast-share draw are "
+              f"EIP-7870 nodes; classes (hosts, validators): "
+              + ", ".join(f"{c} {h} ({v:,})" for c, (h, v) in sorted(cls.items(), key=lambda x: -x[1][0])))
+    if a.pq_fast_only:
+        print(f"--pq-fast-only: {sum(1 for nd in nodes if 1 in nd['topics'])} hosts subscribe to the PQ topic")
 
 
 def write_yaml(out, hosts, stop, a):

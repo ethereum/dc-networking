@@ -1,0 +1,33 @@
+== Q2048x20-m1600-fanout-bpdi-hold-s1: 2048 hosts (50x15-access=cable 116 [0 validators], 50x15-access=dsl 71 [0 validators], 50x15-access=fiber 143 [0 validators], 50x25-access=cable 320 [1,003 validators], 50x25-access=dsl 208 [654 validators], 50x25-access=fiber 448 [1,451 validators], 1 Gbit 742 [123,147 validators]), 20 slots, analysed slots 2-16 (receive reports end at slot 16)
+   1,600 signatures per subnet per slot (2404 B each, bundles of up to 16: 301.8 messages per slot); published per slot min 1596 max 1600 (the rest lost to churn); every node needs every signature of the slot by 8.0 s
+   1306 hosts do not subscribe to the PQ topic (--pq-fast-only): they need nothing and are not judged
+
+# Node-slots complete at 8.0 s (% of online node-slots), per slot:
+  50x15-access=cable   -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -  
+  50x15-access=dsl   -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -  
+  50x15-access=fiber   -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -  
+  50x25-access=cable   -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -  
+  50x25-access=dsl   -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -  
+  50x25-access=fiber   -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -  
+  1 Gbit   99.9  99.7  99.7  99.7  99.6  99.5  99.5  99.6  99.2  99.5  99.6  99.6  99.7  99.6  99.5  99.1  99.5
+  pass rule (>= 99 % in every slot from 2, slots 2-16): 1 Gbit PASS (worst 99.05 %, 7 of 740)
+
+# Per class, slots 2-16 (means over online node-slots unless noted)
+  50x15-access=cable (116 hosts, 0 validators): not subscribed to the PQ topic, not judged; upload 4-8 s mean 0.01 Mbit/s (0.0 % of the uplink), 4-5 s 0.01 Mbit/s; download 4-8 s 0.05 Mbit/s (0.1 % of the cap), 4-5 s 0.10 Mbit/s; PQ sends queued (4-16 s, own bundles only) 0.0 per node-slot
+  50x15-access=dsl (71 hosts, 0 validators): not subscribed to the PQ topic, not judged; upload 4-8 s mean 0.01 Mbit/s (0.1 % of the uplink), 4-5 s 0.02 Mbit/s; download 4-8 s 0.13 Mbit/s (0.3 % of the cap), 4-5 s 0.24 Mbit/s; PQ sends queued (4-16 s, own bundles only) 0.0 per node-slot
+  50x15-access=fiber (143 hosts, 0 validators): not subscribed to the PQ topic, not judged; upload 4-8 s mean 0.00 Mbit/s (0.0 % of the uplink), 4-5 s 0.01 Mbit/s; download 4-8 s 0.04 Mbit/s (0.1 % of the cap), 4-5 s 0.10 Mbit/s; PQ sends queued (4-16 s, own bundles only) 0.0 per node-slot
+  50x25-access=cable (320 hosts, 1,003 validators): not subscribed to the PQ topic, not judged; upload 4-8 s mean 0.01 Mbit/s (0.0 % of the uplink), 4-5 s 0.03 Mbit/s; download 4-8 s 0.05 Mbit/s (0.1 % of the cap), 4-5 s 0.11 Mbit/s; PQ sends queued (4-16 s, own bundles only) 0.4 per node-slot
+  50x25-access=dsl (208 hosts, 654 validators): not subscribed to the PQ topic, not judged; upload 4-8 s mean 0.01 Mbit/s (0.0 % of the uplink), 4-5 s 0.04 Mbit/s; download 4-8 s 0.13 Mbit/s (0.3 % of the cap), 4-5 s 0.24 Mbit/s; PQ sends queued (4-16 s, own bundles only) 0.6 per node-slot
+  50x25-access=fiber (448 hosts, 1,451 validators): not subscribed to the PQ topic, not judged; upload 4-8 s mean 0.01 Mbit/s (0.0 % of the uplink), 4-5 s 0.03 Mbit/s; download 4-8 s 0.03 Mbit/s (0.1 % of the cap), 4-5 s 0.07 Mbit/s; PQ sends queued (4-16 s, own bundles only) 0.5 per node-slot
+  1 Gbit (742 hosts, 123,147 validators): complete 99.51 % of 11091 node-slots; signatures missing at 8 s 0.045 % (0.7 per node-slot of 1596), at 9 s 0.016 %; messages missing 0.022 % / 0.008 %
+    signatures missing at 8 s by publisher line: from data-centre publishers 0.046 % (0.7 per node-slot of 1558), from EIP-7870 publishers 0.002 % (0.0 of 38)
+    signatures held (% of needed, mean over node-slots) at 5, 6, 7, 8, 9, 10, 12 s: 94.8, 99.5, 99.9, 100.0, 100.0, 100.0, 100.0
+    incomplete node-slots hold p10/p50/p90 81.7, 93.9, 98.8 % of the signatures at 8 s; never delivered (by slot end + drain) in 5
+    slot time when the last needed signature arrived p50/p90/p99 4.95, 5.17, 6.61 s (node-slots that got all by 20 s: 11086 of 11091); first-delivery latency from publish p50/p99 0.08 / 0.86 s
+    late first deliveries (needed messages first received 8-16 s) per node-slot: mean 0.06, max slot 0.14; first half 0.06 vs second half 0.06
+    upload handed to TCP, % of the uplink (> 100 = socket buffers filling): 4-8 s mean 3.1, busiest node 7.0 (n771), node-slots >= 90 % 0.0 %; 4-5 s mean 10.7, node-slots >= 90 % 0.0 %
+    download % of cap: 4-8 s mean 2.9, 4-5 s mean 8.6, node-slots >= 90 % in 4-5 s 0.0 %
+    received in 4-8 s besides PQ messages (control, background, framing): 507 kB per node-slot; PQ bytes per received copy 11038
+    PQ sends queued per node-slot (4-16 s) 1509, of which dropped after 1 s in the queue 180 (12 %); PQ copies received 1327 per node-slot (4.41 per needed message), IWANT-requested 46.0
+    PQ mesh at 3.95 s: degree 6.71, 1 Gbit share 100.0 %
+    1 Gbit share of the PQ mesh, complete vs incomplete node-slots: 100.0 vs 100.0 %

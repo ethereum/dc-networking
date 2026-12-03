@@ -1,0 +1,10 @@
+== S2048x20-h100x100-al0-s1 (batch hold off): PQ misses at 8.0 s by publisher bundles per slot, slots 2-19
+  1 Gbit               1 bundle    messages missed 0.005 % of 3,104,807; signatures missed 0.009 % of 9,498,459
+  1 Gbit               2+ bundles  messages missed 0.005 % of 893,654; signatures missed 0.004 % of 11,753,425
+  EIP-7870 100/100     1 bundle    messages missed 0.010 % of 5,473,499; signatures missed 0.015 % of 16,748,810
+  EIP-7870 100/100     2+ bundles  messages missed 0.013 % of 1,575,960; signatures missed 0.011 % of 20,727,034
+== S2048x20-h100x100-al0-bpdi-hold-s1 (batch hold on): PQ misses at 8.0 s by publisher bundles per slot, slots 2-19
+  1 Gbit               1 bundle    messages missed 0.001 % of 3,104,807; signatures missed 0.002 % of 9,498,459
+  1 Gbit               2+ bundles  messages missed 0.004 % of 893,654; signatures missed 0.005 % of 11,753,425
+  EIP-7870 100/100     1 bundle    messages missed 0.002 % of 5,473,499; signatures missed 0.004 % of 16,748,810
+  EIP-7870 100/100     2+ bundles  messages missed 0.009 % of 1,575,960; signatures missed 0.010 % of 20,727,034

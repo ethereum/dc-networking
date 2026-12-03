@@ -1,0 +1,30 @@
+== T6b-cf3bp-s1: 64 hosts (EIP-7870 50/15 9, EIP-7870 50/25 33, 1 Gbit 22), slots 2-5; 1,600 signatures per subnet per slot, every node needs all by 8.0 s
+   disciplined IWANT: off; batch publish: on; binary cf3
+
+# PQ topic, per node-slot over 4-16 s (means over online node-slots)
+  class                    IWANT ids   IWANT RPCs*   re-requests    P7 broken*  copies/first         pulls       retries    unfinished      answered   asks broken       parked* parked offers
+  EIP-7870 50/15 (9)          813.08         57.22       3685.53          6.44          4.93          0.00          0.00          0.00          0.00          0.00          0.00          0.00
+  EIP-7870 50/25 (33)         337.24         33.92       1033.13          4.51          4.03          0.00          0.00          0.00          0.00          0.00          0.00          0.00
+  1 Gbit (22)                  82.07         11.88         59.90          0.00          4.40          0.00          0.00          0.00          0.00          0.00          0.00          0.00
+  (* per node over all topics, in the PQ window; pulls, retries, unfinished, answered, asks broken, parked and parked offers exist only with disciplined IWANT)
+
+# Data-column topics, per node-slot over 0-12 s
+  class                    IWANT ids  copies/first         pulls       retries    unfinished      answered
+  EIP-7870 50/15 (9)            0.78          2.89          0.00          0.00          0.00          0.00
+  EIP-7870 50/25 (33)           1.44          3.15          0.00          0.00          0.00          0.00
+  1 Gbit (22)                   1.91          3.25          0.00          0.00          0.00          0.00
+
+# Publish batches in slots 2-5 (a node's publishes due at the same millisecond, handed over as one batch)
+  415 batches (103.8 per slot), 1384 messages; size 2: 365, 3-15: 46, 16-127: 0, >= 128: 4
+  col   : 4 batches hold 512 col messages (128.0 per batch, max 128)
+  agg   : 411 batches hold 821 agg messages (2.0 per batch, max 4)
+  syncc : 51 batches hold 51 syncc messages (1.0 per batch, max 1)
+  PQ messages published in a batch: 0 of 541 (0.00 %)
+
+# Data columns (4 of 4 analysed slots have blobs), times in ms after the columns' publish (block + 50 ms)
+  last column's first arrival at any node: p50 153, p90 197, max 215; median column's first arrival p50 39
+  by publisher class: 1 Gbit 4 slots, p50 153
+  per slot (slot: last first-arrival ms, columns that reached anyone / published, publisher class): 2: 154 (128/128, 1 Gbit), 3: 103 (128/128, 1 Gbit), 4: 215 (128/128, 1 Gbit), 5: 152 (128/128, 1 Gbit)
+  EIP-7870 50/15       all custody columns held p50/p90/p99 321 / 804 / 1789 (0 of 36 node-slots miss one by 20 s); per-column arrival p50/p90 213 / 500
+  EIP-7870 50/25       all custody columns held p50/p90/p99 375 / 680 / 1062 (0 of 131 node-slots miss one by 20 s); per-column arrival p50/p90 224 / 479
+  1 Gbit               all custody columns held p50/p90/p99 262 / 583 / 837 (0 of 84 node-slots miss one by 20 s); per-column arrival p50/p90 133 / 338

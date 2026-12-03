@@ -208,10 +208,14 @@ CLIENTS = [
 
 
 # ---------------------------------------------------------------- apply
-def apply(a, rng_seed, nodes, hosts, fast, vcount, full, out, topics_of):
+def apply(a, rng_seed, nodes, hosts, fast, vcount, full, out, topics_of, drawn=frozenset()):
     """Mutates nodes / hosts / run-level settings. Returns extra run.json keys. `full` is the PQ schedule
-    (slot -> [publisher, offset ms, topic, bytes, deadline ms, nsigs]); `topics_of(i)` the node's PQ topics."""
+    (slot -> [publisher, offset ms, topic, bytes, deadline ms, nsigs]); `topics_of(i)` the node's PQ topics.
+    `drawn` (gen_config --validator-links): home hosts that the base network put on 1 Gbit lines; their access, NAT
+    and slow-CPU draws come from their own rng, so every draw from r stays as in the base network."""
     r = random.Random(rng_seed * 104729 + 3)
+    rq = random.Random(rng_seed * 15485863 + 7)
+    rr = lambda i: rq if i in drawn else r
     n = len(nodes)
     home = [i for i in range(n) if i not in fast]
     extra = {}
@@ -223,7 +227,7 @@ def apply(a, rng_seed, nodes, hosts, fast, vcount, full, out, topics_of):
         for i in range(n):
             acc = None
             if a.access and i not in fast:
-                acc = r.choices(range(len(ACCESS)), [x[1] for x in ACCESS])[0]
+                acc = rr(i).choices(range(len(ACCESS)), [x[1] for x in ACCESS])[0]
                 nodes[i]["access"] = ACCESS[acc][0]
             nodes[i]["city"] = nodes[i]["region"]
             nodes[i]["_acc"] = acc
@@ -246,14 +250,14 @@ def apply(a, rng_seed, nodes, hosts, fast, vcount, full, out, topics_of):
 
     # NAT: home hosts only (cloud hosts are dialable)
     for i in home:
-        if r.random() < a.nat_share:
+        if rr(i).random() < a.nat_share:
             nodes[i]["nat"] = True
 
     # CPU and verification workers
     if a.verify:
         for i in range(n):
             nodes[i]["workers"] = a.workers_cloud if i in fast else a.workers_home
-            if i not in fast and r.random() < a.slow_cpu_share:
+            if i not in fast and rr(i).random() < a.slow_cpu_share:
                 nodes[i]["cpu"] = a.slow_cpu_factor
         kinds = dict(kv.split("=") for kv in a.verify_us.split(","))
         extra["verify_us_kind"] = [int(kinds.get(k, 0)) for k in KINDS]
@@ -320,7 +324,10 @@ def apply(a, rng_seed, nodes, hosts, fast, vcount, full, out, topics_of):
             pubs[m[0]].append([s_, k, m[1], m[2], m[3], m[5] if len(m) > 5 else 1, K["pq"], 1])
     bg = []
     if a.bg:
-        relays = sorted(r.sample(sorted(fast), min(8, len(fast))))
+        relays = sorted(r.sample(sorted(fast | drawn), min(8, len(fast | drawn))))
+        if drawn:  # a relay drawn among the former 1 Gbit home hosts is replaced, in place, by a data-centre host
+            pool = rq.sample([j for j in sorted(fast) if j not in relays], sum(j in drawn for j in relays))
+            relays = [pool.pop() if j in drawn else j for j in relays]
         w = [max(v, 0) for v in vcount]
         n_att = round(a.active_validators / 32)
         n_agg = 64 * 16

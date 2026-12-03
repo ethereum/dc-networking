@@ -1,0 +1,40 @@
+== Q2048x20-m400-bpdi-s1: 2048 hosts (EIP-7870 50/15 330, EIP-7870 50/25 976, 1 Gbit 742), slots 2-19; 400 signatures per subnet per slot, every node needs all by 8.0 s
+   disciplined IWANT: on; batch publish: on; binary cf3
+
+# PQ topic, per node-slot over 4-16 s (means over online node-slots)
+  class                    IWANT ids   IWANT RPCs*   re-requests    P7 broken*  copies/first         pulls       retries    unfinished      answered   asks broken       parked* parked offers
+  EIP-7870 50/15 (330)        122.67         40.48        254.26          0.11          5.71         67.69         55.61          0.97         16.13         27.92          4.90        202.33
+  EIP-7870 50/25 (976)         88.16         33.12        143.99          0.00          5.78         57.04         31.39          0.40         14.70         13.45          2.35         94.03
+  1 Gbit (742)                 19.30         15.37          7.72          0.00          5.29         17.05          2.26          0.02          2.05          0.50          0.14          3.88
+  (* per node over all topics, in the PQ window; pulls, retries, unfinished, answered, asks broken, parked and parked offers exist only with disciplined IWANT)
+
+# Peers parked at 4.0 s into the slot (parks in the 30 s before; per node-slot), and connections then
+  EIP-7870 50/15 (330) parked mean 10.8, p50 7, p90 26, max 86; connections mean 165.4; parked / connections mean 7 %
+  EIP-7870 50/25 (976) parked mean 4.7, p50 1, p90 15, max 75; connections mean 162.7; parked / connections mean 3 %
+  1 Gbit (742)         parked mean 0.3, p50 0, p90 0, max 38; connections mean 164.7; parked / connections mean 0 %
+
+# Data-column topics, per node-slot over 0-12 s
+  class                    IWANT ids  copies/first         pulls       retries    unfinished      answered
+  EIP-7870 50/15 (330)          0.23          5.47          0.23          0.00          0.00          0.02
+  EIP-7870 50/25 (976)          0.48          5.73          0.48          0.01          0.00          0.04
+  1 Gbit (742)                  1.45          4.71          1.42          0.03          0.00          0.24
+
+# Publish batches in slots 2-19 (a node's publishes due at the same millisecond, handed over as one batch)
+  245 batches (13.6 per slot), 2761 messages; size 2: 224, 3-15: 3, 16-127: 0, >= 128: 18
+  col   : 18 batches hold 2304 col messages (128.0 per batch, max 128)
+  agg   : 222 batches hold 422 agg messages (1.9 per batch, max 3)
+  syncc : 30 batches hold 35 syncc messages (1.2 per batch, max 2)
+  PQ messages published in a batch: 0 of 2466 (0.00 %)
+
+# Data columns (18 of 18 analysed slots have blobs), times in ms after the columns' publish (block + 50 ms)
+  last column's first arrival at any node: p50 152, p90 584, max 710; median column's first arrival p50 39
+  by publisher class: 1 Gbit 18 slots, p50 152
+  per slot (slot: last first-arrival ms, columns that reached anyone / published, publisher class): 2: 125 (128/128, 1 Gbit), 3: 42 (128/128, 1 Gbit), 4: 69 (128/128, 1 Gbit), 5: 577 (128/128, 1 Gbit), 6: 710 (128/128, 1 Gbit), 7: 147 (128/128, 1 Gbit), 8: 61 (128/128, 1 Gbit), 9: 340 (128/128, 1 Gbit), 10: 157 (128/128, 1 Gbit), 11: 91 (128/128, 1 Gbit), 12: 304 (128/128, 1 Gbit), 13: 157 (128/128, 1 Gbit), 14: 56 (128/128, 1 Gbit), 15: 167 (128/128, 1 Gbit), 16: 600 (128/128, 1 Gbit), 17: 303 (128/128, 1 Gbit), 18: 121 (128/128, 1 Gbit), 19: 105 (128/128, 1 Gbit)
+  EIP-7870 50/15       all custody columns held p50/p90/p99 263 / 566 / 771 (1 of 5934 node-slots miss one by 20 s); per-column arrival p50/p90 197 / 477
+  EIP-7870 50/25       all custody columns held p50/p90/p99 298 / 597 / 811 (1 of 17508 node-slots miss one by 20 s); per-column arrival p50/p90 195 / 471
+  1 Gbit               all custody columns held p50/p90/p99 320 / 657 / 942 (11 of 13293 node-slots miss one by 20 s); per-column arrival p50/p90 193 / 468
+
+# Blocks and tracked aggregates (about a fifth of all), times in ms after publish (slots 2-19; a message not reported by 20 s is missing)
+  EIP-7870 50/15       block p50/p90/p99 442 / 735 / 1065 (0 of 5934 missing); aggregate p50/p90/p99 233 / 906 / 1586 (0 of 1171910 missing); all of a slot's aggregates held p50/p90 716 / 1396 (0 of 5934 node-slots miss one)
+  EIP-7870 50/25       block p50/p90/p99 420 / 701 / 1006 (0 of 17508 missing); aggregate p50/p90/p99 185 / 831 / 1280 (0 of 3457614 missing); all of a slot's aggregates held p50/p90 485 / 1240 (0 of 17508 node-slots miss one)
+  1 Gbit               block p50/p90/p99 354 / 608 / 853 (0 of 13293 missing); aggregate p50/p90/p99 101 / 207 / 455 (0 of 2625521 missing); all of a slot's aggregates held p50/p90 274 / 500 (0 of 13311 node-slots miss one)
