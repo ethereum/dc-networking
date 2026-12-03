@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQ data per slot</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --ring: rgba(11, 11, 11, 0.10);
+  --s1: #2a78d6;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); font-size: 19px; line-height: 1.45; }
+main { max-width: 1280px; margin: 0 auto; padding: 48px 48px 96px; }
+h1 { font-size: 40px; font-weight: 650; margin: 0 0 6px; }
+.aim { font-size: 22px; color: var(--ink-2); margin: 0 0 36px; }
+section { background: var(--surface); box-shadow: 0 0 0 1px var(--ring); border-radius: 8px; padding: 28px 32px 24px; margin: 0 0 28px; }
+h2 { font-size: 28px; font-weight: 650; margin: 0 0 6px; }
+.note { color: var(--muted); font-size: 17px; margin: 0 0 16px; }
+.note.after { margin: 14px 0 0; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 14px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+th { font-size: 16px; font-weight: 600; color: var(--ink-2); border-bottom: 2px solid var(--grid); }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr.group td { border-top: 2px solid var(--grid); }
+tr.total td { font-weight: 650; background: rgba(42, 120, 214, 0.06); }
+tr.total + tr.total td { border-top: none; }
+tr.first-total td { border-top: 2px solid var(--s1); }
+code { font-size: 0.9em; background: rgba(11, 11, 11, 0.05); padding: 1px 5px; border-radius: 4px; }
+ul { margin: 0; padding-left: 22px; }
+li { margin: 4px 0; }
+a { color: var(--s1); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>PQ data per slot</h1>
+<p class="aim">Aim: find how much data a node must process in one slot.</p>
+
+<section>
+  <h2>Parameters</h2>
+  <p class="note">Units: 1 KB = 1,000 B. 1 MB = 1,000 KB. 1 MB = 8 Mbit.</p>
+  <table>
+    <tr><th>Symbol</th><th>Meaning</th><th>Values</th></tr>
+    <tr><td>N</td><td>Validators</td><td>1,000,000</td></tr>
+    <tr><td>E</td><td>Slots in which each validator votes one time</td><td>8, 16, 32</td></tr>
+    <tr><td>S</td><td>Subnets</td><td>16, 32, 64</td></tr>
+    <tr><td>K</td><td>Attestation aggregators per subnet</td><td>4</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Objects</h2>
+  <table>
+    <tr><th>Object</th><th class="n">Size</th><th class="n">Count per slot</th><th>Made by</th><th>Topic</th></tr>
+    <tr><td>Vote</td><td class="n">1,500 B</td><td class="n">N / E</td><td>Each validator that votes in the slot</td><td>Its subnet</td></tr>
+    <tr><td>Attestation aggregate</td><td class="n">300 KB</td><td class="n">S · K</td><td>K attestation aggregators per subnet</td><td>Its subnet. Sampling gets 1 per subnet to proof aggregator 1</td></tr>
+    <tr><td>Level-1 proof</td><td class="n">300 KB</td><td class="n">4 (S = 32, 64)</td><td>Proof aggregator 1</td><td>To proof aggregator 2</td></tr>
+    <tr><td>Merged aggregate</td><td class="n">300 KB</td><td class="n">1</td><td>Proof aggregator 2 (proof aggregator 1 if S = 16)</td><td>Global</td></tr>
+    <tr><td>Block</td><td class="n">300 KB</td><td class="n">1</td><td>Proposer</td><td>Global</td></tr>
+    <tr><td>Payload</td><td class="n">300 KB</td><td class="n">1</td><td>Builder</td><td>Global</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Volume per slot</h2>
+  <p class="note">One copy of each message. Gossip duplicates are not counted.</p>
+  <table>
+    <tr><th class="n">E</th><th class="n">S</th><th class="n">Votes</th><th class="n">Votes per subnet</th><th class="n">Votes, all subnets</th><th class="n">Votes, 1 subnet</th><th class="n">Attestation aggregates, 1 subnet</th><th class="n">Merged + block + payload</th></tr>
+    <tr><td class="n">8</td><td class="n">16</td><td class="n">125,000</td><td class="n">7,813</td><td class="n">187.5 MB</td><td class="n">11.7 MB</td><td class="n">1.2 MB</td><td class="n">0.9 MB</td></tr>
+    <tr><td class="n">8</td><td class="n">32</td><td class="n">125,000</td><td class="n">3,906</td><td class="n">187.5 MB</td><td class="n">5.9 MB</td><td class="n">1.2 MB</td><td class="n">0.9 MB</td></tr>
+    <tr><td class="n">8</td><td class="n">64</td><td class="n">125,000</td><td class="n">1,953</td><td class="n">187.5 MB</td><td class="n">2.9 MB</td><td class="n">1.2 MB</td><td class="n">0.9 MB</td></tr>
+    <tr class="group"><td class="n">16</td><td class="n">16</td><td class="n">62,500</td><td class="n">3,906</td><td class="n">93.8 MB</td><td class="n">5.9 MB</td><td class="n">1.2 MB</td><td class="n">0.9 MB</td></tr>
+    <tr><td class="n">16</td><td class="n">32</td><td class="n">62,500</td><td class="n">1,953</td><td class="n">93.8 MB</td><td class="n">2.9 MB</td><td class="n">1.2 MB</td><td class="n">0.9 MB</td></tr>
+    <tr><td class="n">16</td><td class="n">64</td><td class="n">62,500</td><td class="n">977</td><td class="n">93.8 MB</td><td class="n">1.5 MB</td><td class="n">1.2 MB</td><td class="n">0.9 MB</td></tr>
+    <tr class="group"><td class="n">32</td><td class="n">16</td><td class="n">31,250</td><td class="n">1,953</td><td class="n">46.9 MB</td><td class="n">2.9 MB</td><td class="n">1.2 MB</td><td class="n">0.9 MB</td></tr>
+    <tr><td class="n">32</td><td class="n">32</td><td class="n">31,250</td><td class="n">977</td><td class="n">46.9 MB</td><td class="n">1.5 MB</td><td class="n">1.2 MB</td><td class="n">0.9 MB</td></tr>
+    <tr><td class="n">32</td><td class="n">64</td><td class="n">31,250</td><td class="n">488</td><td class="n">46.9 MB</td><td class="n">0.7 MB</td><td class="n">1.2 MB</td><td class="n">0.9 MB</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Proof aggregation</h2>
+  <p class="note">One merge takes at most 16 child proofs (leanVM <code>MAX_RECURSIONS = 16</code>). Thus 64 → 1 in one level is not possible. Input is one copy. Times are linear scale from the measured 16 → 1.</p>
+  <table>
+    <tr><th class="n">S</th><th>Proof aggregator 1</th><th>Proof aggregator 2</th><th class="n">Time, laptop</th><th class="n">Time, AX42</th></tr>
+    <tr><td class="n">16</td><td>1 × (16 → 1), 4.8 MB in</td><td>—</td><td class="n">1.46 s</td><td class="n">1.33 s</td></tr>
+    <tr><td class="n">32</td><td>4 × (8 → 1), 2.4 MB in each</td><td>1 × (4 → 1), 1.2 MB in</td><td class="n">0.73 + 0.37 = 1.10 s + 1 hop</td><td class="n">0.67 + 0.33 = 1.00 s + 1 hop</td></tr>
+    <tr><td class="n">64</td><td>4 × (16 → 1), 4.8 MB in each</td><td>1 × (4 → 1), 1.2 MB in</td><td class="n">1.46 + 0.37 = 1.83 s + 1 hop</td><td class="n">1.33 + 0.33 = 1.66 s + 1 hop</td></tr>
+  </table>
+  <p class="note after">Final merge at the proposer or builder: merged aggregate + goldfish proof → 1 proof (2 → 1). Time: 0.18 s laptop, 0.17 s AX42. The block then has one proof. It still carries both claim lists (bitfield + message for each).</p>
+</section>
+
+<section>
+  <h2>Network time (S = 32, 8 ⇒ 4)</h2>
+  <p class="note">Time = 500 ms hop + data / bandwidth. 2 copies of each message. The receiver's download link is the limit.</p>
+  <table>
+    <tr><th>Step</th><th class="n">Data received</th><th class="n">25 Mbps</th><th class="n">50 Mbps</th><th class="n">100 Mbps</th></tr>
+    <tr><td>Votes → attestation aggregator (E = 8)</td><td class="n">11.7 MB</td><td class="n">4.25 s</td><td class="n">2.38 s</td><td class="n">1.44 s</td></tr>
+    <tr><td>Votes → attestation aggregator (E = 16)</td><td class="n">5.9 MB</td><td class="n">2.38 s</td><td class="n">1.44 s</td><td class="n">0.97 s</td></tr>
+    <tr><td>Votes → attestation aggregator (E = 32)</td><td class="n">2.9 MB</td><td class="n">1.44 s</td><td class="n">0.97 s</td><td class="n">0.73 s</td></tr>
+    <tr class="group"><td>8 attestation aggregates → proof aggregator 1</td><td class="n">4.8 MB</td><td class="n">2.04 s</td><td class="n">1.27 s</td><td class="n">0.88 s</td></tr>
+    <tr><td>4 level-1 proofs → proof aggregator 2</td><td class="n">2.4 MB</td><td class="n">1.27 s</td><td class="n">0.88 s</td><td class="n">0.69 s</td></tr>
+    <tr><td>Merged aggregate</td><td class="n">0.6 MB</td><td class="n">0.69 s</td><td class="n">0.60 s</td><td class="n">0.55 s</td></tr>
+    <tr><td>Block</td><td class="n">0.6 MB</td><td class="n">0.69 s</td><td class="n">0.60 s</td><td class="n">0.55 s</td></tr>
+    <tr><td>Payload</td><td class="n">0.6 MB</td><td class="n">0.69 s</td><td class="n">0.60 s</td><td class="n">0.55 s</td></tr>
+    <tr class="total first-total"><td>Total (E = 8)</td><td></td><td class="n">9.63 s</td><td class="n">6.32 s</td><td class="n">4.66 s</td></tr>
+    <tr class="total"><td>Total (E = 16)</td><td></td><td class="n">7.76 s</td><td class="n">5.38 s</td><td class="n">4.19 s</td></tr>
+    <tr class="total"><td>Total (E = 32)</td><td></td><td class="n">6.82 s</td><td class="n">4.91 s</td><td class="n">3.95 s</td></tr>
+  </table>
+  <p class="note after">Each total is 1 vote row + all rows below the vote rows, as 6 hops in sequence (3 s of hop latency). Compute time is not included.</p>
+</section>
+
+<section>
+  <h2>Measured compute</h2>
+  <p class="note">leanVM <code>29077b733</code>, experimental prover, <code>bins/leanvm/bench.sh</code>. Laptop: Ryzen 7 7840U, 8 cores, balanced power profile. Other machines: <a href="https://leanethereum.github.io/leanVM/">leanVM benchmarks</a>.</p>
+  <table>
+    <tr><th>Benchmark</th><th class="n">Threads</th><th class="n">Laptop</th><th class="n">AX42 (Ryzen 7 PRO 8700GE)</th><th class="n">M4 Max</th></tr>
+    <tr><td>Aggregation, 1,400 XMSS (209 KiB)</td><td class="n">8</td><td class="n">1.21 s</td><td class="n">1.12 s</td><td class="n">0.82 s</td></tr>
+    <tr><td>Aggregation, 1,400 XMSS (209 KiB)</td><td class="n">all</td><td class="n">1.21 s</td><td class="n">1.12 s</td><td class="n">0.75 s</td></tr>
+    <tr class="group"><td>Recursion 16 → 1 (303 KiB)</td><td class="n">8</td><td class="n">1.45 s</td><td class="n">1.32 s</td><td class="n">0.89 s</td></tr>
+    <tr><td>Recursion 16 → 1 (303 KiB)</td><td class="n">all</td><td class="n">1.46 s</td><td class="n">1.33 s</td><td class="n">0.83 s</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Open</h2>
+  <ul>
+    <li>Sampling strategy that gets 1 attestation aggregate from each subnet to proof aggregator 1.</li>
+    <li>Who is proof aggregator 1 and proof aggregator 2?</li>
+    <li>Goldfish votes need their own XMSS leaf range. The current PQ spec has none.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>
