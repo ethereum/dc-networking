@@ -167,6 +167,11 @@ needed; to re-tier together.*
   fast/slow-path designs.
   - Proposal: count a height as soon as 2/3 is in; don't wait for the end of
     the round.
+  - `human` (Yann, 2026-12-03, deciding on 32-slot rounds for the regular
+    path) "the fast progress is more like an optimistic thing". Read as: a
+    fast path meets it in good conditions, and the regular path is not held to
+    it (the agent's reading). The decision is in
+    [requirements](../design/requirements.md#round--timing).
 - **Enables a safety gadget.** `human` A safety gadget needs close to 100 % of votes
   to work. We want epochs where almost every vote lands.
   - Proposal: follows from the [incentives](../design/incentives.md).

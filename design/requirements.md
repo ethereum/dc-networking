@@ -33,10 +33,16 @@ problem this project exists to solve).
 - A **round** = one full voting pass of the validator set. A **subround** =
   the voting window of one cohort (a part of the validator set); subrounds are
   pipelined across slots.
-- Budget: **8-slot rounds are OK** (~96 s at 12 s slots); **4-slot rounds are
-  a stretch goal**, not necessary. In [poc.md](../poc/poc.md) milestone terms: a 4×
-  (8-slot) or 8× (4-slot) reduction of today's 32-slot per-validator voting
-  cadence.
+- Budget, **2026-12-03 (Yann), for PQ-DC: 32-slot rounds are fine for the
+  regular path.** His words: "the requirements should be changed because now
+  we're talking about PQ DC, so we're fine with 32-slot rounds, especially for
+  the regular path." Fast progress is left to a fast path: "the fast progress
+  is more like an optimistic thing". The analysis behind it is
+  [`research/strawman/`](../research/strawman/README.md#4-round-length-decided-on-2026-12-03).
+  - Was, 2026-07-20, set for BLS votes: **8-slot rounds are OK** (~96 s at
+    12 s slots); **4-slot rounds are a stretch goal**, not necessary. In
+    [poc.md](../poc/poc.md) milestone terms: a 4× (8-slot) or 8× (4-slot)
+    reduction of today's 32-slot per-validator voting cadence.
 - Invariant: a subround's votes are **aggregated in the next slot**; the
   vote-start offset X ∈ [0 s, 8 s] within the assigned slot is a tunable
   (latency ↔ healing/robustness).
