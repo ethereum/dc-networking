@@ -1,0 +1,271 @@
+# 1. Shape per slot (one subround per slot)
+V = 1,000,000, 8-slot rounds: 125,000 votes per slot, 1,953.1 per subnet of 64; 256 committees of 488.3 per slot; one PQ Gasper committee at this V: 1,953.1 signatures; the slot is 4 x a PQ Gasper slot
+V = 1,000,000, 32-slot rounds: 31,250 votes per slot, 488.3 per subnet of 64; 64 committees of 488.3 per slot; one PQ Gasper committee at this V: 1,953.1 signatures; the slot is 1 x a PQ Gasper slot
+V = 716,800, 8-slot rounds: 89,600 votes per slot, 1,400.0 per subnet of 64; 256 committees of 350.0 per slot; one PQ Gasper committee at this V: 1,400.0 signatures; the slot is 4 x a PQ Gasper slot
+V = 716,800, 32-slot rounds: 22,400 votes per slot, 350.0 per subnet of 64; 64 committees of 350.0 per slot; one PQ Gasper committee at this V: 1,400.0 signatures; the slot is 1 x a PQ Gasper slot
+
+# 2. Counts, bytes and work per slot, by design (good case / worst case where two figures)
+## V = 1,000,000, 8-slot rounds
+- Option 1 (d = k = 4, cube): 64 leaf aggregators of 7,812 signatures (4.00 x PQ Gasper's load); 500,000 signatures proved per slot (4 per vote)
+    topic every node joins: 64 senders admitted; 16 to 64 messages, 3.3 MiB to 13.1 MiB; 2.3 to 9.1 Mbit/s per copy, 10.3 to 41.1 Mbit/s at 4.5 copies; verify 0.16 to 1.34 s
+    proposer on global topic: 24 to 72 proofs with the head votes, 3 to 6 merge(s) in 2 to 2 level(s)
+- Option 1 at PQ Gasper's load (d = k = 1): 64 leaf aggregators of 1,953 signatures (1.00 x PQ Gasper's load); 125,000 signatures proved per slot (1 per vote)
+    topic every node joins: 64 senders admitted; 64 to 64 messages, 13.1 MiB to 13.1 MiB; 9.1 to 9.1 Mbit/s per copy, 41.1 to 41.1 Mbit/s at 4.5 copies; verify 0.64 to 1.34 s
+    proposer on global topic: 72 to 72 proofs with the head votes, 6 to 6 merge(s) in 2 to 2 level(s)
+- Option 2 (16 aggregation subnets, d = 1): 1,024 leaf aggregators of 1,953 signatures (1.00 x PQ Gasper's load); 2,000,000 signatures proved per slot (16 per vote)
+    topic every node joins: 24 senders admitted; 1 to 24 messages, 0.3 MiB to 7.1 MiB; 0.2 to 5.0 Mbit/s per copy, 0.9 to 22.3 Mbit/s at 4.5 copies; verify 0.01 to 0.50 s
+    topics only some nodes join: 16 of them, 64 to 64 leaf proofs each per slot, 13.1 MiB to 13.1 MiB each (9.1 to 9.1 Mbit/s per copy); all 16: 209.0 MiB to 209.0 MiB
+    merge level: 24 roles; a merger of a cover takes 64 to 64 proofs: 5 to 5 merge(s) in 2 level(s)
+    proposer on global topic: 9 to 9 proofs with the head votes, 1 to 1 merge(s) in 1 to 1 level(s)
+    proposer on one aggregation subnet: 72 to 72 proofs with the head votes, 6 to 6 merge(s) in 2 to 2 level(s)
+    proposer on all 16 aggregation subnets: 1032 to 1032 proofs with the head votes, 71 to 71 merge(s) in 3 to 3 level(s)
+- Option 2 with k = 4 (4 aggregation subnets, d = 1): 256 leaf aggregators of 1,953 signatures (1.00 x PQ Gasper's load); 500,000 signatures proved per slot (4 per vote)
+    topic every node joins: 24 senders admitted; 1 to 24 messages, 0.3 MiB to 7.1 MiB; 0.2 to 5.0 Mbit/s per copy, 0.9 to 22.3 Mbit/s at 4.5 copies; verify 0.01 to 0.50 s
+    topics only some nodes join: 4 of them, 64 to 64 leaf proofs each per slot, 13.1 MiB to 13.1 MiB each (9.1 to 9.1 Mbit/s per copy); all 4: 52.2 MiB to 52.2 MiB
+    merge level: 24 roles; a merger of a cover takes 64 to 64 proofs: 5 to 5 merge(s) in 2 level(s)
+    proposer on global topic: 9 to 9 proofs with the head votes, 1 to 1 merge(s) in 1 to 1 level(s)
+    proposer on one aggregation subnet: 72 to 72 proofs with the head votes, 6 to 6 merge(s) in 2 to 2 level(s)
+    proposer on all 4 aggregation subnets: 264 to 264 proofs with the head votes, 20 to 20 merge(s) in 3 to 3 level(s)
+- Weave draft v0: 256 leaf aggregators of 1,953 signatures (1.00 x PQ Gasper's load); 500,000 signatures proved per slot (4 per vote)
+    topic every node joins: 16 senders admitted; 4 to 16 messages, 1.2 MiB to 4.7 MiB; 0.8 to 3.3 Mbit/s per copy, 3.7 to 14.9 Mbit/s at 4.5 copies; verify 0.04 to 0.34 s
+    topics only some nodes join: 16 of them, 4 to 16 leaf proofs each per slot, 0.8 MiB to 3.3 MiB each (0.6 to 2.3 Mbit/s per copy); all 16: 13.1 MiB to 52.2 MiB
+    merge level: 16 roles; a merger of a cover takes 16 to 64 proofs: 1 to 5 merge(s) in 2 level(s)
+    proposer on global topic: 12 to 24 proofs with the head votes, 1 to 3 merge(s) in 1 to 2 level(s)
+- Baseline 1 carried over (upstream eip8453): 1,024 leaf aggregators of 488 signatures (0.25 x PQ Gasper's load); 500,000 signatures proved per slot (4 per vote)
+    topic every node joins: 1,024 senders admitted; 256 to 1024 messages, 52.2 MiB to 209.0 MiB; 36.5 to 146.1 Mbit/s per copy, 164.4 to 657.5 Mbit/s at 4.5 copies; verify 2.56 to 21.50 s
+    proposer on global topic: 264 to 1032 proofs with the head votes, 20 to 71 merge(s) in 3 to 3 level(s)
+  for scale: the votes of one of 64 subnets are 4.7 MiB per slot (3.3 Mbit/s per copy); a node on 2 subnets at 4.5 copies: 29.4 Mbit/s
+
+## V = 1,000,000, 32-slot rounds
+- Option 1 (d = k = 4, cube): 64 leaf aggregators of 1,953 signatures (1.00 x PQ Gasper's load); 125,000 signatures proved per slot (4 per vote)
+    topic every node joins: 64 senders admitted; 16 to 64 messages, 3.3 MiB to 13.1 MiB; 2.3 to 9.1 Mbit/s per copy, 10.3 to 41.1 Mbit/s at 4.5 copies; verify 0.16 to 1.34 s
+    proposer on global topic: 24 to 72 proofs with the head votes, 3 to 6 merge(s) in 2 to 2 level(s)
+- Option 2 (16 aggregation subnets, d = 4): 256 leaf aggregators of 1,953 signatures (1.00 x PQ Gasper's load); 500,000 signatures proved per slot (16 per vote)
+    topic every node joins: 24 senders admitted; 1 to 24 messages, 0.3 MiB to 7.1 MiB; 0.2 to 5.0 Mbit/s per copy, 0.9 to 22.3 Mbit/s at 4.5 copies; verify 0.01 to 0.50 s
+    topics only some nodes join: 16 of them, 16 to 16 leaf proofs each per slot, 3.3 MiB to 3.3 MiB each (2.3 to 2.3 Mbit/s per copy); all 16: 52.2 MiB to 52.2 MiB
+    merge level: 24 roles; a merger of a cover takes 16 to 16 proofs: 1 to 1 merge(s) in 1 level(s)
+    proposer on global topic: 9 to 9 proofs with the head votes, 1 to 1 merge(s) in 1 to 1 level(s)
+    proposer on one aggregation subnet: 24 to 24 proofs with the head votes, 3 to 3 merge(s) in 2 to 2 level(s)
+    proposer on all 16 aggregation subnets: 264 to 264 proofs with the head votes, 20 to 20 merge(s) in 3 to 3 level(s)
+- Option 2 with k = 4 (4 aggregation subnets, d = 4): 64 leaf aggregators of 1,953 signatures (1.00 x PQ Gasper's load); 125,000 signatures proved per slot (4 per vote)
+    topic every node joins: 24 senders admitted; 1 to 24 messages, 0.3 MiB to 7.1 MiB; 0.2 to 5.0 Mbit/s per copy, 0.9 to 22.3 Mbit/s at 4.5 copies; verify 0.01 to 0.50 s
+    topics only some nodes join: 4 of them, 16 to 16 leaf proofs each per slot, 3.3 MiB to 3.3 MiB each (2.3 to 2.3 Mbit/s per copy); all 4: 13.1 MiB to 13.1 MiB
+    merge level: 24 roles; a merger of a cover takes 16 to 16 proofs: 1 to 1 merge(s) in 1 level(s)
+    proposer on global topic: 9 to 9 proofs with the head votes, 1 to 1 merge(s) in 1 to 1 level(s)
+    proposer on one aggregation subnet: 24 to 24 proofs with the head votes, 3 to 3 merge(s) in 2 to 2 level(s)
+    proposer on all 4 aggregation subnets: 72 to 72 proofs with the head votes, 6 to 6 merge(s) in 2 to 2 level(s)
+- Baseline 1, PQ Gasper: 64 leaf aggregators of 1,953 signatures (1.00 x PQ Gasper's load); 125,000 signatures proved per slot (4 per vote)
+    topic every node joins: 64 senders admitted; 16 to 64 messages, 3.3 MiB to 13.1 MiB; 2.3 to 9.1 Mbit/s per copy, 10.3 to 41.1 Mbit/s at 4.5 copies; verify 0.16 to 1.34 s
+    proposer on global topic: 16 to 16 proofs with the head votes, 1 to 1 merge(s) in 1 to 1 level(s)
+  for scale: the votes of one of 64 subnets are 1.2 MiB per slot (0.8 Mbit/s per copy); a node on 2 subnets at 4.5 copies: 7.4 Mbit/s
+
+## V = 716,800, 8-slot rounds
+- Option 1 (d = k = 4, cube): 64 leaf aggregators of 5,600 signatures (4.00 x PQ Gasper's load); 358,400 signatures proved per slot (4 per vote)
+    topic every node joins: 64 senders admitted; 16 to 64 messages, 3.3 MiB to 13.1 MiB; 2.3 to 9.1 Mbit/s per copy, 10.3 to 41.1 Mbit/s at 4.5 copies; verify 0.16 to 1.34 s
+    proposer on global topic: 24 to 72 proofs with the head votes, 3 to 6 merge(s) in 2 to 2 level(s)
+- Option 1 at PQ Gasper's load (d = k = 1): 64 leaf aggregators of 1,400 signatures (1.00 x PQ Gasper's load); 89,600 signatures proved per slot (1 per vote)
+    topic every node joins: 64 senders admitted; 64 to 64 messages, 13.1 MiB to 13.1 MiB; 9.1 to 9.1 Mbit/s per copy, 41.1 to 41.1 Mbit/s at 4.5 copies; verify 0.64 to 1.34 s
+    proposer on global topic: 72 to 72 proofs with the head votes, 6 to 6 merge(s) in 2 to 2 level(s)
+- Option 2 (16 aggregation subnets, d = 1): 1,024 leaf aggregators of 1,400 signatures (1.00 x PQ Gasper's load); 1,433,600 signatures proved per slot (16 per vote)
+    topic every node joins: 24 senders admitted; 1 to 24 messages, 0.3 MiB to 7.1 MiB; 0.2 to 5.0 Mbit/s per copy, 0.9 to 22.3 Mbit/s at 4.5 copies; verify 0.01 to 0.50 s
+    topics only some nodes join: 16 of them, 64 to 64 leaf proofs each per slot, 13.1 MiB to 13.1 MiB each (9.1 to 9.1 Mbit/s per copy); all 16: 209.0 MiB to 209.0 MiB
+    merge level: 24 roles; a merger of a cover takes 64 to 64 proofs: 5 to 5 merge(s) in 2 level(s)
+    proposer on global topic: 9 to 9 proofs with the head votes, 1 to 1 merge(s) in 1 to 1 level(s)
+    proposer on one aggregation subnet: 72 to 72 proofs with the head votes, 6 to 6 merge(s) in 2 to 2 level(s)
+    proposer on all 16 aggregation subnets: 1032 to 1032 proofs with the head votes, 71 to 71 merge(s) in 3 to 3 level(s)
+- Option 2 with k = 4 (4 aggregation subnets, d = 1): 256 leaf aggregators of 1,400 signatures (1.00 x PQ Gasper's load); 358,400 signatures proved per slot (4 per vote)
+    topic every node joins: 24 senders admitted; 1 to 24 messages, 0.3 MiB to 7.1 MiB; 0.2 to 5.0 Mbit/s per copy, 0.9 to 22.3 Mbit/s at 4.5 copies; verify 0.01 to 0.50 s
+    topics only some nodes join: 4 of them, 64 to 64 leaf proofs each per slot, 13.1 MiB to 13.1 MiB each (9.1 to 9.1 Mbit/s per copy); all 4: 52.2 MiB to 52.2 MiB
+    merge level: 24 roles; a merger of a cover takes 64 to 64 proofs: 5 to 5 merge(s) in 2 level(s)
+    proposer on global topic: 9 to 9 proofs with the head votes, 1 to 1 merge(s) in 1 to 1 level(s)
+    proposer on one aggregation subnet: 72 to 72 proofs with the head votes, 6 to 6 merge(s) in 2 to 2 level(s)
+    proposer on all 4 aggregation subnets: 264 to 264 proofs with the head votes, 20 to 20 merge(s) in 3 to 3 level(s)
+- Weave draft v0: 256 leaf aggregators of 1,400 signatures (1.00 x PQ Gasper's load); 358,400 signatures proved per slot (4 per vote)
+    topic every node joins: 16 senders admitted; 4 to 16 messages, 1.2 MiB to 4.7 MiB; 0.8 to 3.3 Mbit/s per copy, 3.7 to 14.9 Mbit/s at 4.5 copies; verify 0.04 to 0.34 s
+    topics only some nodes join: 16 of them, 4 to 16 leaf proofs each per slot, 0.8 MiB to 3.3 MiB each (0.6 to 2.3 Mbit/s per copy); all 16: 13.1 MiB to 52.2 MiB
+    merge level: 16 roles; a merger of a cover takes 16 to 64 proofs: 1 to 5 merge(s) in 2 level(s)
+    proposer on global topic: 12 to 24 proofs with the head votes, 1 to 3 merge(s) in 1 to 2 level(s)
+- Baseline 1 carried over (upstream eip8453): 1,024 leaf aggregators of 350 signatures (0.25 x PQ Gasper's load); 358,400 signatures proved per slot (4 per vote)
+    topic every node joins: 1,024 senders admitted; 256 to 1024 messages, 52.2 MiB to 209.0 MiB; 36.5 to 146.1 Mbit/s per copy, 164.4 to 657.5 Mbit/s at 4.5 copies; verify 2.56 to 21.50 s
+    proposer on global topic: 264 to 1032 proofs with the head votes, 20 to 71 merge(s) in 3 to 3 level(s)
+  for scale: the votes of one of 64 subnets are 3.3 MiB per slot (2.3 Mbit/s per copy); a node on 2 subnets at 4.5 copies: 21.1 Mbit/s
+
+## V = 716,800, 32-slot rounds
+- Option 1 (d = k = 4, cube): 64 leaf aggregators of 1,400 signatures (1.00 x PQ Gasper's load); 89,600 signatures proved per slot (4 per vote)
+    topic every node joins: 64 senders admitted; 16 to 64 messages, 3.3 MiB to 13.1 MiB; 2.3 to 9.1 Mbit/s per copy, 10.3 to 41.1 Mbit/s at 4.5 copies; verify 0.16 to 1.34 s
+    proposer on global topic: 24 to 72 proofs with the head votes, 3 to 6 merge(s) in 2 to 2 level(s)
+- Option 2 (16 aggregation subnets, d = 4): 256 leaf aggregators of 1,400 signatures (1.00 x PQ Gasper's load); 358,400 signatures proved per slot (16 per vote)
+    topic every node joins: 24 senders admitted; 1 to 24 messages, 0.3 MiB to 7.1 MiB; 0.2 to 5.0 Mbit/s per copy, 0.9 to 22.3 Mbit/s at 4.5 copies; verify 0.01 to 0.50 s
+    topics only some nodes join: 16 of them, 16 to 16 leaf proofs each per slot, 3.3 MiB to 3.3 MiB each (2.3 to 2.3 Mbit/s per copy); all 16: 52.2 MiB to 52.2 MiB
+    merge level: 24 roles; a merger of a cover takes 16 to 16 proofs: 1 to 1 merge(s) in 1 level(s)
+    proposer on global topic: 9 to 9 proofs with the head votes, 1 to 1 merge(s) in 1 to 1 level(s)
+    proposer on one aggregation subnet: 24 to 24 proofs with the head votes, 3 to 3 merge(s) in 2 to 2 level(s)
+    proposer on all 16 aggregation subnets: 264 to 264 proofs with the head votes, 20 to 20 merge(s) in 3 to 3 level(s)
+- Option 2 with k = 4 (4 aggregation subnets, d = 4): 64 leaf aggregators of 1,400 signatures (1.00 x PQ Gasper's load); 89,600 signatures proved per slot (4 per vote)
+    topic every node joins: 24 senders admitted; 1 to 24 messages, 0.3 MiB to 7.1 MiB; 0.2 to 5.0 Mbit/s per copy, 0.9 to 22.3 Mbit/s at 4.5 copies; verify 0.01 to 0.50 s
+    topics only some nodes join: 4 of them, 16 to 16 leaf proofs each per slot, 3.3 MiB to 3.3 MiB each (2.3 to 2.3 Mbit/s per copy); all 4: 13.1 MiB to 13.1 MiB
+    merge level: 24 roles; a merger of a cover takes 16 to 16 proofs: 1 to 1 merge(s) in 1 level(s)
+    proposer on global topic: 9 to 9 proofs with the head votes, 1 to 1 merge(s) in 1 to 1 level(s)
+    proposer on one aggregation subnet: 24 to 24 proofs with the head votes, 3 to 3 merge(s) in 2 to 2 level(s)
+    proposer on all 4 aggregation subnets: 72 to 72 proofs with the head votes, 6 to 6 merge(s) in 2 to 2 level(s)
+- Baseline 1, PQ Gasper: 64 leaf aggregators of 1,400 signatures (1.00 x PQ Gasper's load); 89,600 signatures proved per slot (4 per vote)
+    topic every node joins: 64 senders admitted; 16 to 64 messages, 3.3 MiB to 13.1 MiB; 2.3 to 9.1 Mbit/s per copy, 10.3 to 41.1 Mbit/s at 4.5 copies; verify 0.16 to 1.34 s
+    proposer on global topic: 16 to 16 proofs with the head votes, 1 to 1 merge(s) in 1 to 1 level(s)
+  for scale: the votes of one of 64 subnets are 0.8 MiB per slot (0.6 Mbit/s per copy); a node on 2 subnets at 4.5 copies: 5.3 Mbit/s
+
+# 3. Time: proving per level against the slot, and the first block that can include a slot's votes
+vote at 6.0 s, collect 1.8 s, 1.0 s per handover, the proposer's merge before its slot starts
+reward kept by the attester when included 0 slot(s) after the first inclusion slot (slot i+1): 1.000 gross, 1.000 net of the fixed penalty
+reward kept by the attester when included 1 slot(s) after the first inclusion slot (slot i+2): 0.875 gross, 0.750 net of the fixed penalty
+reward kept by the attester when included 2 slot(s) after the first inclusion slot (slot i+3): 0.838 gross, 0.676 net of the fixed penalty
+reward kept by the attester when included 3 slot(s) after the first inclusion slot (slot i+4): 0.798 gross, 0.596 net of the fixed penalty
+## V = 1,000,000, 8-slot rounds
+- Option 1 (d = k = 4, cube), 32-core EPYC 9355P: leaf 2.0 s; global topic: proposer's own merges 1.1 s, ready 11.9 s, block of slot i+1
+- Option 1 (d = k = 4, cube), 8-core Ryzen 7 PRO 8700GE: leaf 8.1 s; global topic: proposer's own merges 4.6 s, ready 21.5 s, block of slot i+2
+- Option 1 (d = k = 4, cube), staking mini PC (upper figures): leaf 20.1 s; global topic: proposer's own merges 12.0 s, ready 40.9 s, block of slot i+4
+- Option 1 at PQ Gasper's load (d = k = 1), 32-core EPYC 9355P: leaf 0.5 s; global topic: proposer's own merges 2.3 s, ready 11.6 s, block of slot i+1
+- Option 1 at PQ Gasper's load (d = k = 1), 8-core Ryzen 7 PRO 8700GE: leaf 2.0 s; global topic: proposer's own merges 9.1 s, ready 19.9 s, block of slot i+2
+- Option 1 at PQ Gasper's load (d = k = 1), staking mini PC (upper figures): leaf 5.0 s; global topic: proposer's own merges 24.0 s, ready 37.8 s, block of slot i+4
+- Option 2 (16 aggregation subnets, d = 1), 32-core EPYC 9355P: leaf 0.5 s, merger 1.9 to 1.9 s; global topic: proposer's own merges 0.4 s, ready 12.6 s, block of slot i+2; one aggregation subnet: proposer's own merges 2.3 s, ready 11.6 s, block of slot i+1; all 16 aggregation subnets: proposer's own merges 27.0 s, ready 36.3 s, block of slot i+4
+- Option 2 (16 aggregation subnets, d = 1), 8-core Ryzen 7 PRO 8700GE: leaf 2.0 s, merger 7.6 to 7.6 s; global topic: proposer's own merges 1.5 s, ready 20.9 s, block of slot i+2; one aggregation subnet: proposer's own merges 9.1 s, ready 19.9 s, block of slot i+2; all 16 aggregation subnets: proposer's own merges 107.9 s, ready 118.7 s, block of slot i+10
+- Option 2 (16 aggregation subnets, d = 1), staking mini PC (upper figures): leaf 5.0 s, merger 20.0 to 20.0 s; global topic: proposer's own merges 4.0 s, ready 38.8 s, block of slot i+4; one aggregation subnet: proposer's own merges 24.0 s, ready 37.8 s, block of slot i+4; all 16 aggregation subnets: proposer's own merges 284.0 s, ready 297.8 s, block of slot i+25
+- Option 2 with k = 4 (4 aggregation subnets, d = 1), 32-core EPYC 9355P: leaf 0.5 s, merger 1.9 to 1.9 s; global topic: proposer's own merges 0.4 s, ready 12.6 s, block of slot i+2; one aggregation subnet: proposer's own merges 2.3 s, ready 11.6 s, block of slot i+1; all 4 aggregation subnets: proposer's own merges 7.6 s, ready 16.9 s, block of slot i+2
+- Option 2 with k = 4 (4 aggregation subnets, d = 1), 8-core Ryzen 7 PRO 8700GE: leaf 2.0 s, merger 7.6 to 7.6 s; global topic: proposer's own merges 1.5 s, ready 20.9 s, block of slot i+2; one aggregation subnet: proposer's own merges 9.1 s, ready 19.9 s, block of slot i+2; all 4 aggregation subnets: proposer's own merges 30.4 s, ready 41.2 s, block of slot i+4
+- Option 2 with k = 4 (4 aggregation subnets, d = 1), staking mini PC (upper figures): leaf 5.0 s, merger 20.0 to 20.0 s; global topic: proposer's own merges 4.0 s, ready 38.8 s, block of slot i+4; one aggregation subnet: proposer's own merges 24.0 s, ready 37.8 s, block of slot i+4; all 4 aggregation subnets: proposer's own merges 80.0 s, ready 93.8 s, block of slot i+8
+- Weave draft v0, 32-core EPYC 9355P: leaf 0.5 s, merger 0.4 to 1.9 s; global topic: proposer's own merges 0.4 s, ready 11.1 s, block of slot i+1
+- Weave draft v0, 8-core Ryzen 7 PRO 8700GE: leaf 2.0 s, merger 1.5 to 7.6 s; global topic: proposer's own merges 1.5 s, ready 14.9 s, block of slot i+2
+- Weave draft v0, staking mini PC (upper figures): leaf 5.0 s, merger 4.0 to 20.0 s; global topic: proposer's own merges 4.0 s, ready 22.8 s, block of slot i+2
+- Baseline 1 carried over (upstream eip8453), 32-core EPYC 9355P: leaf 0.1 s; global topic: proposer's own merges 7.6 s, ready 16.5 s, block of slot i+2
+- Baseline 1 carried over (upstream eip8453), 8-core Ryzen 7 PRO 8700GE: leaf 0.5 s; global topic: proposer's own merges 30.4 s, ready 39.7 s, block of slot i+4
+- Baseline 1 carried over (upstream eip8453), staking mini PC (upper figures): leaf 1.3 s; global topic: proposer's own merges 80.0 s, ready 90.1 s, block of slot i+8
+
+## V = 1,000,000, 32-slot rounds
+- Option 1 (d = k = 4, cube), 32-core EPYC 9355P: leaf 0.5 s; global topic: proposer's own merges 1.1 s, ready 10.4 s, block of slot i+1
+- Option 1 (d = k = 4, cube), 8-core Ryzen 7 PRO 8700GE: leaf 2.0 s; global topic: proposer's own merges 4.6 s, ready 15.4 s, block of slot i+2
+- Option 1 (d = k = 4, cube), staking mini PC (upper figures): leaf 5.0 s; global topic: proposer's own merges 12.0 s, ready 25.8 s, block of slot i+3
+- Option 2 (16 aggregation subnets, d = 4), 32-core EPYC 9355P: leaf 0.5 s, merger 0.4 to 0.4 s; global topic: proposer's own merges 0.4 s, ready 11.1 s, block of slot i+1; one aggregation subnet: proposer's own merges 1.1 s, ready 10.4 s, block of slot i+1; all 16 aggregation subnets: proposer's own merges 7.6 s, ready 16.9 s, block of slot i+2
+- Option 2 (16 aggregation subnets, d = 4), 8-core Ryzen 7 PRO 8700GE: leaf 2.0 s, merger 1.5 to 1.5 s; global topic: proposer's own merges 1.5 s, ready 14.9 s, block of slot i+2; one aggregation subnet: proposer's own merges 4.6 s, ready 15.4 s, block of slot i+2; all 16 aggregation subnets: proposer's own merges 30.4 s, ready 41.2 s, block of slot i+4
+- Option 2 (16 aggregation subnets, d = 4), staking mini PC (upper figures): leaf 5.0 s, merger 4.0 to 4.0 s; global topic: proposer's own merges 4.0 s, ready 22.8 s, block of slot i+2; one aggregation subnet: proposer's own merges 12.0 s, ready 25.8 s, block of slot i+3; all 16 aggregation subnets: proposer's own merges 80.0 s, ready 93.8 s, block of slot i+8
+- Option 2 with k = 4 (4 aggregation subnets, d = 4), 32-core EPYC 9355P: leaf 0.5 s, merger 0.4 to 0.4 s; global topic: proposer's own merges 0.4 s, ready 11.1 s, block of slot i+1; one aggregation subnet: proposer's own merges 1.1 s, ready 10.4 s, block of slot i+1; all 4 aggregation subnets: proposer's own merges 2.3 s, ready 11.6 s, block of slot i+1
+- Option 2 with k = 4 (4 aggregation subnets, d = 4), 8-core Ryzen 7 PRO 8700GE: leaf 2.0 s, merger 1.5 to 1.5 s; global topic: proposer's own merges 1.5 s, ready 14.9 s, block of slot i+2; one aggregation subnet: proposer's own merges 4.6 s, ready 15.4 s, block of slot i+2; all 4 aggregation subnets: proposer's own merges 9.1 s, ready 19.9 s, block of slot i+2
+- Option 2 with k = 4 (4 aggregation subnets, d = 4), staking mini PC (upper figures): leaf 5.0 s, merger 4.0 to 4.0 s; global topic: proposer's own merges 4.0 s, ready 22.8 s, block of slot i+2; one aggregation subnet: proposer's own merges 12.0 s, ready 25.8 s, block of slot i+3; all 4 aggregation subnets: proposer's own merges 24.0 s, ready 37.8 s, block of slot i+4
+- Baseline 1, PQ Gasper, 32-core EPYC 9355P: leaf 0.5 s; global topic: proposer's own merges 0.4 s, ready 9.7 s, block of slot i+1 (PQ Gasper itself waits 2 slots: MIN_ATTESTATION_INCLUSION_DELAY_PQ)
+- Baseline 1, PQ Gasper, 8-core Ryzen 7 PRO 8700GE: leaf 2.0 s; global topic: proposer's own merges 1.5 s, ready 12.3 s, block of slot i+2 (PQ Gasper itself waits 2 slots: MIN_ATTESTATION_INCLUSION_DELAY_PQ)
+- Baseline 1, PQ Gasper, staking mini PC (upper figures): leaf 5.0 s; global topic: proposer's own merges 4.0 s, ready 17.8 s, block of slot i+2 (PQ Gasper itself waits 2 slots: MIN_ATTESTATION_INCLUSION_DELAY_PQ)
+
+# 4. DoS resilience: roles per slot to silence (aggregators known), and a vote without an honest path
+more than a third of a slot: 22 of 64 subnets
+Option 1, cube layers (d = k = 4, 64 roles): one vote 4; finality: attack found at 37 (the dispersed note's exact value is 37; the pq spec's layout of the same 64 roles: 24)
+Option 1 at 8-slot rounds and PQ Gasper's load: d = k = 1 gives one vote 1 and finality 22; d = k = 2 on a ring (2x the load) gives one vote 2 and finality: attack found at 23
+Option 2, a proposer on all 16 aggregation subnets: one vote 16; finality at 8-slot rounds (d = 1, 16 per subnet): 352
+  at 32-slot rounds (d = 4, 16 shuffled layers, 256 roles): at least 162 for all but 1e-9 of shuffles, attack found at 174
+Option 2, a proposer on one aggregation subnet: one vote 1; finality 22 at 8-slot rounds, 6 at 32-slot rounds
+Option 2, a proposer on the global topic only: one vote min(16 leaves, 24 senders) = 16; finality 24 (all 16 publishers and 8 past proposers), or 16 if no past proposer aggregates
+Option 2 with k = 4, 8-slot rounds: one vote 4; a proposer on the 4 aggregation subnets 88; on one of them 22; on the global topic only at least 24 (16 publishers and 8 past proposers that read the aggregation subnets), 16 without them
+Option 2 with k = 4, 32-slot rounds: one vote 4; a proposer on the 4 aggregation subnets 37; on one of them 6; on the global topic only at least 24 (16 publishers and 8 past proposers that read the aggregation subnets), 16 without them
+a vote without an honest path, each role faulty with probability 1/3, independently:
+  k = 4 (Option 1, Weave leaves, baseline 1): 1.234568 %
+  k = 1 (Option 1 at PQ Gasper's load, 8-slot rounds): 33.333333 %
+  k = 2: 11.111111 %
+  Option 2, proposer on all 16 aggregation subnets: 0.000002 %
+  Option 2, proposer on one aggregation subnet: 33.333333 %
+  Option 2, global only, the 8 past proposers read everything: 0.000004 %
+  Option 2, global only, no past proposer aggregates: 0.008235 %
+  Option 2 with k = 4, global only, past proposers read the aggregation subnets: 1.234587 %
+  Option 2 with k = 4, global only, no past proposer aggregates: 1.361091 %
+  Weave v0 on the merged path: 4 leaves or 4 mergers: 2.453894 %
+from the repo, for comparison (not recomputed): baseline 1 one vote 4, finality 24; baseline 0 16 and 352; upstream carry-over 4 and 344; Weave v0 4, and 88 leaves or 12 mergers (weave/budget.py)
+
+# 5. What bounds each topic's load (item 4: voluntary aggregation and the 16 + 8 rule)
+V = 1,000,000, 8-slot rounds:
+  Option 2 global topic, one message per sender and slot: 24 x (303 KiB + 16 KiB) = 7.5 MiB, verify at most 0.50 s per node
+  Option 2 aggregation subnet: 64 senders x (209 KiB + 16 KiB) = 14.1 MiB
+  Option 1 global topic: 64 x (209 KiB + 16 KiB) = 14.1 MiB
+  a sender set open to all, bounded by content only ('adds a new signer'): up to 125,000 messages a slot, one per vote; verifying them takes 1,250 to 2,625 s of CPU per node and slot, against 12 s; their proofs alone are 24.9 GiB
+V = 1,000,000, 32-slot rounds:
+  Option 2 global topic, one message per sender and slot: 24 x (303 KiB + 16 KiB) = 7.5 MiB, verify at most 0.50 s per node
+  Option 2 aggregation subnet: 16 senders x (209 KiB + 16 KiB) = 3.5 MiB
+  Option 1 global topic: 64 x (209 KiB + 16 KiB) = 14.1 MiB
+  a sender set open to all, bounded by content only ('adds a new signer'): up to 31,250 messages a slot, one per vote; verifying them takes 312 to 656 s of CPU per node and slot, against 12 s; their proofs alone are 6.2 GiB
+
+# 6. 'Aggregators propagate blobs': proofs as blob data, 126,976 usable bytes per blob, 21 blobs per block today
+a leaf proof takes 2 blobs, a merged proof 3
+  V = 1,000,000, 8-slot rounds, Option 1 (d = k = 4, cube): the global topic's 16 to 64 proofs are 32 to 128 blobs per slot
+  V = 1,000,000, 8-slot rounds, Option 1 at PQ Gasper's load (d = k = 1): the global topic's 64 to 64 proofs are 128 to 128 blobs per slot
+  V = 1,000,000, 8-slot rounds, Option 2 (16 aggregation subnets, d = 1): the global topic's 1 to 24 proofs are 3 to 72 blobs per slot
+  V = 1,000,000, 8-slot rounds, Option 2 with k = 4 (4 aggregation subnets, d = 1): the global topic's 1 to 24 proofs are 3 to 72 blobs per slot
+  V = 1,000,000, 8-slot rounds, Weave draft v0: the global topic's 4 to 16 proofs are 12 to 48 blobs per slot
+  V = 1,000,000, 8-slot rounds, Baseline 1 carried over (upstream eip8453): the global topic's 256 to 1024 proofs are 512 to 2048 blobs per slot
+  V = 1,000,000, 32-slot rounds, Option 1 (d = k = 4, cube): the global topic's 16 to 64 proofs are 32 to 128 blobs per slot
+  V = 1,000,000, 32-slot rounds, Option 2 (16 aggregation subnets, d = 4): the global topic's 1 to 24 proofs are 3 to 72 blobs per slot
+  V = 1,000,000, 32-slot rounds, Option 2 with k = 4 (4 aggregation subnets, d = 4): the global topic's 1 to 24 proofs are 3 to 72 blobs per slot
+  V = 1,000,000, 32-slot rounds, Baseline 1, PQ Gasper: the global topic's 16 to 64 proofs are 32 to 128 blobs per slot
+
+# 7. Places in a block under the reference's in-order merge (a block has 16); a merge that unites needs 1
+  Option 1, 32-slot rounds, the 16 proofs of layer 1 (lines of consecutive committees): 1
+  Option 1, 32-slot rounds, the 16 proofs of layer 2: 4
+  Option 1, 32-slot rounds, the 16 proofs of layer 3: 16
+  Option 1, 32-slot rounds, the 16 proofs of layer 4: 16
+  Option 1, 32-slot rounds, all 64 proofs: 37
+  Option 2 shapes, 8-slot rounds, subnet = index mod 64, as the reference maps (with 64 for 16): one layer's 64 leaf proofs need 64
+  Option 2 shapes, 8-slot rounds, subnet = index // 4, a subnet's committees next to one another: one layer's 64 leaf proofs need 1
+
+# 1. What the cap allows
+8 subrounds per round: cap 128.0 KiB (128 kB with kB = 1,000 B, 2.3 % fewer bytes)
+  V = 1,000,000: a subround has 125,000 validators, 15.3 KiB of raw bits for one vote value; the cap holds 8.39 such raw bitlists; a full bitlist of V is 125,000 B
+  V = 716,800: a subround has 89,600 validators, 10.9 KiB of raw bits for one vote value; the cap holds 11.70 such raw bitlists; a full bitlist of V is 89,600 B
+16 subrounds per round: cap 64.0 KiB (64 kB with kB = 1,000 B, 2.3 % fewer bytes)
+  V = 1,000,000: a subround has 62,500 validators, 7.6 KiB of raw bits for one vote value; the cap holds 8.39 such raw bitlists; a full bitlist of V is 125,000 B
+  V = 716,800: a subround has 44,800 validators, 5.5 KiB of raw bits for one vote value; the cap holds 11.70 such raw bitlists; a full bitlist of V is 89,600 B
+32 subrounds per round: cap 32.0 KiB (32 kB with kB = 1,000 B, 2.3 % fewer bytes)
+  V = 1,000,000: a subround has 31,250 validators, 3.8 KiB of raw bits for one vote value; the cap holds 8.39 such raw bitlists; a full bitlist of V is 125,000 B
+  V = 716,800: a subround has 22,400 validators, 2.7 KiB of raw bits for one vote value; the cap holds 11.70 such raw bitlists; a full bitlist of V is 89,600 B
+
+# 2. What one block has to carry against the cap: the subrounds that completed since the last block
+scenarios (assumptions): one target at participation 99 / 95 / 90 / 80 / 67 %; forked: 8 targets at 90 % + 7 x 1 %, 3 % absent; split: 8 targets of 12.5 % each, none absent
+V = 1,000,000, 8-slot rounds, 8 subrounds per round (1 per slot), cap 128.0 KiB: 125,000 new votes; 8 targets raw 122.7 KiB = 96 % of the cap; forked at its floor 16.4 KiB = 13 %; split 8 ways 67.0 KiB = 52 %; one target at 95 %: 4.5 KiB, so 28.8 such blocks' worth fit at the floor, 8.3 raw
+V = 1,000,000, 8-slot rounds, 16 subrounds per round (2 per slot), cap 64.0 KiB: 125,000 new votes; 8 targets raw 123.4 KiB = 193 % of the cap; forked at its floor 17.1 KiB = 27 %; split 8 ways 67.7 KiB = 106 %; one target at 95 %: 4.5 KiB, so 14.1 such blocks' worth fit at the floor, 4.2 raw
+V = 1,000,000, 8-slot rounds, 32 subrounds per round (4 per slot), cap 32.0 KiB: 125,000 new votes; 8 targets raw 124.7 KiB = 390 % of the cap; forked at its floor 18.4 KiB = 58 %; split 8 ways 69.0 KiB = 216 %; one target at 95 %: 4.7 KiB, so 6.8 such blocks' worth fit at the floor, 2.1 raw
+V = 1,000,000, 32-slot rounds, 8 subrounds per round (0.25 per slot), cap 128.0 KiB: 125,000 new votes; 8 targets raw 122.7 KiB = 96 % of the cap; forked at its floor 16.4 KiB = 13 %; split 8 ways 67.0 KiB = 52 %; one target at 95 %: 4.5 KiB, so 28.8 such blocks' worth fit at the floor, 8.3 raw
+V = 1,000,000, 32-slot rounds, 16 subrounds per round (0.5 per slot), cap 64.0 KiB: 62,500 new votes; 8 targets raw 61.7 KiB = 96 % of the cap; forked at its floor 8.5 KiB = 13 %; split 8 ways 33.8 KiB = 53 %; one target at 95 %: 2.3 KiB, so 28.2 such blocks' worth fit at the floor, 8.3 raw
+V = 1,000,000, 32-slot rounds, 32 subrounds per round (1 per slot), cap 32.0 KiB: 31,250 new votes; 8 targets raw 31.2 KiB = 97 % of the cap; forked at its floor 4.6 KiB = 14 %; split 8 ways 17.2 KiB = 54 %; one target at 95 %: 1.2 KiB, so 27.2 such blocks' worth fit at the floor, 8.2 raw
+V = 716,800, 8-slot rounds, 8 subrounds per round (1 per slot), cap 128.0 KiB: 89,600 new votes; 8 targets raw 88.2 KiB = 69 % of the cap; forked at its floor 12.0 KiB = 9 %; split 8 ways 48.2 KiB = 38 %; one target at 95 %: 3.2 KiB, so 39.8 such blocks' worth fit at the floor, 11.6 raw
+V = 716,800, 8-slot rounds, 16 subrounds per round (2 per slot), cap 64.0 KiB: 89,600 new votes; 8 targets raw 88.8 KiB = 139 % of the cap; forked at its floor 12.6 KiB = 20 %; split 8 ways 48.9 KiB = 76 %; one target at 95 %: 3.3 KiB, so 19.4 such blocks' worth fit at the floor, 5.8 raw
+V = 716,800, 8-slot rounds, 32 subrounds per round (4 per slot), cap 32.0 KiB: 89,600 new votes; 8 targets raw 90.1 KiB = 282 % of the cap; forked at its floor 13.9 KiB = 44 %; split 8 ways 50.2 KiB = 157 %; one target at 95 %: 3.5 KiB, so 9.2 such blocks' worth fit at the floor, 2.9 raw
+V = 716,800, 32-slot rounds, 8 subrounds per round (0.25 per slot), cap 128.0 KiB: 89,600 new votes; 8 targets raw 88.2 KiB = 69 % of the cap; forked at its floor 12.0 KiB = 9 %; split 8 ways 48.2 KiB = 38 %; one target at 95 %: 3.2 KiB, so 39.8 such blocks' worth fit at the floor, 11.6 raw
+V = 716,800, 32-slot rounds, 16 subrounds per round (0.5 per slot), cap 64.0 KiB: 44,800 new votes; 8 targets raw 44.4 KiB = 69 % of the cap; forked at its floor 6.3 KiB = 10 %; split 8 ways 24.4 KiB = 38 %; one target at 95 %: 1.6 KiB, so 38.8 such blocks' worth fit at the floor, 11.5 raw
+V = 716,800, 32-slot rounds, 32 subrounds per round (1 per slot), cap 32.0 KiB: 22,400 new votes; 8 targets raw 22.5 KiB = 70 % of the cap; forked at its floor 3.5 KiB = 11 %; split 8 ways 12.5 KiB = 39 %; one target at 95 %: 0.9 KiB, so 37.0 such blocks' worth fit at the floor, 11.4 raw
+per block of 125,000 / 31,250 new votes (8- / 32-slot rounds at V = 1,000,000), one target:
+  125,000: raw 15.3 KiB; 99 %: floor 1.2 KiB, plain code 2.6 KiB, 95 %: floor 4.4 KiB, plain code 13.0 KiB, 90 %: floor 7.2 KiB, plain code 15.3 KiB, 80 %: floor 11.0 KiB, plain code 15.3 KiB, 67 %: floor 14.0 KiB, plain code 15.3 KiB
+  125,000: forked, 8 targets: joint floor 11.5 KiB, one bitfield per target 15.8 KiB; split 8 ways: joint floor 45.8 KiB, one bitfield per target 66.4 KiB
+  31,250: raw 3.8 KiB; 99 %: floor 0.3 KiB, plain code 0.6 KiB, 95 %: floor 1.1 KiB, plain code 2.9 KiB, 90 %: floor 1.8 KiB, plain code 3.8 KiB, 80 %: floor 2.8 KiB, plain code 3.8 KiB, 67 %: floor 3.5 KiB, plain code 3.8 KiB
+  31,250: forked, 8 targets: joint floor 2.9 KiB, one bitfield per target 3.9 KiB; split 8 ways: joint floor 11.4 KiB, one bitfield per target 16.6 KiB
+an intermediate (leaf) aggregate at V = 1,000,000: 1,953 signers, raw bits 244 B per vote value, 67 such vote values raw in 16 KiB
+an intermediate (leaf) aggregate at V = 716,800: 1,400 signers, raw bits 175 B per vote value, 93 such vote values raw in 16 KiB
+
+# 3. Item 6 b): can the cap make progress wait for a large majority?
+V = 1,000,000, 8-slot rounds, one slot's votes, one target, floor: 10 %: 7.2 KiB, 33 %: 14.0 KiB, 50 %: 15.3 KiB, 67 %: 14.0 KiB, 90 %: 7.2 KiB, 99 %: 1.2 KiB
+V = 1,000,000, 32-slot rounds, one slot's votes, one target, floor: 10 %: 1.8 KiB, 33 %: 3.5 KiB, 50 %: 3.8 KiB, 67 %: 3.5 KiB, 90 %: 1.8 KiB, 99 %: 0.3 KiB
+V = 716,800, 8-slot rounds, one slot's votes, one target, floor: 10 %: 5.1 KiB, 33 %: 10.0 KiB, 50 %: 10.9 KiB, 67 %: 10.0 KiB, 90 %: 5.1 KiB, 99 %: 0.9 KiB
+V = 716,800, 32-slot rounds, one slot's votes, one target, floor: 10 %: 1.3 KiB, 33 %: 2.5 KiB, 50 %: 2.7 KiB, 67 %: 2.5 KiB, 90 %: 1.3 KiB, 99 %: 0.2 KiB
+the floor is the same at p and 1 - p, largest at 50 %, and grows with every extra target and backlog slot
+
+# 4. Item 6 d): the worst case of many vote values
+V = 1,000,000: a committee has 488.3 members, so at most 489 vote values in one committee (2^20 / 2^11 = 512); the smallest entry, one vote with its data: 86 B
+  cap 128.0 KiB (8 subrounds): up to 1,524 distinct (data, committee) entries in one block, each its own signed message and proof statement
+  cap 64.0 KiB (16 subrounds): up to 762 distinct (data, committee) entries in one block, each its own signed message and proof statement
+  cap 32.0 KiB (32 subrounds): up to 381 distinct (data, committee) entries in one block, each its own signed message and proof statement
+  reference: at most 16 vote values (data and round) per block; an attestation marks at most 268 committees of 488 or 489 members, so at most 4,288 statements per block; raw bits at most 256 KiB plus 16 x (256 + 81 + 16) B of committee bits, data, round and epoch
+V = 716,800: a committee has 350.0 members, so at most 350 vote values in one committee (2^20 / 2^11 = 512); the smallest entry, one vote with its data: 86 B
+  cap 128.0 KiB (8 subrounds): up to 1,524 distinct (data, committee) entries in one block, each its own signed message and proof statement
+  cap 64.0 KiB (16 subrounds): up to 762 distinct (data, committee) entries in one block, each its own signed message and proof statement
+  cap 32.0 KiB (32 subrounds): up to 381 distinct (data, committee) entries in one block, each its own signed message and proof statement
+  reference: at most 16 vote values (data and round) per block; an attestation marks at most 374 committees of 350 members, so at most 5,984 statements per block; raw bits at most 256 KiB plus 16 x (256 + 81 + 16) B of committee bits, data, round and epoch
+
+# 5. The reference's limits against one slot's votes
+V = 1,000,000, 8-slot rounds: a slot's 256 committees have 125,000 members; one vote value of one slot takes 1 attestation(s); one attestation holds 1 slot(s) of one value if they share a round; 8 values of one slot take 8 of the block's 16; 2,048 statements for 8 values
+V = 1,000,000, 32-slot rounds: a slot's 64 committees have 31,250 members; one vote value of one slot takes 1 attestation(s); one attestation holds 4 slot(s) of one value if they share a round; 8 values of one slot take 8 of the block's 16; 512 statements for 8 values
+V = 716,800, 8-slot rounds: a slot's 256 committees have 89,600 members; one vote value of one slot takes 1 attestation(s); one attestation holds 1 slot(s) of one value if they share a round; 8 values of one slot take 8 of the block's 16; 2,048 statements for 8 values
+V = 716,800, 32-slot rounds: a slot's 64 committees have 22,400 members; one vote value of one slot takes 1 attestation(s); one attestation holds 5 slot(s) of one value if they share a round; 8 values of one slot take 8 of the block's 16; 512 statements for 8 values
+one round per aggregate: with 8-slot rounds a block that holds slots of two rounds needs separate attestations for them
+

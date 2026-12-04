@@ -1,0 +1,201 @@
+
+====================================================================================================
+1. REVENUE PREMISE: what share of a proposer's revenue is vote inclusion
+====================================================================================================
+1a PQ Gasper (Altair weights, no sync committee), 44.2 M ETH, 12 s slots [B]:
+   one slot's votes pay the proposer 0.0506 ETH (head 0.0131, source 0.0131, target 0.0244)
+   share of a proposal's revenue with the median bid (0.0089 ETH): 85.0%
+   share of a proposal's revenue with the mean bid (0.0316 ETH): 61.6%
+
+1b PQ-DC reference spec [S], SLOTS_PER_ROUND 8, ROUND_REWARD_FACTOR 16, 12 s slots:
+   base reward per increment per round      76 gwei
+   head-vote inclusion reward per seat      51,257 gwei
+   proposer, FG inclusion (2 parts, net)    0.0394 ETH/slot (gross 0.0787, fixed penalty 0.0394)
+   proposer, FG inclusion (target only)     0.0197 ETH/slot
+   proposer, head-vote inclusion, 512 seats 0.0262 ETH/slot
+   proposer, consensus total                0.0656 ETH/slot
+   FG share of the consensus part           60.0%  (target only: 42.9%)
+   with the median bid 0.0089: FG 52.8% of the proposal, FG + head 88.1%; FG alone = 4.4x the bid
+   with the mean   bid 0.0316: FG 40.5% of the proposal, FG + head 67.5%; FG alone = 1.2x the bid
+   share of winning bids below FG inclusion alone: not computable from [B] (it gives the share below 0.0506 and 0.0131 ETH only)
+   all FG + head issuance per slot          0.4068 ETH; proposer share 16.1% (= (6+4)/62)
+   attester APR, 32 ETH (FG + head)          2.03%
+
+1c proposer FG net per slot vs share p of the slot's duties it includes (penalty for every duty, settle_fg_slot):
+   p = 1.00: +0.0394 ETH = +100% of the maximum
+   p = 0.99: +0.0386 ETH = +98% of the maximum
+   p = 0.95: +0.0354 ETH = +90% of the maximum
+   p = 0.90: +0.0315 ETH = +80% of the maximum
+   p = 0.80: +0.0236 ETH = +60% of the maximum
+   p = 0.50: +0.0000 ETH = +0% of the maximum
+   p = 0.00: -0.0394 ETH = -100% of the maximum
+   (a missed block: -0.0394 ETH, the penalty on every duty with nothing against it)
+
+1d round length (per slot, 12 s slots):
+    8-slot rounds, RRF 16 (reference                   ): FG 0.0394, head 0.0262, FG share of consensus 60.0%, of consensus + mean bid 40.5%
+   32-slot rounds, RRF 16 (RRF unchanged               ): FG 0.0098, head 0.0066, FG share of consensus 60.0%, of consensus + mean bid 20.5%
+   32-slot rounds, RRF 64 (RRF scaled to keep issuance ): FG 0.0394, head 0.0262, FG share of consensus 60.0%, of consensus + mean bid 40.5%
+   FG_REWARD_WINDOW 16 slots covers 2.0 rounds of 8 slots, 0.5 of 32 slots
+
+1e slot length (issuance per second kept; MEV per slot ~ (s/12)^a):
+   s = 12 s: FG 0.0394 ETH/slot, head 0.0262; FG share with mean MEV, a=1.0: 40.5%; FG share with mean MEV, a=0.5: 40.5%;
+   s =  8 s: FG 0.0262 ETH/slot, head 0.0175; FG share with mean MEV, a=1.0: 40.5%; FG share with mean MEV, a=0.5: 37.7%;
+   s =  6 s: FG 0.0197 ETH/slot, head 0.0131; FG share with mean MEV, a=1.0: 40.5%; FG share with mean MEV, a=0.5: 35.7%;
+   s =  4 s: FG 0.0131 ETH/slot, head 0.0087; FG share with mean MEV, a=1.0: 40.5%; FG share with mean MEV, a=0.5: 32.7%;
+
+1f late inclusion [S] get_fg_rewards, fraction of the prompt gross (target vote, base 1e9 gwei):
+   prompt: attester gross 0.7500 b, proposer gross 0.09375 b; fixed penalty attester 0.3750 b, proposer 0.04688 b
+   delay d   attester   proposer   proposer/attester (prompt ratio 0.125)
+         1     0.8750     0.5000      0.071
+         2     0.8378     0.2637      0.039
+         3     0.7979     0.1507      0.024
+         4     0.7518     0.0986      0.016
+         6     0.6316     0.0666      0.013
+         8     0.4710     0.0578      0.015
+        10     0.2875     0.0436      0.019
+        12     0.1217     0.0224      0.023
+        14     0.0214     0.0046      0.027
+        15     0.0032     0.0007      0.029
+        16     0.0000     0.0000      0.000
+   what a late proposer earns for 1 % of one slot's duties (2 parts, 12 s slots):
+   d =  1: 3.94e-04 ETH (prompt gross 7.87e-04)
+   d =  2: 2.08e-04 ETH (prompt gross 7.87e-04)
+   d =  4: 7.76e-05 ETH (prompt gross 7.87e-04)
+   d =  8: 4.55e-05 ETH (prompt gross 7.87e-04)
+   d = 12: 1.76e-05 ETH (prompt gross 7.87e-04)
+
+====================================================================================================
+2. PER-SLOT FG INCLUSION REVENUE UNDER O0-O5 (R5 = item 5 read on the schedule; Q = recommended quota)
+====================================================================================================
+Mean per-slot FG budget V(s) = 0.0394 ETH x s/12 (1b, A2). R5: Yann's item 5 read on the schedule (delta 0).
+Q: the quota rule of section 5 with delta 0 and 64 committees per subround.
+case          s subr/slot | R5 min R5 max  R5 CV 0-slots  R5 ETH min-max |   Q CV | note
+O0 R=8       12     0.125 |  0.000  8.000  2.646   87.5%  0.0000-0.3149 | 0.0000 | all at once, 8-slot rounds
+O0 R=32      12     0.031 |  0.000 32.000  5.568   96.9%  0.0000-1.2597 | 0.0000 | all at once, 32-slot rounds
+O1           12     1.000 |  1.000  1.000  0.000    0.0%  0.0394-0.0394 | 0.0000 | reference spec: subround = slot
+O1 6s         6     1.000 |  1.000  1.000  0.000    0.0%  0.0197-0.0197 | 0.0000 | subround = slot at 6 s
+O2 k=2       12     1.000 |  1.000  1.000  0.000    0.0%  0.0394-0.0394 | 0.0000 | one per slot, lasts 2 slots
+O2 k=3 4s     4     1.000 |  1.000  1.000  0.000    0.0%  0.0131-0.0131 | 0.0000 | one per slot, lasts 3 slots of 4 s
+O3 m=3       12     3.000 |  1.000  1.000  0.000    0.0%  0.0394-0.0394 | 0.0000 | Q19 clock: 4 s units, 12 s slots
+Q17          12     2.875 |  0.696  1.043  0.115    0.0%  0.0274-0.0411 | 0.0000 | Q17: 23 units, slot-aligned round
+O4 c4 s10    10     2.500 |  0.800  1.200  0.200    0.0%  0.0262-0.0394 | 0.0000 | 4 s units, 10 s slots
+O4 c4 s8      8     2.000 |  1.000  1.000  0.000    0.0%  0.0262-0.0262 | 0.0000 | 4 s units, 8 s slots
+O4 c4 s6      6     1.500 |  0.667  1.333  0.333    0.0%  0.0131-0.0262 | 0.0000 | 4 s units, 6 s slots
+O4 c4 s5      5     1.250 |  0.800  1.600  0.346    0.0%  0.0131-0.0262 | 0.0000 | 4 s units, 5 s slots
+O4 c4 s4      4     1.000 |  1.000  1.000  0.000    0.0%  0.0131-0.0131 | 0.0000 | 4 s units, 4 s slots
+O4 c4 s3      3     0.750 |  0.000  1.333  0.577   25.0%  0.0000-0.0131 | 0.0000 | 4 s units, 3 s slots
+O4 c4 s2      2     0.500 |  0.000  2.000  1.000   50.0%  0.0000-0.0131 | 0.0000 | 4 s units, 2 s slots
+O4 c6 s4      4     0.667 |  0.000  1.500  0.707   33.3%  0.0000-0.0197 | 0.0110 | 6 s units, 4 s slots (1.5 slots per subround)
+O4 c12 s8     8     0.667 |  0.000  1.500  0.707   33.3%  0.0000-0.0394 | 0.0110 | 12 s units, 8 s slots (1.5 slots per subround)
+O4 c12 s6     6     0.500 |  0.000  2.000  1.000   50.0%  0.0000-0.0394 | 0.0000 | 12 s units, 6 s slots
+O4 c12 s4     4     0.333 |  0.000  3.000  1.414   66.7%  0.0000-0.0394 | 0.0221 | 12 s units, 4 s slots
+O5           12     0.500 |  0.000  2.000  1.000   50.0%  0.0000-0.0787 | 0.0000 | subround = 2 slots, one every 2 slots
+O5 6s         6     0.500 |  0.000  2.000  1.000   50.0%  0.0000-0.0394 | 0.0000 | same at 6 s
+R5 min/max: per-slot revenue over the mean; 0-slots: share of slots whose proposer holds no FG reward.
+   per-slot pattern O4 c4 s6 : 1.33 0.67 1.33 0.67 1.33 0.67 1.33 0.67 1.33 0.67 1.33 0.67 1.33 0.67 1.33 0.67 ...
+   per-slot pattern O4 c4 s10: 1.20 0.80 1.20 0.80 1.20 0.80 1.20 0.80 1.20 0.80 1.20 0.80 1.20 0.80 1.20 0.80 ...
+   per-slot pattern O4 c6 s4 : 1.50 0.00 1.50 1.50 0.00 1.50 1.50 0.00 1.50 1.50 0.00 1.50 1.50 0.00 1.50 1.50 ...
+   per-slot pattern Q17      : 1.04 0.70 1.04 1.04 1.04 1.04 1.04 1.04 1.04 0.70 1.04 1.04 1.04 1.04 1.04 1.04 ...
+Whole proposal (FG + head + mean bid, A2/A3 with a = 1) in the lowest and the highest R5 slot:
+   Q17       : 0.0852 vs 0.0989 ETH; the low slot earns 14% less (FG alone: 33% less)
+   O4 c4 s10 : 0.0744 vs 0.0876 ETH; the low slot earns 15% less (FG alone: 33% less)
+   O4 c4 s6  : 0.0420 vs 0.0552 ETH; the low slot earns 24% less (FG alone: 50% less)
+   O4 c6 s4  : 0.0193 vs 0.0390 ETH; the low slot earns 51% less (FG alone: 100% less)
+   O5        : 0.0578 vs 0.1366 ETH; the low slot earns 58% less (FG alone: 100% less)
+   O0 R=32   : 0.0578 vs 1.3175 ETH; the low slot earns 96% less (FG alone: 100% less)
+
+====================================================================================================
+3. YEARLY FG INCLUSION REVENUE: 1 validator vs 10,000 (32 ETH each); proposer lottery vs per-slot spread
+====================================================================================================
+lambda: proposals per year = slots per year x 32 ETH / 44.2 M ETH (A4). V(s) from 1b. R5 per-slot values.
+case          s CV/slot |   lam   P(0)    mean      P5     P50     P95     CV    xCV | lam 10k  CV 10k  P5-P95 10k (ETH)
+O1           12   0.000 |  1.90  14.9%  0.0749  0.0000  0.0787  0.1575  0.725  1.000 |   19039  0.0072    740.6-758.4 (+-1.2%)
+O1 6s         6   0.000 |  3.81   2.2%  0.0749  0.0197  0.0787  0.1378  0.512  1.000 |   38079  0.0051    743.2-755.8 (+-0.8%)
+O4 c4 s10    10   0.200 |  2.28  10.2%  0.0749  0.0000  0.0656  0.1706  0.675  1.020 |   22847  0.0067    741.2-757.8 (+-1.1%)
+O4 c4 s6      6   0.333 |  3.81   2.2%  0.0749  0.0131  0.0656  0.1443  0.540  1.054 |   38079  0.0054    742.8-756.2 (+-0.9%)
+O4 c4 s5      5   0.346 |  4.57   1.0%  0.0749  0.0262  0.0656  0.1443  0.495  1.058 |   45694  0.0050    743.4-755.6 (+-0.8%)
+O4 c4 s3      3   0.577 |  7.62   0.3%  0.0749  0.0262  0.0787  0.1312  0.418  1.155 |   76157  0.0042    744.3-754.7 (+-0.7%)
+O4 c6 s4      4   0.707 |  5.71   2.2%  0.0749  0.0197  0.0787  0.1378  0.512  1.225 |   57118  0.0051    743.2-755.8 (+-0.8%)
+O4 c12 s4     4   1.414 |  5.71  14.9%  0.0749  0.0000  0.0787  0.1575  0.725  1.732 |   57118  0.0072    740.6-758.4 (+-1.2%)
+O5           12   1.000 |  1.90  38.6%  0.0749  0.0000  0.0787  0.2362  1.025  1.414 |   19039  0.0102    736.9-762.1 (+-1.7%)
+O0 R=8       12   2.646 |  1.90  78.8%  0.0749  0.0000  0.0000  0.3149  2.050  2.828 |   19039  0.0205    724.2-774.8 (+-3.4%)
+O0 R=32      12   5.568 |  1.90  94.2%  0.0749  0.0000  0.0000  1.2597  4.100  5.657 |   19039  0.0410    698.9-800.0 (+-6.7%)
+Q, any       12   0.000 |  1.90  14.9%  0.0749  0.0000  0.0787  0.1575  0.725  1.000 |   19039  0.0072
+Q, any        6   0.000 |  3.81   2.2%  0.0749  0.0197  0.0787  0.1378  0.512  1.000 |   38079  0.0051
+Q, any        4   0.000 |  5.71   0.3%  0.0749  0.0262  0.0787  0.1312  0.418  1.000 |   57118  0.0042
+mean, P5, P50, P95 in ETH per year for one validator (exact compound Poisson); CV: its coefficient of
+variation; xCV = sqrt(1 + CV/slot^2), the factor by which the per-slot spread multiplies the CV of the
+proposer lottery alone. 10k: normal approximation (CV = sqrt((1 + CV/slot^2) / lambda)).
+
+Context, one validator at 12 s: attester FG + head 0.6496 ETH/yr; proposer FG 0.0749, proposer head 0.0500, mean winning bid 0.0602 ETH/yr
+MEV per proposal: |mean - median| <= sd, so sd >= 0.0227 ETH and CV >= 0.72 at 12 s. At 6 s: sd of FG per proposal under the 1/2 alternation 0.0066 ETH, MEV sd >= 0.0114 (a = 1) or 0.0161 (a = 0.5)
+
+====================================================================================================
+4. TIMING GAMES
+====================================================================================================
+4a Reading O of item 5 (a proposer earns for what has completed when it builds): gain per second of delay
+   s = 12 s: 3.28 mETH/s for any subround length; one subround is a jump of 0.0131 ETH at c = 4 s, 0.0033 at c = 1 s; mean bid per second 2.63 mETH/s (a = 1), so FG/MEV = 1.25
+   s =  6 s: 3.28 mETH/s for any subround length; one subround is a jump of 0.0131 ETH at c = 4 s, 0.0033 at c = 1 s; mean bid per second 2.63 mETH/s (a = 1), so FG/MEV = 1.25
+   s =  4 s: 3.28 mETH/s for any subround length; one subround is a jump of 0.0131 ETH at c = 4 s, 0.0033 at c = 1 s; mean bid per second 2.63 mETH/s (a = 1), so FG/MEV = 1.25
+
+4b Reading S (schedule), delta 0: margin from a subround's completion to the start of its reward slot,
+   as a share of the reserved stake
+   O0 R=8    : margin 0 s 100.0%, < 2 s 100.0%, < 4 s 100.0%, range  0.0- 0.0 s
+   O0 R=32   : margin 0 s 100.0%, < 2 s 100.0%, < 4 s 100.0%, range  0.0- 0.0 s
+   O1        : margin 0 s 100.0%, < 2 s 100.0%, < 4 s 100.0%, range  0.0- 0.0 s
+   O2 k=2    : margin 0 s 100.0%, < 2 s 100.0%, < 4 s 100.0%, range  0.0- 0.0 s
+   O3 m=3    : margin 0 s  33.3%, < 2 s  33.3%, < 4 s  33.3%, range  0.0- 8.0 s
+   Q17       : margin 0 s  34.8%, < 2 s  34.8%, < 4 s  34.8%, range  0.0- 8.0 s
+   O4 c4 s10 : margin 0 s  20.0%, < 2 s  20.0%, < 4 s  40.0%, range  0.0- 8.0 s
+   O4 c4 s6  : margin 0 s  33.3%, < 2 s  33.3%, < 4 s  66.7%, range  0.0- 4.0 s
+   O4 c6 s4  : margin 0 s  50.0%, < 2 s  50.0%, < 4 s 100.0%, range  0.0- 2.0 s
+   O5        : margin 0 s 100.0%, < 2 s 100.0%, < 4 s 100.0%, range  0.0- 0.0 s
+
+4c An operator keeps its validator's vote from the reserved proposer and includes it in its own block,
+   d slots after the first inclusion slot [S]. Per vote part, in base rewards b:
+   prompt: attester +0.3750 b net, reserved proposer +0.0469 b net
+    d  attester change  own proposer gain  operator net  reserved proposer change  victim loss/operator loss
+    1          -0.0938           +0.04688       -0.0469                   -0.0938                       2.00
+    2          -0.1217           +0.02473       -0.0969                   -0.0938                       0.97
+    3          -0.1516           +0.01413       -0.1374                   -0.0938                       0.68
+    4          -0.1862           +0.00924       -0.1769                   -0.0938                       0.53
+    8          -0.3968           +0.00542       -0.3914                   -0.0938                       0.24
+   12          -0.6587           +0.00210       -0.6566                   -0.0938                       0.14
+   15          -0.7476           +0.00007       -0.7476                   -0.0938                       0.13
+   operator net < 0 at every d in 1..15: True (largest -0.0469 b)
+   Variant (not in [S]): a late proposer paid 1/8 of what the attester gets at that delay (the prompt ratio):
+    1  operator net -0.0117 b, victim loss / operator loss 8.0
+    2  operator net -0.0431 b, victim loss / operator loss 2.2
+    4  operator net -0.1157 b, victim loss / operator loss 0.8
+    8  operator net -0.3526 b, victim loss / operator loss 0.3
+
+4d The same with no reserved proposer (the first block after completion takes the prompt reward, and no
+   decay until the round ends). An operator with stake share alpha keeps its votes for its own blocks:
+   alpha = 0.01: it earns 0.0199 of all FG proposer revenue, 1.99x its share; every other proposal earns 0.99 of the even share
+   alpha = 0.05: it earns 0.0975 of all FG proposer revenue, 1.95x its share; every other proposal earns 0.95 of the even share
+   alpha = 0.10: it earns 0.1900 of all FG proposer revenue, 1.90x its share; every other proposal earns 0.90 of the even share
+   alpha = 0.20: it earns 0.3600 of all FG proposer revenue, 1.80x its share; every other proposal earns 0.80 of the even share
+   alpha = 0.30: it earns 0.5100 of all FG proposer revenue, 1.70x its share; every other proposal earns 0.70 of the even share
+
+====================================================================================================
+5. QUOTA RULE: each slot holds the prompt reward for an equal share of committees, in completion order
+====================================================================================================
+   reward slot = L + floor((W + phi) / s); W = stake before the committee in completion order
+   O1         delta 0 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin   0.0-   0.0 s; reward slot up to 0 slot(s) after the R5 slot
+   O1         delta 2 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin  12.0-  12.0 s; reward slot up to 0 slot(s) after the R5 slot
+   Q17        delta 0 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin   0.0-  12.0 s; reward slot up to 1 slot(s) after the R5 slot
+   Q17        delta 2 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin   4.0-  16.0 s; reward slot up to 1 slot(s) after the R5 slot
+   O4 c4 s10  delta 0 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin   0.0-  10.0 s; reward slot up to 1 slot(s) after the R5 slot
+   O4 c4 s10  delta 2 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin   2.0-  12.0 s; reward slot up to 1 slot(s) after the R5 slot
+   O4 c4 s6   delta 0 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin   0.0-   6.0 s; reward slot up to 1 slot(s) after the R5 slot
+   O4 c4 s6   delta 2 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin   2.0-   8.0 s; reward slot up to 1 slot(s) after the R5 slot
+   O4 c6 s4   delta 0 s: per-slot CV 0.0110 (min 0.984, max 1.008 of the mean); margin   0.0-   6.0 s; reward slot up to 1 slot(s) after the R5 slot
+   O4 c6 s4   delta 2 s: per-slot CV 0.0110 (min 0.984, max 1.008 of the mean); margin   2.0-   8.0 s; reward slot up to 1 slot(s) after the R5 slot
+   O4 c12 s4  delta 0 s: per-slot CV 0.0221 (min 0.984, max 1.031 of the mean); margin   0.0-   8.0 s; reward slot up to 2 slot(s) after the R5 slot
+   O4 c12 s4  delta 2 s: per-slot CV 0.0221 (min 0.984, max 1.031 of the mean); margin   4.0-  12.0 s; reward slot up to 2 slot(s) after the R5 slot
+   O5         delta 0 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin   0.0-  12.0 s; reward slot up to 1 slot(s) after the R5 slot
+   O5         delta 2 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin  12.0-  24.0 s; reward slot up to 1 slot(s) after the R5 slot
+   O0 R=8     delta 0 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin   0.0-  84.0 s; reward slot up to 7 slot(s) after the R5 slot
+   O0 R=8     delta 2 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin  12.0-  96.0 s; reward slot up to 7 slot(s) after the R5 slot
+   O0 R=32    delta 0 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin   0.0- 372.0 s; reward slot up to 31 slot(s) after the R5 slot
+   O0 R=32    delta 2 s: per-slot CV 0.0000 (min 1.000, max 1.000 of the mean); margin  12.0- 384.0 s; reward slot up to 31 slot(s) after the R5 slot
