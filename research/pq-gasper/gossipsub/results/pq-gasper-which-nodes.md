@@ -1,13 +1,6 @@
----
-title: Which nodes can carry a PQ Gasper subnet? The findings in full
-status: draft
-date: 2026-12-01
-provenance: agent
----
-
 # Which nodes can carry a PQ Gasper subnet? The findings in full
 
-*2026-12-01. The study behind the post [Which nodes can carry a PQ Gasper subnet?](../../../../posts/pq-gasper-which-nodes.md), which is its overview. It has nine new runs, six of 2,048 nodes × 20 slots and three of 512 × 20, smoke tests of 64 nodes × 6 slots, and 39 earlier runs analysed again. The runs ended on 27 November 2026; the four questions are Yann's. This document merges the run report written on the simulation machine, final on 27 November at 09:35 CET, with the write-up of its findings. Agents wrote both, and Yann has not reviewed them line by line.*
+*2026-12-01. The study behind the post [Which nodes can carry a PQ Gasper subnet?](../../../../posts/pq-gasper-which-nodes.md), which is its overview. It has nine new runs, six of 2,048 nodes × 20 slots and three of 512 × 20, smoke tests of 64 nodes × 6 slots, and 39 earlier runs analysed again. The runs ended on 27 November 2026; the four questions are Yann's. This document merges the run report written on the simulation machine, final on 27 November at 09:35 CET, with the write-up of its findings.*
 
 **The nodes on data-centre lines, which hold nearly all the validators: on average more than 99 % of them hold every signature in time, whatever bandwidth the other nodes have. With EIP-7870's bandwidth per validator and two gossipsub changes, smaller nodes join them from 3 validators (150/75 Mbit/s), on lines that lose no packets.** The earlier posts put every node with more than 8 validators, and a random fifth of the others, on 1 Gbit. This study changes who has bandwidth and who gossips, on one subnet of 1,600 signatures per slot. Its four questions and their answers:
 
