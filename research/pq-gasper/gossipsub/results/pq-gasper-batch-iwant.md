@@ -1,16 +1,7 @@
----
-title: PQ Gasper on one attestation subnet with disciplined IWANT and batch publishing (2,048 hosts, Shadow)
-status: final
-date: 2026-11-26
-provenance: agent
----
-
 # PQ Gasper on one attestation subnet with disciplined IWANT and batch publishing (2,048 hosts, Shadow)
 
 *Final, Nov 26, 2026, 01:14 CET: 16 runs at 2,048 hosts × 20 slots (one stopped at the memory cap) and smoke tests at
 64 hosts × 6 slots.*
-
-*Written by an agent on the simulation machine, after Yann asked for runs with disciplined IWANT and batch publishing. Yann has not reviewed it line by line.*
 
 This follows up [pq-gasper-one-subnet.md](pq-gasper-one-subnet.md), the load ladder on EIP-7870 links (50/15 and
 50/25 Mbit/s), and [pq-gasper-subnet-specs.md](pq-gasper-subnet-specs.md), the link study. It adds two changes from

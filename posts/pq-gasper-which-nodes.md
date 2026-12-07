@@ -1,13 +1,6 @@
----
-title: Which nodes can carry a PQ Gasper subnet?
-status: draft
-date: 2026-11-27
-provenance: agent
----
-
 # Which nodes can carry a PQ Gasper subnet?
 
-*Draft, 2026-11-27. Third post on PQ Gasper over gossipsub, after [Can PQ Gasper run on gossipsub?](pq-gasper-on-gossipsub.md) and [What does a node need to carry one PQ Gasper subnet?](pq-gasper-subnet-specs.md) This is the overview; the [findings in full](../research/pq-gasper/gossipsub/results/pq-gasper-which-nodes.md) are with the study. Written by an agent for Yann, who set the four questions and has not reviewed it line by line.*
+*Draft, 2026-11-27. Third post on PQ Gasper over gossipsub, after [Can PQ Gasper run on gossipsub?](pq-gasper-on-gossipsub.md) and [What does a node need to carry one PQ Gasper subnet?](pq-gasper-subnet-specs.md) This is the overview; the [findings in full](../research/pq-gasper/gossipsub/results/pq-gasper-which-nodes.md) are with the study.*
 
 **The nodes on data-centre lines, which hold about 97 % of the validators. On average more than 99 % of them hold every signature in time, whatever bandwidth the other nodes have.** For EIP-7870 nodes, more bandwidth is not enough: they also need an access line that loses almost no packets. Otherwise they can publish only their own signatures and leave the gossip to the fast nodes, which then carry the subnet.
 

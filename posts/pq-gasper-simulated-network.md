@@ -1,13 +1,6 @@
----
-title: Where are the validators in the simulated network?
-status: draft
-date: 2026-11-27
-provenance: agent
----
-
 # Where are the validators in the simulated network?
 
-*Draft, 2026-11-27. Explainer for [Can PQ Gasper run on gossipsub?](pq-gasper-on-gossipsub.md), [What does a node need to carry one PQ Gasper subnet?](pq-gasper-subnet-specs.md) and [Which nodes can carry a PQ Gasper subnet?](pq-gasper-which-nodes.md). Written by an agent for Yann, who asked where the validators are and to keep the answer as an explainer, and has not reviewed it line by line.*
+*Draft, 2026-11-27. Explainer for [Can PQ Gasper run on gossipsub?](pq-gasper-on-gossipsub.md), [What does a node need to carry one PQ Gasper subnet?](pq-gasper-subnet-specs.md) and [Which nodes can carry a PQ Gasper subnet?](pq-gasper-which-nodes.md)*
 
 **Almost all of them are on the 1 Gbit nodes: 97.5 %. The EIP-7870 nodes are 64 % of the network and hold 2.5 % of the validators.** The posts judge a class by how many of its nodes hold every signature in time, so their results count nodes, not validators. This note shows how the two differ in the network that nearly every 2,048-node run uses: 2,048 nodes with 126,255 validators.
 

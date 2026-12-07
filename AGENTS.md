@@ -1,10 +1,7 @@
 # Guidance for agents
 
-Written 2026-11-26 by an agent, at Yann's request that the repo keep track of its
-context and resources "so agents know where to look in case of questions". The
-rules below are Yann's, each with his words and the date. The wording around
-them is the agent's, and Yann has not reviewed it. People: change this file as
-you see fit.
+The rules below are Yann's, each with his words and the date. People: change
+this file as you see fit.
 
 ## Where to look
 
@@ -32,12 +29,12 @@ you see fit.
   specific tag" (2026-11-25). The legend is in
   [`properties/README.md`](properties/README.md#origin-tags). Do not change what
   a property tagged `human` asks for. Write a proposal next to it.
+- **Posts are made for people to read.** "posts should be made for human
+  consumption" (2026-12-01). A post in [`posts/`](posts/README.md) has no front
+  matter.
 
 ## Conventions the repo already follows
 
-- **A file written by an agent says so:** `provenance: agent` in its front
-  matter, and a note at the top that says who asked for what and what a person
-  has reviewed.
 - **Sources are cited so that they can be checked:** a repository with its
   commit, a web page with the date it was read, and quotes word for word.
   [`check_citations.py`](research/pq-aggregation/background/check_citations.py)

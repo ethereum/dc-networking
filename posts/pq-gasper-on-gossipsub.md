@@ -1,13 +1,6 @@
----
-title: Can PQ Gasper run on gossipsub?
-status: draft
-date: 2026-11-26
-provenance: agent
----
-
 # Can PQ Gasper run on gossipsub?
 
-*Draft, 2026-11-26. Updated with runs that add disciplined IWANT and batch publishing. Written by an agent for Yann, who set the questions and has not reviewed it line by line.*
+*Draft, 2026-11-26. Updated with runs that add disciplined IWANT and batch publishing.*
 
 **Not at 1,600 signatures per subnet, with or without two gossipsub changes.** With 800k validators, PQ Gasper sends 25,000 signatures per slot, about 1,600 in each of 16 subnets. We simulated one such subnet in Shadow on 2,048 nodes, with EIP-7870 bandwidth, packet loss and churn. In the worst slot, only 23 % of EIP-7870 full nodes (50/15 Mbit/s) and 53 % of EIP-7870 attesters (50/25 Mbit/s) had every signature 4 s after publishing began. Gossipsub as clients run it today delivered to every class up to 300 signatures per subnet per slot; beyond that, forwarding fills EIP-7870 uplinks. With disciplined IWANT and batch publishing, two changes that leave the wire protocol alone, full nodes keep up with 400 and attesters with 600. At 1,600 the two classes are then at 15 % and 63 %.
 

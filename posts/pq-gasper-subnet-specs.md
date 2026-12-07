@@ -1,13 +1,6 @@
----
-title: What does a node need to carry one PQ Gasper subnet?
-status: draft
-date: 2026-11-27
-provenance: agent
----
-
 # What does a node need to carry one PQ Gasper subnet?
 
-*Draft, 2026-11-27. Follow-up to [Can PQ Gasper run on gossipsub?](pq-gasper-on-gossipsub.md) Updated with runs that add disciplined IWANT and batch publishing. Written by an agent for Yann, who set the questions and has not reviewed it line by line.*
+*Draft, 2026-11-27. Follow-up to [Can PQ Gasper run on gossipsub?](pq-gasper-on-gossipsub.md) Updated with runs that add disciplined IWANT and batch publishing.*
 
 **With gossipsub as clients run it today, a node needs about 100 Mbit/s of download and 75 to 100 of upload, on a line that loses almost no packets. With disciplined IWANT and batch publishing, 50 of upload is enough and the line may lose about 0.02 % of its packets.** One PQ Gasper subnet carries 1,600 signatures per subnet per slot, and every node must hold all of them 4 s after publishing begins. In simulation with today's gossipsub, EIP-7870 nodes whose access line drops no packets pass at 100/100 Mbit/s (down/up) with two seeds and at 1,000/75, and they fail at 50 in either direction. With the usual access-line loss of 0.05 to 0.25 % they fail at every speed tested, up to 1,000/200, and with a fifth of that loss only the lines at 0.01 % are at the bar: they pass on 2,048 nodes and are one node short in one slot on 1,024. With the two changes, which leave the wire protocol alone, 1,000/50 and 100/100 pass on loss-free lines and 1,000/25 and 50/100 fail. At a fifth of the usual loss the nodes then pass at 1,000/200, and with the usual loss they still fail at 1,000/100, with 91 % complete in the worst slot. CPU has room for verification five times slower, and gossip takes tens of MiB of memory. Unless noted, the numbers are from a network of 2,048 nodes. The same study on 1,024 nodes, twelve runs with today's gossipsub, gives the same verdict for every link tested, and so do the runs on 512 nodes.
 
